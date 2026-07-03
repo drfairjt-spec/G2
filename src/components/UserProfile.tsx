@@ -465,15 +465,8 @@ export default function UserProfile({
             className="w-full h-full object-cover opacity-85"
           />
           {canEditProfile && (
-            <div className="absolute top-3.5 inset-x-3.5 flex items-center justify-between pointer-events-none">
-              <button
-                onClick={() => setIsEditingProfile(true)}
-                title="ویرایش مشخصات پروفایل"
-                className="pointer-events-auto w-9 h-9 bg-white/95 hover:bg-white text-slate-700 hover:text-[#0284c7] rounded-full backdrop-blur-xs transition-all shadow-md flex items-center justify-center cursor-pointer border border-slate-100 hover:scale-105 active:scale-95"
-              >
-                <Pencil className="w-4 h-4" />
-              </button>
-              <span className="pointer-events-auto bg-slate-900/70 text-white text-[10px] font-bold px-3 py-1.5 rounded-full backdrop-blur-xs">
+            <div className="absolute top-3.5 left-3.5 pointer-events-none">
+              <span className="pointer-events-auto bg-slate-900/70 text-white text-[10px] font-bold px-3 py-1.5 rounded-full backdrop-blur-xs shadow-xs">
                 {isOwnProfile ? "پروفایل کاربری اختصاصی شما" : "پنل مدیریت مشخصات همکار"}
               </span>
             </div>
@@ -484,11 +477,22 @@ export default function UserProfile({
         <div className="p-5.5 relative">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 -mt-16 md:-mt-20">
             <div className="flex flex-col md:flex-row items-center md:items-end gap-4.5 text-center md:text-right">
-              <img
-                src={profileUser.avatar}
-                alt={profileUser.name}
-                className="w-28 h-28 rounded-2xl object-cover border-4 border-white shadow-md relative z-10 shrink-0"
-              />
+              <div className="relative inline-block shrink-0 z-10">
+                <img
+                  src={profileUser.avatar}
+                  alt={profileUser.name}
+                  className="w-28 h-28 rounded-2xl object-cover border-4 border-white shadow-md"
+                />
+                {canEditProfile && (
+                  <button
+                    onClick={() => setIsEditingProfile(true)}
+                    title="ویرایش مشخصات پروفایل"
+                    className="absolute -bottom-1 -right-1 w-7 h-7 bg-slate-900/45 hover:bg-[#0284c7]/90 text-white rounded-full backdrop-blur-xs transition-all shadow-sm flex items-center justify-center cursor-pointer border border-white/40 hover:scale-110 active:scale-95"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
               <div className="space-y-1.5 pb-2">
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
                   <h2 className="text-lg font-bold text-slate-950">{profileUser.name}</h2>
