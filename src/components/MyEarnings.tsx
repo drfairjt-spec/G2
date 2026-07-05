@@ -25,7 +25,7 @@ export default function MyEarnings({
 
   // Filter and sort transactions related specifically to this artist
   const personalTransactions = useMemo(() => {
-    return transactions
+    return (transactions || [])
       .filter(t => t.relatedStaffId === currentUser.id)
       .sort((a, b) => b.date.localeCompare(a.date));
   }, [currentUser.id, transactions]);

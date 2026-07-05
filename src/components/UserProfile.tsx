@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import { User, Skill, PortfolioItem, Review, Post, Comment, UserRole, Transaction, HiringOffer, ClientRequest, LeaveRequest, JobApplication, DiscountedSlot } from "../types";
-import { Award, Star, CheckCircle2, ShieldCheck, Sparkles, Plus, Image, Trash2, Calendar, Phone, Mail, ToggleLeft, ToggleRight, MapPin, Briefcase, MessageSquare, Heart, Send, Tag, AlertCircle, DollarSign, Inbox, Settings, Upload, Pencil } from "lucide-react";
+import { Award, Star, CheckCircle2, ShieldCheck, Sparkles, Plus, Image, Trash2, Calendar, Phone, Mail, ToggleLeft, ToggleRight, MapPin, Briefcase, MessageSquare, Heart, Send, Tag, AlertCircle, DollarSign, Inbox, Settings, Upload, Pencil, Search } from "lucide-react";
 import { toPersianDigits, formatToman } from "../utils/shamsi";
 import ArtistSkillMatrix from "./ArtistSkillMatrix";
 import ArtistSkillRadar from "./ArtistSkillRadar";
 import FinanceDashboard from "./FinanceDashboard";
 import RequestsInbox from "./RequestsInbox";
+import { SalonProfileHub } from "./SalonProfileHub";
 
 const PRESET_POST_IMAGES = [
   "https://images.unsplash.com/photo-1562322140-8baeececf3df?q=80&w=600&auto=format&fit=crop",
@@ -80,6 +81,7 @@ interface UserProfileProps {
   jobApplications?: JobApplication[];
   onUpdateJobApplications?: (apps: JobApplication[]) => void;
   onAddDiscountedSlot?: (newSlot: DiscountedSlot) => void;
+  onSelectUser?: (user: User) => void;
 }
 
 export default function UserProfile({
@@ -87,8 +89,8 @@ export default function UserProfile({
   profileUser,
   onUpdateCurrentUser,
   onUpdateUsersList,
-  allUsers,
-  posts,
+  allUsers = [],
+  posts = [],
   onUpdatePosts,
   transactions = [],
   onUpdateTransactions,
@@ -100,10 +102,12 @@ export default function UserProfile({
   onUpdateLeaveRequests = () => {},
   jobApplications = [],
   onUpdateJobApplications = () => {},
-  onAddDiscountedSlot = () => {}
+  onAddDiscountedSlot = () => {},
+  onSelectUser
 }: UserProfileProps) {
   const isOwnProfile = currentUser.id === profileUser.id;
   const canEditProfile = isOwnProfile || (currentUser.role === "manager" && profileUser.role === "artist");
+  const [viewingPublicSalon, setViewingPublicSalon] = useState(false);
 
   const handleImageBrowse = (e: React.ChangeEvent<HTMLInputElement>, callback: (base64: string) => void) => {
     const file = e.target.files?.[0];
@@ -359,8 +363,8 @@ export default function UserProfile({
   };
 
   const profilePosts = React.useMemo(() => {
-    return posts.filter(p => p.authorId === profileUser.id);
-  }, [posts, profileUser.id]);
+    return (posts || []).filter(p => p?.authorId === profileUser?.id);
+  }, [posts, profileUser?.id]);
 
   const handleProfileCreatePost = (e: React.FormEvent) => {
     e.preventDefault();
@@ -398,10 +402,11 @@ export default function UserProfile({
     }
     const updated = posts.map(p => {
       if (p.id === postId) {
-        const isLiked = p.likedBy.includes(currentUser.id);
+        const likedList = p.likedBy || [];
+        const isLiked = likedList.includes(currentUser.id);
         const likedBy = isLiked 
-          ? p.likedBy.filter(id => id !== currentUser.id)
-          : [...p.likedBy, currentUser.id];
+          ? likedList.filter(id => id !== currentUser.id)
+          : [...likedList, currentUser.id];
         return {
           ...p,
           likedBy,
@@ -414,7 +419,7 @@ export default function UserProfile({
   };
 
   const handleProfileDeletePost = (postId: string) => {
-    const updated = posts.filter(p => p.id !== postId);
+    const updated = (posts || []).filter(p => p.id !== postId);
     onUpdatePosts(updated);
     setPostIdToDelete(null);
   };
@@ -452,6 +457,31 @@ export default function UserProfile({
     onUpdatePosts(updated);
     setProfileCommentInputs({ ...profileCommentInputs, [postId]: "" });
   };
+
+  if (profileUser.role === "manager" && (!isOwnProfile || viewingPublicSalon)) {
+    return (
+      <div className="space-y-4 text-right" dir="rtl">
+        {isOwnProfile && viewingPublicSalon && (
+          <div className="bg-amber-50 border border-amber-200 text-amber-800 p-3.5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-bold shadow-sm">
+            <span>شما در حال مشاهده پیش‌نمایش صفحه عمومی سالن خود (آنطور که مشتریان می‌بینند) هستید.</span>
+            <button
+              onClick={() => setViewingPublicSalon(false)}
+              className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl cursor-pointer shrink-0 shadow-sm"
+            >
+              بازگشت به پنل مدیریت سالن
+            </button>
+          </div>
+        )}
+        <SalonProfileHub
+          salonManager={profileUser}
+          allUsers={allUsers}
+          onSelectArtist={(artist) => {
+            if (onSelectUser) onSelectUser(artist);
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 text-right" dir="rtl">
@@ -511,6 +541,16 @@ export default function UserProfile({
                       عضو فعال انجمن زیبایی
                     </span>
                   )}
+                  {profileUser.isLoyalClient && (
+                    <span className="bg-emerald-500 text-white shadow-xs text-[9px] font-extrabold px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3 inline" /> مشتری وفادار تاییدشده
+                    </span>
+                  )}
+                  {profileUser.isVip && (
+                    <span className="bg-amber-500 text-white shadow-xs text-[9px] font-extrabold px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                      <Award className="w-3 h-3 inline" /> اشتراک ویژه VIP
+                    </span>
+                  )}
                 </div>
 
                 <p className="text-xs text-slate-700 font-medium">{profileUser.title}</p>
@@ -530,7 +570,7 @@ export default function UserProfile({
             </div>
 
             {/* Quick Toggle Settings for Profile */}
-            {canEditProfile && (
+            {canEditProfile && profileUser.role !== "client" && (
               <div className="bg-slate-50 border border-slate-150 rounded-xl p-3 space-y-2 text-xs font-bold self-stretch md:self-auto min-w-[200px]">
                 <p className="text-[10px] text-slate-400 pb-1.5 border-b border-slate-200">تنظیمات در دسترس پلتفرم:</p>
                 
@@ -565,25 +605,95 @@ export default function UserProfile({
                 )}
 
                 {profileUser.role === "manager" && (
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-slate-600">در حال استخدام پرسنل:</span>
-                    <button 
-                      onClick={() => toggleAvailability("openForHiring")}
-                      className="text-slate-700 focus:outline-none"
-                    >
-                      {profileUser.openForHiring ? (
-                        <ToggleRight className="w-8 h-8 text-[#0284c7] shrink-0" />
-                      ) : (
-                        <ToggleLeft className="w-8 h-8 text-slate-300 shrink-0" />
-                      )}
-                    </button>
+                  <>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-slate-600">در حال استخدام پرسنل:</span>
+                      <button 
+                        onClick={() => toggleAvailability("openForHiring")}
+                        className="text-slate-700 focus:outline-none"
+                      >
+                        {profileUser.openForHiring ? (
+                          <ToggleRight className="w-8 h-8 text-[#0284c7] shrink-0" />
+                        ) : (
+                          <ToggleLeft className="w-8 h-8 text-slate-300 shrink-0" />
+                        )}
+                      </button>
+                    </div>
+                    <div className="pt-2 border-t border-slate-200">
+                      <button
+                        onClick={() => setViewingPublicSalon(true)}
+                        className="w-full py-2 bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold rounded-xl transition-all shadow-sm cursor-pointer"
+                      >
+                        مشاهده صفحه عمومی سالن
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* Artist / Salon Manager viewing a Client Profile: Add to Loyal Clients button */}
+            {!isOwnProfile && profileUser.role === "client" && (currentUser.role === "artist" || currentUser.role === "manager") && (
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 self-stretch md:self-auto flex flex-col justify-center gap-2 min-w-[240px]">
+                <p className="text-[10px] text-slate-500 font-extrabold pb-1 border-b border-slate-200">سیستم وفاداری مشتریان سالن:</p>
+                {profileUser.isLoyalClient ? (
+                  <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-2 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>مشتری وفادار تاییدشده سالن</span>
                   </div>
+                ) : (
+                  <button
+                    onClick={() => {
+                      const updated = {
+                        ...profileUser,
+                        isLoyalClient: true,
+                        loyalToStaffIds: [...(profileUser.loyalToStaffIds || []), currentUser.id]
+                      };
+                      updateUserAcrossState(updated);
+                      alert(`مشتری عزیز (${profileUser.name}) با موفقیت به عنوان مشتری وفادار تاییدشده در سالن شما علامت‌گذاری شد و تب صندوق پیام‌های او فعال گردید! ✨`);
+                    }}
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-4 py-2.5 rounded-xl text-xs shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer w-full"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>+ افزودن به مشتریان وفادار</span>
+                  </button>
                 )}
               </div>
             )}
           </div>
         </div>
       </div>
+
+      {/* Golden VIP Upgrade Banner for regular Clients */}
+      {isOwnProfile && profileUser.role === "client" && !profileUser.isVip && (
+        <div className="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 rounded-2xl p-5 text-slate-950 shadow-md border border-amber-300 flex flex-col md:flex-row items-center justify-between gap-4 animate-fade-in">
+          <div className="flex items-center gap-3.5 text-right">
+            <div className="w-12 h-12 rounded-2xl bg-slate-950 text-amber-400 flex items-center justify-center shrink-0 shadow-inner">
+              <Award className="w-6 h-6 animate-pulse" />
+            </div>
+            <div>
+              <h3 className="text-sm font-black text-slate-950 flex items-center gap-1.5">
+                ارتقا به عضویت ویژه (VIP لجندین)
+                <span className="bg-slate-950 text-amber-300 text-[9px] font-black px-2 py-0.5 rounded-md">پرمیوم</span>
+              </h3>
+              <p className="text-xs text-slate-800 font-bold mt-1">
+                دسترسی نامحدود به مشاور هوشمند AI، دایرکتوری استخدام آرتیست‌ها و صندوق پیام‌های مستقیم.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => {
+              const updated = { ...profileUser, isVip: true };
+              updateUserAcrossState(updated);
+              alert("تبریک! حساب کاربری شما با موفقیت به سطح ویژه (VIP) ارتقا یافت. اکنون به مشاور هوشمند AI، بازار استخدام و صندوق پیام‌ها دسترسی کامل دارید! ✨");
+            }}
+            className="bg-slate-950 hover:bg-slate-900 text-amber-300 font-black px-6 py-3 rounded-xl text-xs shadow-lg transition-all active:scale-95 whitespace-nowrap cursor-pointer flex items-center gap-2 shrink-0"
+          >
+            <Sparkles className="w-4 h-4 text-amber-400" />
+            خرید اشتراک ماهانه VIP (فعال‌سازی فوری)
+          </button>
+        </div>
+      )}
 
       {/* Profile Inner Navigation Tabs */}
       <div className="flex border border-slate-150 bg-white p-1.5 rounded-2xl gap-1.5 shadow-2xs my-4">
@@ -712,6 +822,110 @@ export default function UserProfile({
                 )}
               </div>
 
+              {/* Client VIP Status & Global Unlock Capability Card */}
+              {profileUser.role === "client" && (
+                <div className={`rounded-2xl p-6 shadow-md border transition-all ${
+                  profileUser.isVip 
+                    ? "bg-gradient-to-br from-amber-500/15 via-yellow-500/10 to-white border-amber-400" 
+                    : "bg-white border-slate-200"
+                }`}>
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-150/80 pb-4 mb-4">
+                    <div className="flex items-center gap-3.5">
+                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-inner ${
+                        profileUser.isVip ? "bg-gradient-to-tr from-amber-500 to-yellow-400 text-slate-950" : "bg-slate-100 text-slate-500"
+                      }`}>
+                        <Sparkles className={`w-6 h-6 ${profileUser.isVip ? "animate-pulse" : ""}`} />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-sm font-black text-slate-900">وضعیت اشتراک ویژه (VIP لجندین)</h3>
+                          <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full ${
+                            profileUser.isVip ? "bg-amber-500 text-white shadow-2xs" : "bg-slate-200 text-slate-700"
+                          }`}>
+                            {profileUser.isVip ? "عضو ویژه VIP فعال ✨" : "مشتری عادی (نیازمند ارتقا)"}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-500 mt-1 font-medium">
+                          {profileUser.isVip 
+                            ? "تمامی دسترسی‌های پرمیوم پلتفرم برای حساب کاربری شما در سراسر برنامه آزاد است."
+                            : "با خرید اشتراک VIP، وضعیت isVip شما فعال شده و دسترسی‌های زیر به‌صورت فوری آزاد می‌شود."}
+                        </p>
+                      </div>
+                    </div>
+
+                    {isOwnProfile && !profileUser.isVip && (
+                      <button
+                        onClick={() => {
+                          const updated = { ...profileUser, isVip: true };
+                          updateUserAcrossState(updated);
+                          alert("تبریک! وضعیت isVip حساب شما فعال شد. دسترسی‌های «صندوق پیام (Inbox)»، «بازار استخدام (Hiring)» و «دستیار هوشمند (AIAssistant)» هم‌اکنون در کل برنامه برای شما آزاد گردید! ✨");
+                        }}
+                        className="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-black px-6 py-3 rounded-xl text-xs shadow-md transition-all active:scale-95 cursor-pointer flex items-center gap-2 shrink-0 w-full sm:w-auto justify-center"
+                      >
+                        <Sparkles className="w-4 h-4" />
+                        خرید اشتراک VIP و آزادسازی دسترسی‌ها
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="space-y-3">
+                    <p className="text-xs font-extrabold text-slate-700">دسترسی‌های خودکار مرتبط با اشتراک VIP در کل برنامه:</p>
+                    <div className="grid sm:grid-cols-3 gap-3">
+                      <div className={`p-3.5 rounded-xl border flex flex-col gap-1.5 ${
+                        profileUser.isVip ? "bg-amber-50/60 border-amber-200 text-slate-900" : "bg-slate-50 border-slate-200 text-slate-500"
+                      }`}>
+                        <div className="flex items-center justify-between font-black text-xs">
+                          <span className="flex items-center gap-1.5">
+                            <Inbox className="w-4 h-4 text-emerald-600" />
+                            صندوق پیام (Inbox)
+                          </span>
+                          <span className={`text-[9px] px-2 py-0.5 rounded-md font-extrabold ${
+                            profileUser.isVip ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600"
+                          }`}>
+                            {profileUser.isVip ? "آزاد و فعال" : "قفل"}
+                          </span>
+                        </div>
+                        <p className="text-[10.5px] leading-relaxed">ارتباط مستقیم با آرتیست‌ها، پیگیری نوبت‌ها و دریافت پیام‌های اختصاصی سالن.</p>
+                      </div>
+
+                      <div className={`p-3.5 rounded-xl border flex flex-col gap-1.5 ${
+                        profileUser.isVip ? "bg-amber-50/60 border-amber-200 text-slate-900" : "bg-slate-50 border-slate-200 text-slate-500"
+                      }`}>
+                        <div className="flex items-center justify-between font-black text-xs">
+                          <span className="flex items-center gap-1.5">
+                            <Search className="w-4 h-4 text-blue-600" />
+                            بازار استخدام (Hiring)
+                          </span>
+                          <span className={`text-[9px] px-2 py-0.5 rounded-md font-extrabold ${
+                            profileUser.isVip ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600"
+                          }`}>
+                            {profileUser.isVip ? "آزاد و فعال" : "قفل"}
+                          </span>
+                        </div>
+                        <p className="text-[10.5px] leading-relaxed">مشاهده دایرکتوری آرتیست‌ها، فرصت‌های شغلی و ارسال درخواست همکاری.</p>
+                      </div>
+
+                      <div className={`p-3.5 rounded-xl border flex flex-col gap-1.5 ${
+                        profileUser.isVip ? "bg-amber-50/60 border-amber-200 text-slate-900" : "bg-slate-50 border-slate-200 text-slate-500"
+                      }`}>
+                        <div className="flex items-center justify-between font-black text-xs">
+                          <span className="flex items-center gap-1.5">
+                            <Sparkles className="w-4 h-4 text-amber-500" />
+                            دستیار هوشمند (AIAssistant)
+                          </span>
+                          <span className={`text-[9px] px-2 py-0.5 rounded-md font-extrabold ${
+                            profileUser.isVip ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600"
+                          }`}>
+                            {profileUser.isVip ? "آزاد و فعال" : "قفل"}
+                          </span>
+                        </div>
+                        <p className="text-[10.5px] leading-relaxed">تحلیل چهره با هوش مصنوعی، دریافت مشاوره استایل و پیشنهادات تخصصی زیبایی.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* Contract & Staff Management Section (Visible to Salon Manager viewing an Artist's profile) */}
               {currentUser.role === "manager" && profileUser.role === "artist" && (
                 <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
@@ -781,13 +995,13 @@ export default function UserProfile({
               {profileUser.role === "artist" && (
                 <ArtistSkillMatrix
                   currentUser={currentUser}
-                  artists={allUsers.filter(u => u.role === "artist")}
+                  artists={(allUsers || []).filter(u => u.role === "artist")}
                   selectedArtistId={profileUser.id}
                 />
               )}
 
               {/* Specialities / Skills */}
-              {(profileUser.role === "artist" || isOwnProfile) && (
+              {profileUser.role !== "client" && (profileUser.role === "artist" || isOwnProfile) && (
                 <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
                   <h3 className="text-xs font-extrabold text-slate-400 uppercase tracking-wider">مهارت‌ها و لاین‌های فوق‌تخصصی</h3>
                   
@@ -867,7 +1081,7 @@ export default function UserProfile({
               )}
 
               {/* Portfolio Item Gallery */}
-              {(profileUser.role === "artist" || isOwnProfile) && (
+              {profileUser.role !== "client" && (profileUser.role === "artist" || isOwnProfile) && (
                 <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
                   <div className="flex items-center justify-between">
                     <h3 className="text-xs font-extrabold text-slate-400 uppercase tracking-wider">آلبوم تصاویر کارهای عملی و نمونه‌کارها</h3>
@@ -978,7 +1192,7 @@ export default function UserProfile({
               )}
 
               {/* Certifications list */}
-              {(profileUser.role === "artist" || isOwnProfile) && (
+              {profileUser.role !== "client" && (profileUser.role === "artist" || isOwnProfile) && (
                 <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-5">
                   <div className="flex items-center justify-between border-b border-slate-50 pb-3">
                     <div className="space-y-0.5">

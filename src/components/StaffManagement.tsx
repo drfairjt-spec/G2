@@ -23,13 +23,13 @@ interface StaffManagementProps {
 
 export default function StaffManagement({
   currentUser,
-  allUsers,
+  allUsers = [],
   onUpdateUsers,
-  transactions,
+  transactions = [],
   onUpdateTransactions,
-  leaveRequests,
+  leaveRequests = [],
   onUpdateLeaveRequests,
-  clientRequests
+  clientRequests = []
 }: StaffManagementProps) {
   // Local state managers
   const [showAddForm, setShowAddForm] = useState(false);
@@ -297,7 +297,7 @@ export default function StaffManagement({
   // Filter staff belonging to this manager's salon
   const salonStaff = useMemo(() => {
     const managerSalonName = currentUser.salonName || "خانه زیبایی لجند";
-    return allUsers.filter(u => {
+    return (allUsers || []).filter(u => {
       // Must be an artist or service-staff
       const isStaffRole = u.role === "artist" || u.role === "service-staff";
       if (!isStaffRole) return false;
@@ -843,9 +843,9 @@ export default function StaffManagement({
           <div className="grid grid-cols-1 gap-5">
             {filteredStaff.map((staff) => {
               // Calculate live metrics
-              const totalBookings = clientRequests.filter(r => r.targetId === staff.id && r.status !== "cancelled").length;
-              const pendingLeave = leaveRequests.filter(l => l.staffId === staff.id && l.status === "pending").length;
-              const approvedLeave = leaveRequests.filter(l => l.staffId === staff.id && (l.status === "accepted" || l.status === "logged")).length;
+              const totalBookings = (clientRequests || []).filter(r => r.targetId === staff.id && r.status !== "cancelled").length;
+              const pendingLeave = (leaveRequests || []).filter(l => l.staffId === staff.id && l.status === "pending").length;
+              const approvedLeave = (leaveRequests || []).filter(l => l.staffId === staff.id && (l.status === "accepted" || l.status === "logged")).length;
               const balanceSummary = calculateEmployeeBalance(staff, transactions);
 
               return (

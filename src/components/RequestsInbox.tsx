@@ -423,9 +423,9 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
 
 export default function RequestsInbox({
   currentUser,
-  hiringOffers,
+  hiringOffers = [],
   onUpdateHiringOffers,
-  clientRequests,
+  clientRequests = [],
   onUpdateClientRequests,
   leaveRequests = [],
   onUpdateLeaveRequests,
@@ -434,7 +434,7 @@ export default function RequestsInbox({
   allUsers = [],
   onUpdateUsersList,
   onAddDiscountedSlot,
-  colleagueMessages,
+  colleagueMessages = [],
   onUpdateColleagueMessages
 }: RequestsInboxProps) {
   // Cancellation Modal state
@@ -483,17 +483,17 @@ export default function RequestsInbox({
 
   // FILTER DATA PER ROLE
   // --- Salon Manager ---
-  const managerIncomingRequests = clientRequests.filter(
+  const managerIncomingRequests = (clientRequests || []).filter(
     r => r.targetType === "salon" && (r.targetId === currentUser.id || r.targetId === "m1" || r.targetId === "m2" || r.targetId === "m3" || r.targetId === "m4" || r.targetId === "m5")
   );
-  const managerOutgoingOffers = hiringOffers.filter(o => o.managerId === currentUser.id);
+  const managerOutgoingOffers = (hiringOffers || []).filter(o => o.managerId === currentUser.id);
 
   // --- Artist ---
-  const artistIncomingOffers = hiringOffers.filter(o => o.artistId === currentUser.id);
-  const artistIncomingRequests = clientRequests.filter(r => r.targetId === currentUser.id && r.targetType === "artist");
+  const artistIncomingOffers = (hiringOffers || []).filter(o => o.artistId === currentUser.id);
+  const artistIncomingRequests = (clientRequests || []).filter(r => r.targetId === currentUser.id && r.targetType === "artist");
 
   // --- Client ---
-  const clientOutgoingRequests = clientRequests.filter(r => r.clientId === currentUser.id);
+  const clientOutgoingRequests = (clientRequests || []).filter(r => r.clientId === currentUser.id);
 
   // ACTION HANDLERS
   const handleUpdateOfferStatus = (offerId: string, newStatus: "accepted" | "declined") => {

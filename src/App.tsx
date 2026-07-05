@@ -13,6 +13,7 @@ import FinanceDashboard from "./components/FinanceDashboard";
 import StaffManagement from "./components/StaffManagement";
 import MyEarnings from "./components/MyEarnings";
 import ArtistHomeFeed from "./components/ArtistHomeFeed";
+import { SalonDiscoveryView } from "./components/SalonDiscoveryView";
 import { 
   Sparkles, Users, Award, MessageSquare, Search, Inbox, UserCircle, 
   Briefcase, Star, Settings, RefreshCw, Bell, LogOut, MapPin, Check, LogIn,
@@ -21,12 +22,20 @@ import {
 import { toPersianDigits, formatToman } from "./utils/shamsi";
 import { calculateEmployeeBalance } from "./utils/employeeBalance";
 
+function safeLoadArray<T>(key: string, fallback: T[]): T[] {
+  try {
+    const saved = localStorage.getItem(key);
+    if (!saved || saved === "null" || saved === "undefined") return fallback;
+    const parsed = JSON.parse(saved);
+    return Array.isArray(parsed) ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export default function App() {
   // Central State for all users in memory
-  const [allUsers, setAllUsers] = useState<User[]>(() => {
-    const saved = localStorage.getItem("legendin_users");
-    return saved ? JSON.parse(saved) : seedUsers;
-  });
+  const [allUsers, setAllUsers] = useState<User[]>(() => safeLoadArray("legendin_users", seedUsers));
 
   // Real logged-in user state. Loaded from localStorage or defaulted to null
   const [currentUser, setCurrentUser] = useState<User | null>(() => {
@@ -97,134 +106,110 @@ export default function App() {
   });
 
   // Navigation tab
-  const [activeTab, setActiveTab] = useState<"feed" | "hiring" | "leaderboard" | "inbox" | "profile" | "assistant" | "discount" | "finance" | "staff">("feed");
+  const [activeTab, setActiveTab] = useState<"feed" | "hiring" | "leaderboard" | "inbox" | "profile" | "assistant" | "discount" | "finance" | "staff" | "community">("feed");
 
   // In-memory posts state
-  const [posts, setPosts] = useState<Post[]>(() => {
-    const saved = localStorage.getItem("legendin_posts");
-    return saved ? JSON.parse(saved) : seedPosts;
-  });
+  const [posts, setPosts] = useState<Post[]>(() => safeLoadArray("legendin_posts", seedPosts));
 
   // In-memory hiring offers (Manager -> Artist)
-  const [hiringOffers, setHiringOffers] = useState<HiringOffer[]>(() => {
-    const saved = localStorage.getItem("legendin_offers");
-    return saved ? JSON.parse(saved) : [
-      {
-        id: "offer-default-1",
-        managerId: "m1",
-        managerName: "مریم رادمنش",
-        salonName: "خانه زیبایی لجند",
-        artistId: "a3",
-        artistName: "غزل نیکو",
-        message: "سلام غزل عزیز، کارهای دیزاین ناخن شما واقعاً بی نظیره. تمایل دارید به صورت پاره‌وقت با لاین جدید زعفرانیه ما همکاری کنید؟",
-        offerAmount: "۱۰ میلیون تومان ثابت + ۴۰٪ درصد پورسانت مراجعین",
-        status: "pending",
-        createdAt: "1405/04/08"
-      }
-    ];
-  });
+  const [hiringOffers, setHiringOffers] = useState<HiringOffer[]>(() => safeLoadArray("legendin_offers", [
+    {
+      id: "offer-default-1",
+      managerId: "m1",
+      managerName: "مریم رادمنش",
+      salonName: "خانه زیبایی لجند",
+      artistId: "a3",
+      artistName: "غزل نیکو",
+      message: "سلام غزل عزیز، کارهای دیزاین ناخن شما واقعاً بی نظیره. تمایل دارید به صورت پاره‌وقت با لاین جدید زعفرانیه ما همکاری کنید؟",
+      offerAmount: "۱۰ میلیون تومان ثابت + ۴۰٪ درصد پورسانت مراجعین",
+      status: "pending",
+      createdAt: "1405/04/08"
+    }
+  ]));
 
   // In-memory client requests (Client -> Artist/Salon)
-  const [clientRequests, setClientRequests] = useState<ClientRequest[]>(() => {
-    const saved = localStorage.getItem("legendin_client_requests");
-    return saved ? JSON.parse(saved) : [
-      {
-        id: "req-default-1",
-        clientId: "c1",
-        clientName: "الناز افشار",
-        clientPhone: "۰۹۱۲۰۰۰۰۰۰۳",
-        targetId: "a1",
-        targetName: "سرنا ونس (موسوی)",
-        targetType: "artist",
-        serviceType: "بالیاژ روسی طلایی",
-        preferredDate: "1405/04/14",
-        preferredTime: "11:30",
-        note: "موهام تا شونه‌مه و دکلره پایه ۹ داره، برای احیا و رنگساژ جدید مزاحمتون میشم.",
-        status: "pending",
-        createdAt: "1405/04/09"
-      }
-    ];
-  });
+  const [clientRequests, setClientRequests] = useState<ClientRequest[]>(() => safeLoadArray("legendin_client_requests", [
+    {
+      id: "req-default-1",
+      clientId: "c1",
+      clientName: "الناز افشار",
+      clientPhone: "۰۹۱۲۰۰۰۰۰۰۳",
+      targetId: "a1",
+      targetName: "سرنا ونس (موسوی)",
+      targetType: "artist",
+      serviceType: "بالیاژ روسی طلایی",
+      preferredDate: "1405/04/14",
+      preferredTime: "11:30",
+      note: "موهام تا شونه‌مه و دکلره پایه ۹ داره، برای احیا و رنگساژ جدید مزاحمتون میشم.",
+      status: "pending",
+      createdAt: "1405/04/09"
+    }
+  ]));
 
   // In-memory transactions state (Manager -> Financial Accounting Ledger)
-  const [transactions, setTransactions] = useState<Transaction[]>(() => {
-    const saved = localStorage.getItem("legendin_transactions");
-    return saved ? JSON.parse(saved) : [
-      { id: "t1", salonId: "salon-1", category: "اجاره سالن", amount: 45000000, date: "1405/04/01", description: "اجاره بهای ماهانه شعبه ولیعصر" },
-      { id: "t2", salonId: "salon-1", category: "خرید و مایحتاج", amount: 12500000, date: "1405/04/03", description: "خرید رنگ موی لورآل و اکسیدان" },
-      { id: "t3", salonId: "salon-1", category: "قبوض", amount: 2800000, date: "1405/04/05", description: "قبوض آب و برق و اینترنت" },
-      { id: "t4", salonId: "salon-1", category: "حقوق پرسنل", amount: 18000000, date: "1405/04/07", description: "حقوق ثابت پرسنل پذیرش و خدمات" }
-    ];
-  });
+  const [transactions, setTransactions] = useState<Transaction[]>(() => safeLoadArray("legendin_transactions", [
+    { id: "t1", salonId: "salon-1", direction: "cost", category: "اجاره سالن", amount: 45000000, date: "1405/04/01", description: "اجاره بهای ماهانه شعبه ولیعصر", createdAt: "1405/04/01" },
+    { id: "t2", salonId: "salon-1", direction: "cost", category: "خرید و مایحتاج", amount: 12500000, date: "1405/04/03", description: "خرید رنگ موی لورآل و اکسیدان", createdAt: "1405/04/03" },
+    { id: "t3", salonId: "salon-1", direction: "cost", category: "قبوض", amount: 2800000, date: "1405/04/05", description: "قبوض آب و برق و اینترنت", createdAt: "1405/04/05" },
+    { id: "t4", salonId: "salon-1", direction: "cost", category: "حقوق پرسنل", amount: 18000000, date: "1405/04/07", description: "حقوق ثابت پرسنل پذیرش و خدمات", createdAt: "1405/04/07" }
+  ]));
 
   // In-memory staff leave requests state
-  const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>(() => {
-    const saved = localStorage.getItem("legendin_leave_requests");
-    return saved ? JSON.parse(saved) : [
-      { id: "lr1", staffId: "a3", startDate: "1405/04/20", endDate: "1405/04/22", requiresApproval: false, status: "logged", note: "سفر خانوادگی" },
-      { id: "lr2", staffId: "a1", startDate: "1405/04/25", endDate: "1405/04/28", requiresApproval: true, status: "pending", note: "درمان دندان‌پزشکی" }
-    ];
-  });
+  const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>(() => safeLoadArray("legendin_leave_requests", [
+    { id: "lr1", staffId: "a3", startDate: "1405/04/20", endDate: "1405/04/22", requiresApproval: false, status: "logged", note: "سفر خانوادگی" },
+    { id: "lr2", staffId: "a1", startDate: "1405/04/25", endDate: "1405/04/28", requiresApproval: true, status: "pending", note: "درمان دندان‌پزشکی" }
+  ]));
 
   // In-memory job applications state (Artists wishing to join a salon)
-  const [jobApplications, setJobApplications] = useState<JobApplication[]>(() => {
-    const saved = localStorage.getItem("legendin_job_applications");
-    return saved ? JSON.parse(saved) : [
-      { id: "ja1", applicantId: "a2", applicantName: "رها شایان", salonId: "salon-1", message: "سلام، من مربی بین‌المللی فیشیال پوست هستم و تمایل دارم لاین پوست سالن شما رو به صورت درصدی راه بندازم.", status: "pending", createdAt: "1405/04/10" }
-    ];
-  });
+  const [jobApplications, setJobApplications] = useState<JobApplication[]>(() => safeLoadArray("legendin_job_applications", [
+    { id: "ja1", applicantId: "a2", applicantName: "رها شایان", salonId: "salon-1", message: "سلام، من مربی بین‌المللی فیشیال پوست هستم و تمایل دارم لاین پوست سالن شما رو به صورت درصدی راه بندازم.", status: "pending", createdAt: "1405/04/10" }
+  ]));
 
   // In-memory discounted slots for vacant slot recovery (Cancellations)
-  const [discountedSlots, setDiscountedSlots] = useState<DiscountedSlot[]>(() => {
-    const saved = localStorage.getItem("legendin_discounted_slots");
-    return saved ? JSON.parse(saved) : [
-      {
-        id: "slot-default-1",
-        originalRequestId: "req-default-1",
-        artistId: "a1",
-        artistName: "سرنا ونس (موسوی)",
-        salonName: "سالن مجلل لجند",
-        serviceType: "بالیاژ روسی طلایی",
-        date: "1405/04/16",
-        time: "15:00",
-        originalPrice: 1500000,
-        discountedPrice: 1200000,
-        discountPercent: 20,
-        appCommissionPercent: 20,
-        status: "available",
-        createdAt: "1405/04/10"
-      }
-    ];
-  });
+  const [discountedSlots, setDiscountedSlots] = useState<DiscountedSlot[]>(() => safeLoadArray("legendin_discounted_slots", [
+    {
+      id: "slot-default-1",
+      originalRequestId: "req-default-1",
+      artistId: "a1",
+      artistName: "سرنا ونس (موسوی)",
+      salonName: "سالن مجلل لجند",
+      serviceType: "بالیاژ روسی طلایی",
+      date: "1405/04/16",
+      time: "15:00",
+      originalPrice: 1500000,
+      discountedPrice: 1200000,
+      discountPercent: 20,
+      appCommissionPercent: 20,
+      status: "available",
+      createdAt: "1405/04/10"
+    }
+  ]));
 
   // In-memory colleague messages (Manager <-> Manager)
-  const [colleagueMessages, setColleagueMessages] = useState<ColleagueMessage[]>(() => {
-    const saved = localStorage.getItem("legendin_colleague_messages");
-    return saved ? JSON.parse(saved) : [
-      {
-        id: "msg-default-1",
-        senderId: "m2",
-        senderName: "سارا حسینی",
-        senderSalonName: "عمارت زیبایی ونوس",
-        receiverId: "m1",
-        receiverName: "مریم رادمنش",
-        receiverSalonName: "خانه زیبایی لجند",
-        subject: "امکان همکاری در تامین تجهیزات کاشت ناخن روسی",
-        body: "سلام مریم عزیز، امیدوارم وقتت بخیر باشه. در رابطه با لاین ناخن جدیدت در زعفرانیه، ما یک پارت عمده دستگاه‌های وارداتی یووی و ابزار استریل آلمانی با قیمت بسیار مناسب وارد کردیم. خواستم بپرسم تمایل دارید نمونه کارها رو بفرستم خدمتتون؟",
-        createdAt: "1405/04/11",
-        isRead: false,
-        replies: [
-          {
-            id: "reply-1",
-            senderId: "m1",
-            senderName: "مریم رادمنش",
-            body: "سلام سارای عزیز، بله حتماً! خوشحال میشم کاتالوگ و قیمت‌ها رو واسم بفرستی.",
-            createdAt: "1405/04/11"
-          }
-        ]
-      }
-    ];
-  });
+  const [colleagueMessages, setColleagueMessages] = useState<ColleagueMessage[]>(() => safeLoadArray("legendin_colleague_messages", [
+    {
+      id: "msg-default-1",
+      senderId: "m2",
+      senderName: "سارا حسینی",
+      senderSalonName: "عمارت زیبایی ونوس",
+      receiverId: "m1",
+      receiverName: "مریم رادمنش",
+      receiverSalonName: "خانه زیبایی لجند",
+      subject: "امکان همکاری در تامین تجهیزات کاشت ناخن روسی",
+      body: "سلام مریم عزیز، امیدوارم وقتت بخیر باشه. در رابطه با لاین ناخن جدیدت در زعفرانیه، ما یک پارت عمده دستگاه‌های وارداتی یووی و ابزار استریل آلمانی با قیمت بسیار مناسب وارد کردیم. خواستم بپرسم تمایل دارید نمونه کارها رو بفرستم خدمتتون؟",
+      createdAt: "1405/04/11",
+      isRead: false,
+      replies: [
+        {
+          id: "reply-1",
+          senderId: "m1",
+          senderName: "مریم رادمنش",
+          body: "سلام سارای عزیز، بله حتماً! خوشحال میشم کاتالوگ و قیمت‌ها رو واسم بفرستی.",
+          createdAt: "1405/04/11"
+        }
+      ]
+    }
+  ]));
 
   // LOAD DATA FROM SQL DATABASE ATTACHED TO REPO
   useEffect(() => {
@@ -316,16 +301,16 @@ export default function App() {
   const getPendingInboxCount = () => {
     if (!currentUser) return 0;
     if (currentUser.role === "manager") {
-      return clientRequests.filter(
+      return (clientRequests || []).filter(
         r => r.targetType === "salon" && r.status === "pending"
       ).length;
     } else if (currentUser.role === "artist") {
-      const incomingOffers = hiringOffers.filter(o => o.artistId === currentUser.id && o.status === "pending").length;
-      const incomingRequests = clientRequests.filter(r => r.targetId === currentUser.id && r.targetType === "artist" && r.status === "pending").length;
+      const incomingOffers = (hiringOffers || []).filter(o => o.artistId === currentUser.id && o.status === "pending").length;
+      const incomingRequests = (clientRequests || []).filter(r => r.targetId === currentUser.id && r.targetType === "artist" && r.status === "pending").length;
       return incomingOffers + incomingRequests;
     } else {
       // Clients don't have incoming pending, but we can show their total requests
-      return clientRequests.filter(r => r.clientId === currentUser.id).length;
+      return (clientRequests || []).filter(r => r.clientId === currentUser.id).length;
     }
   };
 
@@ -603,32 +588,48 @@ export default function App() {
                   }`}
                 >
                   <MessageSquare className="w-4 h-4" />
-                  انجمن زیبایی (Home)
+                  {currentUser?.role === "client" ? "سالن‌ها و آرتیست‌ها (Home)" : "انجمن زیبایی (Home)"}
                 </button>
 
-                <button
-                  onClick={() => setActiveTab("hiring")}
-                  className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                    activeTab === "hiring"
-                      ? "bg-[#0284c7]/10 text-[#0284c7]"
-                      : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                  }`}
-                >
-                  <Search className="w-4 h-4" />
-                  دایرکتوری استخدام آرتیست‌ها
-                </button>
+                {(currentUser?.role !== "client" || currentUser?.isVip) && (
+                  <button
+                    onClick={() => setActiveTab("hiring")}
+                    className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                      activeTab === "hiring"
+                        ? "bg-[#0284c7]/10 text-[#0284c7]"
+                        : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+                    }`}
+                  >
+                    <Search className="w-4 h-4" />
+                    دایرکتوری استخدام آرتیست‌ها
+                  </button>
+                )}
 
-                <button
-                  onClick={() => setActiveTab("leaderboard")}
-                  className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                    activeTab === "leaderboard"
-                      ? "bg-[#0284c7]/10 text-[#0284c7]"
-                      : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                  }`}
-                >
-                  <Award className="w-4 h-4" />
-                  برترین‌های هفته
-                </button>
+                {currentUser?.role === "client" ? (
+                  <button
+                    onClick={() => setActiveTab("community")}
+                    className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                      activeTab === "community"
+                        ? "bg-[#0284c7]/10 text-[#0284c7]"
+                        : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+                    }`}
+                  >
+                    <MessageSquare className="w-4 h-4" />
+                    انجمن گفتگو (Forum)
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => setActiveTab("leaderboard")}
+                    className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                      activeTab === "leaderboard"
+                        ? "bg-[#0284c7]/10 text-[#0284c7]"
+                        : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+                    }`}
+                  >
+                    <Award className="w-4 h-4" />
+                    برترین‌های هفته
+                  </button>
+                )}
 
                 <button
                   onClick={() => setActiveTab("assistant")}
@@ -642,22 +643,24 @@ export default function App() {
                   دستیار هوشمند لجندین
                 </button>
 
-                <button
-                  onClick={() => setActiveTab("inbox")}
-                  className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap relative cursor-pointer ${
-                    activeTab === "inbox"
-                      ? "bg-[#0284c7]/10 text-[#0284c7]"
-                      : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                  }`}
-                >
-                  <Inbox className="w-4 h-4" />
-                  صندوق درخواست‌ها
-                  {pendingCount > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[8.5px] w-4.5 h-4.5 rounded-full flex items-center justify-center font-bold">
-                      {toPersianDigits(pendingCount)}
-                    </span>
-                  )}
-                </button>
+                {(currentUser?.role !== "client" || currentUser?.isLoyalClient || currentUser?.isVip) && (
+                  <button
+                    onClick={() => setActiveTab("inbox")}
+                    className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap relative cursor-pointer ${
+                      activeTab === "inbox"
+                        ? "bg-[#0284c7]/10 text-[#0284c7]"
+                        : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+                    }`}
+                  >
+                    <Inbox className="w-4 h-4" />
+                    صندوق درخواست‌ها
+                    {pendingCount > 0 && (
+                      <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[8.5px] w-4.5 h-4.5 rounded-full flex items-center justify-center font-bold">
+                        {toPersianDigits(pendingCount)}
+                      </span>
+                    )}
+                  </button>
+                )}
 
                 <button
                   onClick={() => setActiveTab("discount")}
@@ -898,15 +901,15 @@ export default function App() {
               <div className="space-y-2.5 text-xs text-slate-600 font-bold">
                 <div className="flex justify-between">
                   <span>آرتیست‌های عضو:</span>
-                  <span className="text-slate-900">{toPersianDigits(allUsers.filter(u => u.role === "artist").length)} نفر</span>
+                  <span className="text-slate-900">{toPersianDigits((allUsers || []).filter(u => u.role === "artist").length)} نفر</span>
                 </div>
                 <div className="flex justify-between">
                   <span>مدیران سالن‌ها:</span>
-                  <span className="text-slate-900">{toPersianDigits(allUsers.filter(u => u.role === "manager").length)} نفر</span>
+                  <span className="text-slate-900">{toPersianDigits((allUsers || []).filter(u => u.role === "manager").length)} نفر</span>
                 </div>
                 <div className="flex justify-between">
                   <span>کل پست‌های انجمن زیبایی:</span>
-                  <span className="text-slate-900">{toPersianDigits(posts.length)} پست</span>
+                  <span className="text-slate-900">{toPersianDigits((posts || []).length)} پست</span>
                 </div>
               </div>
             </div>
@@ -929,6 +932,15 @@ export default function App() {
                   onUpdateColleagueMessages={setColleagueMessages}
                   onChangeTab={setActiveTab}
                 />
+              ) : currentUser?.role === "client" ? (
+                <SalonDiscoveryView
+                  currentUser={effectiveUser}
+                  allUsers={allUsers}
+                  onSelectSalon={(salonManager) => {
+                    setProfileUser(salonManager);
+                    setActiveTab("profile");
+                  }}
+                />
               ) : (
                 <CommunityFeed
                   currentUser={effectiveUser}
@@ -945,16 +957,66 @@ export default function App() {
               )
             )}
 
-            {activeTab === "hiring" && (
-              <HiringMarketplace
+            {activeTab === "community" && (
+              <CommunityFeed
                 currentUser={effectiveUser}
+                posts={posts}
+                onUpdatePosts={setPosts}
                 allUsers={allUsers}
-                onUpdateUsers={handleUpdateUsersList}
-                hiringOffers={hiringOffers}
-                onAddHiringOffer={(newOffer) => setHiringOffers([newOffer, ...hiringOffers])}
-                clientRequests={clientRequests}
-                onAddClientRequest={(newReq) => setClientRequests([newReq, ...clientRequests])}
+                onSelectUser={(user) => {
+                  setProfileUser(user);
+                  setActiveTab("profile");
+                }}
+                colleagueMessages={colleagueMessages}
+                onUpdateColleagueMessages={setColleagueMessages}
               />
+            )}
+
+            {activeTab === "hiring" && (
+              currentUser?.role === "client" && !currentUser?.isVip ? (
+                <div className="bg-white border border-slate-200 rounded-3xl p-10 text-center max-w-xl mx-auto my-8 space-y-6 shadow-sm animate-fade-in">
+                  <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto shadow-inner border border-amber-200">
+                    <Award className="w-8 h-8" />
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="text-base font-black text-slate-900">بخش استخدام و فرصت‌های شغلی</h3>
+                    <p className="text-xs text-slate-600 leading-relaxed font-medium max-w-md mx-auto">
+                      تب «بازار استخدام و فرصت‌ها» برای مشتریان عادی غیرفعال و مخفی است. این بخش اکنون مختص آرتیست‌ها، مدیران سالن و مشتریان دارای اشتراک ویژه VIP است.
+                    </p>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                    <button
+                      onClick={() => {
+                        if (currentUser) {
+                          handleUpdateCurrentUser({ ...currentUser, isVip: true });
+                          alert("تبریک! حساب شما به سطح VIP ارتقا یافت و دسترسی به بخش استخدام فعال شد! ✨");
+                        }
+                      }}
+                      className="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-black px-6 py-3 rounded-xl text-xs shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+                    >
+                      <Sparkles className="w-4 h-4" />
+                      خرید اشتراک ماهانه VIP و فعال‌سازی
+                    </button>
+                    <button
+                      onClick={() => setActiveTab("leaderboard")}
+                      className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-3 rounded-xl text-xs transition-all cursor-pointer"
+                    >
+                      کاوش آرتیست‌ها و رزرو نوبت
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <HiringMarketplace
+                  currentUser={effectiveUser}
+                  allUsers={allUsers}
+                  onUpdateUsers={handleUpdateUsersList}
+                  hiringOffers={hiringOffers}
+                  onAddHiringOffer={(newOffer) => setHiringOffers([newOffer, ...hiringOffers])}
+                  clientRequests={clientRequests}
+                  onAddClientRequest={(newReq) => setClientRequests([newReq, ...clientRequests])}
+                  onAddJobApplication={(newApp) => setJobApplications([newApp, ...jobApplications])}
+                />
+              )
             )}
 
             {activeTab === "leaderboard" && (
@@ -969,11 +1031,40 @@ export default function App() {
             )}
 
             {activeTab === "assistant" && (
-              <AIAssistant
-                currentUser={effectiveUser}
-                allUsers={allUsers}
-                clientRequests={clientRequests}
-              />
+              currentUser?.role === "client" && !currentUser?.isVip ? (
+                <div className="bg-gradient-to-br from-slate-900 via-slate-950 to-[#1e2418] border border-amber-500/30 rounded-3xl p-10 text-center max-w-xl mx-auto my-8 space-y-6 shadow-xl animate-fade-in text-white">
+                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-400 text-slate-950 flex items-center justify-center mx-auto shadow-lg">
+                    <Sparkles className="w-8 h-8 animate-pulse" />
+                  </div>
+                  <div className="space-y-2">
+                    <span className="bg-amber-400/10 text-amber-300 border border-amber-400/30 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
+                      پرمیوم لجندین (VIP Only)
+                    </span>
+                    <h3 className="text-base font-black text-white mt-2">محدودسازی مشاور هوشمند (AI Agent)</h3>
+                    <p className="text-xs text-slate-300 leading-relaxed font-medium max-w-md mx-auto">
+                      دسترسی به مشاور هوشمند AI برای مشتریان عادی قفل شده و مختص اعضای VIP و مدیران/آرتیست‌ها است. برای دریافت تحلیل چهره، پیشنهاد استایل مو و مشاوره تخصصی زیبایی، حساب خود را ارتقا دهید.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      if (currentUser) {
+                        handleUpdateCurrentUser({ ...currentUser, isVip: true });
+                        alert("تبریک! حساب کاربری شما به سطح VIP ارتقا یافت و دسترسی به مشاور هوشمند AI بلافاصله باز شد! ✨");
+                      }
+                    }}
+                    className="w-full sm:w-auto bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-black px-8 py-3.5 rounded-xl text-xs shadow-lg shadow-amber-500/20 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2 mx-auto"
+                  >
+                    <Sparkles className="w-4 h-4 text-slate-950" />
+                    خرید اشتراک ماهانه VIP (ارتقای فوری)
+                  </button>
+                </div>
+              ) : (
+                <AIAssistant
+                  currentUser={effectiveUser}
+                  allUsers={allUsers}
+                  clientRequests={clientRequests}
+                />
+              )
             )}
 
             {activeTab === "inbox" && (
@@ -983,6 +1074,30 @@ export default function App() {
                   description="برای ارسال پیام، مدیریت درخواست‌های نوبت‌دهی سالن و پیشنهادهای کاریابی، لطفاً ابتدا وارد حساب کاربری خود شوید."
                   icon={Inbox}
                 />
+              ) : currentUser?.role === "client" && !currentUser?.isLoyalClient && !currentUser?.isVip ? (
+                <div className="bg-white border border-slate-200 rounded-3xl p-10 text-center max-w-xl mx-auto my-8 space-y-6 shadow-sm animate-fade-in">
+                  <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto shadow-inner border border-emerald-200">
+                    <Inbox className="w-8 h-8" />
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="text-base font-black text-slate-900">صندوق پیام‌ها و درخواست‌ها قفل است</h3>
+                    <p className="text-xs text-slate-600 leading-relaxed font-medium max-w-md mx-auto">
+                      سیستم وفاداری مشتری: به محض اینکه توسط یک آرتیست یا مدیر سالن به عنوان «مشتری وفادار» علامت‌گذاری شوید، این بخش برای شما فعال و باز خواهد شد. همچنین اعضای VIP همیشه به این بخش دسترسی دارند.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      if (currentUser) {
+                        handleUpdateCurrentUser({ ...currentUser, isVip: true });
+                        alert("تبریک! حساب کاربری شما به سطح VIP ارتقا یافت و دسترسی به صندوق پیام‌ها فعال شد! ✨");
+                      }
+                    }}
+                    className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black px-6 py-3 rounded-xl text-xs shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 mx-auto"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    ارتقا به VIP جهت بازگشایی فوری
+                  </button>
+                </div>
               ) : (
                 <RequestsInbox
                   currentUser={effectiveUser}
@@ -1006,7 +1121,7 @@ export default function App() {
             {activeTab === "discount" && (
               <DiscountServices
                 slots={discountedSlots}
-                artists={allUsers.filter(u => u.role === "artist")}
+                artists={(allUsers || []).filter(u => u.role === "artist")}
                 currentUserId={effectiveUser.id}
                 onSelectArtist={(artist) => {
                   setProfileUser(artist);
@@ -1071,6 +1186,10 @@ export default function App() {
                   jobApplications={jobApplications}
                   onUpdateJobApplications={setJobApplications}
                   onAddDiscountedSlot={(newSlot) => setDiscountedSlots([newSlot, ...discountedSlots])}
+                  onSelectUser={(user) => {
+                    setProfileUser(user);
+                    setActiveTab("profile");
+                  }}
                 />
               )
             )}
@@ -1209,28 +1328,42 @@ export default function App() {
                 }`}
               >
                 <MessageSquare className="w-5 h-5" />
-                <span className="text-[8px] font-black">انجمن زیبایی</span>
+                <span className="text-[8px] font-black">{currentUser?.role === "client" ? "سالن‌ها" : "انجمن زیبایی"}</span>
               </button>
 
-              <button
-                onClick={() => setActiveTab("hiring")}
-                className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
-                  activeTab === "hiring" ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
-                }`}
-              >
-                <Search className="w-5 h-5" />
-                <span className="text-[8px] font-black">استخدام</span>
-              </button>
+              {(currentUser?.role !== "client" || currentUser?.isVip) && (
+                <button
+                  onClick={() => setActiveTab("hiring")}
+                  className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
+                    activeTab === "hiring" ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
+                  }`}
+                >
+                  <Search className="w-5 h-5" />
+                  <span className="text-[8px] font-black">استخدام</span>
+                </button>
+              )}
 
-              <button
-                onClick={() => setActiveTab("leaderboard")}
-                className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
-                  activeTab === "leaderboard" ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
-                }`}
-              >
-                <Award className="w-5 h-5" />
-                <span className="text-[8px] font-black">برترین‌ها</span>
-              </button>
+              {currentUser?.role === "client" ? (
+                <button
+                  onClick={() => setActiveTab("community")}
+                  className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
+                    activeTab === "community" ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
+                  }`}
+                >
+                  <MessageSquare className="w-5 h-5" />
+                  <span className="text-[8px] font-black">انجمن</span>
+                </button>
+              ) : (
+                <button
+                  onClick={() => setActiveTab("leaderboard")}
+                  className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
+                    activeTab === "leaderboard" ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
+                  }`}
+                >
+                  <Award className="w-5 h-5" />
+                  <span className="text-[8px] font-black">برترین‌ها</span>
+                </button>
+              )}
 
               <button
                 onClick={() => setActiveTab("assistant")}
@@ -1242,7 +1375,7 @@ export default function App() {
                 <span className="text-[8px] font-black">دستیار</span>
               </button>
 
-              {currentUser?.role !== "manager" && (
+              {currentUser?.role !== "manager" && (currentUser?.role !== "client" || currentUser?.isLoyalClient || currentUser?.isVip) && (
                 <button
                   onClick={() => setActiveTab("inbox")}
                   className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all relative cursor-pointer ${

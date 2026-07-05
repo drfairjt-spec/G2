@@ -139,6 +139,12 @@ export interface JobApplication {
   id: string;
   applicantId: string; // artist or service-staff applying
   applicantName: string;
+  applicantPhone?: string;
+  positionTitle?: string;
+  resumeSummary?: string;
+  resumeFileUrl?: string;
+  resumeFileName?: string;
+  resumeFileSize?: string;
   salonId: string;
   message: string;
   status: "pending" | "accepted" | "declined"; // reuse the exact same status union already used by HiringOffer/ClientRequest
@@ -182,12 +188,31 @@ export interface User {
   salonName?: string;
   salonLocation?: string;
   salonDescription?: string;
+  jobDescription?: string;
+  jobOpenings?: {
+    id: string;
+    title: string;
+    department: string;
+    contractType: "درصدی" | "اجاره صندلی" | "حقوق ثابت";
+    description: string;
+    requirements: string[];
+    benefits: string[];
+  }[];
+  managerId?: string; // Links artist to salon manager ID
+  workingHoursSchedule?: { day: string; hours: string }[];
+  socialLinks?: { instagram?: string; telegram?: string; website?: string };
+  contactAllowed?: boolean;
 
   // Priority 2: assigned bookable services
   assignedServiceIds?: string[]; // can reference either parent or child Service.id
 
   // Priority 3: contract data
   contract?: StaffContract;
+
+  // VIP & Loyalty status for Client role
+  isVip?: boolean;
+  isLoyalClient?: boolean;
+  loyalToStaffIds?: string[];
 }
 
 export interface Comment {

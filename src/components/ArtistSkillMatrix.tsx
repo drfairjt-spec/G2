@@ -44,7 +44,7 @@ const CATEGORIES_TRANSLATIONS = [
   { key: "lashes", label: "اکستنشن مژه و ابرو" }
 ];
 
-export default function ArtistSkillMatrix({ currentUser, artists, selectedArtistId: propSelectedArtistId }: ArtistSkillMatrixProps) {
+export default function ArtistSkillMatrix({ currentUser, artists = [], selectedArtistId: propSelectedArtistId }: ArtistSkillMatrixProps) {
   // Try to find the active logged-in artist ID, default to prop, or current user, or first artist
   const defaultArtistId = propSelectedArtistId || (currentUser.role === "artist" ? currentUser.id : artists[0]?.id || "a1");
   const [selectedArtistId, setSelectedArtistId] = useState<string>(defaultArtistId);
@@ -125,7 +125,7 @@ export default function ArtistSkillMatrix({ currentUser, artists, selectedArtist
               className="bg-slate-50 border border-slate-200 text-[10px] font-bold px-2.5 py-1.5 rounded-lg text-slate-700 outline-none cursor-pointer"
             >
               <option value="">— انتخاب همکار —</option>
-              {artists.filter(a => a.id !== currentArtist.id).map(a => (
+              {(artists || []).filter(a => a?.id !== currentArtist?.id).map(a => (
                 <option key={a.id} value={a.id}>{a.name}</option>
               ))}
             </select>

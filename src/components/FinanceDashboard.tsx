@@ -63,7 +63,7 @@ export default function FinanceDashboard({
 
   // Filter transactions based on selected period
   const filteredTransactions = useMemo(() => {
-    return transactions.filter(t => {
+    return (transactions || []).filter(t => {
       if (period === "all") return true;
       const tDate = shamsiToGregorianDate(t.date);
       const diffMs = referenceDate.getTime() - tDate.getTime();
@@ -164,7 +164,7 @@ export default function FinanceDashboard({
 
   // Get active salon staff (artists & service staff)
   const salonStaff = useMemo(() => {
-    return allUsers.filter(u => u.role === "artist");
+    return (allUsers || []).filter(u => u.role === "artist");
   }, [allUsers]);
 
   // Calculate balances for each employee

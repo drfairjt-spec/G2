@@ -44,7 +44,7 @@ const BEAUTY_CATEGORIES = [
   { id: "تاتو و ابرو", title: "میکروبلیدینگ و ابرو", icon: Scissors, desc: "متدهای نچرال نانوبروز، فیبروز و تاتو ایمن" }
 ];
 
-export default function CommunityFeed({ currentUser, posts, onUpdatePosts, allUsers, onSelectUser, colleagueMessages, onUpdateColleagueMessages }: CommunityFeedProps) {
+export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, allUsers = [], onSelectUser, colleagueMessages = [], onUpdateColleagueMessages }: CommunityFeedProps) {
   const handleImageBrowse = (e: React.ChangeEvent<HTMLInputElement>, callback: (base64: string) => void) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -62,6 +62,12 @@ export default function CommunityFeed({ currentUser, posts, onUpdatePosts, allUs
   };
 
   const [subTab, setSubTab] = useState<"all" | "salons" | "skills">("all");
+
+  React.useEffect(() => {
+    if (currentUser?.role === "client") {
+      setSubTab("all");
+    }
+  }, [currentUser?.role]);
   const [selectedSkillCategory, setSelectedSkillCategory] = useState<string>("رنگ مو");
 
   // Message compose modal states
@@ -97,7 +103,7 @@ export default function CommunityFeed({ currentUser, posts, onUpdatePosts, allUs
 
   // Rank artists by star rating + profile strength
   const topArtists = React.useMemo(() => {
-    return allUsers
+    return (allUsers || [])
       .filter(u => u.role === "artist")
       .map(u => {
         const strength = calculateProfileStrength(u);
@@ -111,7 +117,7 @@ export default function CommunityFeed({ currentUser, posts, onUpdatePosts, allUs
 
   // Salon managers list for the "Salons Legendin" tab
   const salonsList = React.useMemo(() => {
-    return allUsers.filter(u => u.role === "manager" && u.salonName);
+    return (allUsers || []).filter(u => u.role === "manager" && u.salonName);
   }, [allUsers]);
 
   // Handle Quick Job Apply notification
@@ -186,12 +192,13 @@ export default function CommunityFeed({ currentUser, posts, onUpdatePosts, allUs
       alert("کاربر گرامی، برای لایک کردن پست‌ها ابتدا باید وارد حساب کاربری خود شوید یا ثبت‌نام کنید.");
       return;
     }
-    const updated = posts.map(p => {
+    const updated = (posts || []).map(p => {
       if (p.id === postId) {
-        const isLiked = p.likedBy.includes(currentUser.id);
+        const likedList = p.likedBy || [];
+        const isLiked = likedList.includes(currentUser.id);
         const likedBy = isLiked 
-          ? p.likedBy.filter(id => id !== currentUser.id)
-          : [...p.likedBy, currentUser.id];
+          ? likedList.filter(id => id !== currentUser.id)
+          : [...likedList, currentUser.id];
         return {
           ...p,
           likedBy,
@@ -242,14 +249,15 @@ export default function CommunityFeed({ currentUser, posts, onUpdatePosts, allUs
       alert("کاربر گرامی، برای لایک کردن دیدگاه‌ها ابتدا باید وارد حساب کاربری خود شوید یا ثبت‌نام کنید.");
       return;
     }
-    const updated = posts.map(p => {
+    const updated = (posts || []).map(p => {
       if (p.id === postId) {
-        const comments = p.comments.map(c => {
+        const comments = (p.comments || []).map(c => {
           if (c.id === commentId) {
-            const isLiked = c.likedBy.includes(currentUser.id);
+            const likedList = c.likedBy || [];
+            const isLiked = likedList.includes(currentUser.id);
             const likedBy = isLiked 
-              ? c.likedBy.filter(id => id !== currentUser.id)
-              : [...c.likedBy, currentUser.id];
+              ? likedList.filter(id => id !== currentUser.id)
+              : [...likedList, currentUser.id];
             return {
               ...c,
               likedBy,
@@ -279,7 +287,7 @@ export default function CommunityFeed({ currentUser, posts, onUpdatePosts, allUs
 
   // Filter artists that have a skill belonging to the selected category
   const artistsBySkillCategory = React.useMemo(() => {
-    return allUsers.filter(u => {
+    return (allUsers || []).filter(u => {
       if (u.role !== "artist") return false;
       return u.skills?.some(s => s.category === selectedSkillCategory);
     });
@@ -296,42 +304,33 @@ export default function CommunityFeed({ currentUser, posts, onUpdatePosts, allUs
         </div>
       )}
 
-      {/* 3-Way Sub Category Selector (Main Page Categorization) */}
-      <div className="flex flex-wrap sm:flex-nowrap border border-slate-100 bg-white p-1 sm:p-1.5 rounded-2xl gap-1 sm:gap-1.5 shadow-xs">
-        <button
-          onClick={() => setSubTab("all")}
-          className={`flex-1 min-w-[100px] text-center py-2.5 sm:py-3 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 truncate ${
-            subTab === "all"
-              ? "bg-[#0284c7] text-white shadow-xs font-extrabold"
-              : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
-          }`}
-        >
-          <Compass className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-          <span className="truncate">انجمن زیبایی</span>
-        </button>
-        <button
-          onClick={() => setSubTab("salons")}
-          className={`flex-1 min-w-[90px] text-center py-2.5 sm:py-3 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 truncate ${
-            subTab === "salons"
-              ? "bg-[#0284c7] text-white shadow-xs font-extrabold"
-              : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
-          }`}
-        >
-          <Briefcase className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-          <span className="truncate">سالن‌ها</span>
-        </button>
-        <button
-          onClick={() => setSubTab("skills")}
-          className={`flex-1 min-w-[90px] text-center py-2.5 sm:py-3 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 truncate ${
-            subTab === "skills"
-              ? "bg-[#0284c7] text-white shadow-xs font-extrabold"
-              : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
-          }`}
-        >
-          <Scissors className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-          <span className="truncate">آرتیست‌ها</span>
-        </button>
-      </div>
+      {/* Sub Category Selector */}
+      {currentUser?.role !== "client" && (
+        <div className="flex flex-wrap sm:flex-nowrap border border-slate-100 bg-white p-1 sm:p-1.5 rounded-2xl gap-1 sm:gap-1.5 shadow-xs">
+          {[
+            { id: "all" as const, label: "انجمن زیبایی", icon: Compass },
+            { id: "salons" as const, label: "سالن‌ها", icon: Briefcase },
+            { id: "skills" as const, label: "آرتیست‌ها", icon: Scissors },
+          ].map((item) => {
+          const IconComponent = item.icon;
+          const active = subTab === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={() => setSubTab(item.id)}
+              className={`flex-1 min-w-[90px] text-center py-2.5 sm:py-3 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 truncate ${
+                active
+                  ? "bg-[#0284c7] text-white shadow-xs font-extrabold"
+                  : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
+              }`}
+            >
+              <IconComponent className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <span className="truncate">{item.label}</span>
+            </button>
+          );
+        })}
+        </div>
+      )}
 
       {/* ----------------- SUB-TAB 1: ALL SECTION ----------------- */}
       {subTab === "all" && (
@@ -764,7 +763,7 @@ export default function CommunityFeed({ currentUser, posts, onUpdatePosts, allUs
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {salonsList
+            {(salonsList || [])
               .filter((manager) => currentUser.role !== "manager" || manager.id !== currentUser.id)
               .map((manager) => (
                 <div key={manager.id} className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col">
@@ -870,7 +869,7 @@ export default function CommunityFeed({ currentUser, posts, onUpdatePosts, allUs
               const IconComp = cat.icon;
               const isSelected = selectedSkillCategory === cat.id;
               // Count artists with this category
-              const count = allUsers.filter(u => u.role === "artist" && u.skills?.some(s => s.category === cat.id)).length;
+              const count = (allUsers || []).filter(u => u.role === "artist" && u.skills?.some(s => s.category === cat.id)).length;
 
               return (
                 <button

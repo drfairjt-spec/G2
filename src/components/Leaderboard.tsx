@@ -9,7 +9,7 @@ interface LeaderboardProps {
   onChangeTab: (tab: string) => void;
 }
 
-export default function Leaderboard({ allUsers, onSelectArtist, onChangeTab }: LeaderboardProps) {
+export default function Leaderboard({ allUsers = [], onSelectArtist, onChangeTab }: LeaderboardProps) {
   
   // Calculate profile strength
   const calculateProfileStrength = (user: User): number => {
@@ -24,7 +24,7 @@ export default function Leaderboard({ allUsers, onSelectArtist, onChangeTab }: L
   };
 
   // Rank artists by star rating + profile strength
-  const topArtists = allUsers
+  const topArtists = (allUsers || [])
     .filter(u => u.role === "artist")
     .map(u => {
       const strength = calculateProfileStrength(u);

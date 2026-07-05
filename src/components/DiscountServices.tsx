@@ -13,8 +13,8 @@ interface DiscountServicesProps {
 }
 
 export default function DiscountServices({
-  slots,
-  artists,
+  slots = [],
+  artists = [],
   currentUserId,
   onClaim,
   onSelectArtist,
@@ -49,7 +49,7 @@ export default function DiscountServices({
 
   // Filter available slots that are NOT expired
   const activeSlots = useMemo(() => {
-    return slots.filter((slot) => slot.status === "available" && !isSlotExpired(slot));
+    return (slots || []).filter((slot) => slot.status === "available" && !isSlotExpired(slot));
   }, [slots]);
 
   return (

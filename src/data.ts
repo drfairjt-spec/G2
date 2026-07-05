@@ -65,8 +65,45 @@ export const seedUsers: User[] = [
     salonName: "خانه زیبایی لجند (شعب جردن و زعفرانیه)",
     salonLocation: "تهران، جردن، خیابان طاهری، پلاک ۲۴",
     salonDescription: "بزرگترین مجتمع فوق‌تخصصی زیبایی در شمال تهران مجهز به پیشرفته‌ترین ابزارهای روز دنیا.",
+    jobDescription: "خانه زیبایی لجند جهت تکمیل کادر تخصصی شعب جردن و زعفرانیه از آرتیست‌های حرفه‌ای و دارای مشتری دعوت به همکاری می‌نماید. محیط کاری فوق‌العاده شیک، با پرستیژ بالا و سیستم تبلیغات گسترده سالن.",
+    jobOpenings: [
+      {
+        id: "job-m1-1",
+        title: "متخصص رنگ و لایت (هیرکالریست)",
+        department: "رنگ مو",
+        contractType: "درصدی",
+        description: "انجام کلیه خدمات بالیاژ، آمبره، سامبره و دکلره تخصصی بدون آسیب با مواد درجه یک اروپایی.",
+        requirements: ["حداقل ۳ سال سابقه کار حرفه‌ای", "دارای نمونه کارهای ژورنالی و قوی", "مسلط به ترکیب رنگ و تکنیک‌های روز دنیا"],
+        benefits: ["تسویه منظم هفتگی (۶۰٪ سهم آرتیست)", "ارجاع مشتری ثابت از پذیرش سالن", "استفاده از دستیار سالن"]
+      },
+      {
+        id: "job-m1-2",
+        title: "ناخن‌کار مسلط به طراحی ژورنالی و ژل‌تراپی",
+        department: "ناخن",
+        contractType: "اجاره صندلی",
+        description: "کاشت، ترمیم، لمینت و دیزاین حرفه‌ای ناخن در لاین تخصصی VIP ناخن.",
+        requirements: ["تخصص کامل در کاشت ژل و روسی", "سرعت عمل بالا و ظرافت کاری"],
+        benefits: ["میز کار اختصاصی در بهترین نقطه سالن", "امکان جذب مشتریان حضوری سالن"]
+      }
+    ],
     openForHiring: true,
-    acceptingRequests: true
+    acceptingRequests: true,
+    rating: 4.85,
+    contactAllowed: true,
+    socialLinks: { instagram: "@LegendBeautyHouse", telegram: "@legendin_support", website: "https://legendbeauty.ir" },
+    workingHoursSchedule: [
+      { day: "شنبه تا چهارشنبه", hours: "۱۰:۰۰ الی ۲۰:۰۰" },
+      { day: "پنجشنبه", hours: "۱۰:۰۰ الی ۱۸:۰۰" },
+      { day: "جمعه", hours: "تعطیل (فقط با هماهنگی VIP)" }
+    ],
+    reviews: [
+      { id: "srev1", reviewerName: "فرشته کریمی", reviewerAvatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=100&auto=format&fit=crop", rating: 5, comment: "محیط بسیار شیک، آرام و کادر فوق‌العاده حرفه‌ای. پذیرایی عالی بود.", date: "1405/04/01" },
+      { id: "srev2", reviewerName: "مهسا دادور", reviewerAvatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=100&auto=format&fit=crop", rating: 5, comment: "نظم در نوبت‌دهی و بهداشت سالن بی‌نظیر است.", date: "1405/04/10" }
+    ],
+    portfolio: [
+      { id: "sp1", imageUrl: "https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=600&auto=format&fit=crop", title: "سالن اصلی VIP", description: "فضای استراحت و پذیرایی اختصاصی" },
+      { id: "sp2", imageUrl: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=600&auto=format&fit=crop", title: "لاین تخصصی رنگ مو", description: "تهویه مطبوع مدرن و صندلی‌های ارگونومیک" }
+    ]
   },
   {
     id: "m2",
@@ -82,8 +119,33 @@ export const seedUsers: User[] = [
     salonName: "سالن مجلل رویال پالاس",
     salonLocation: "شیراز، قدوسی غربی، مجتمع ارم",
     salonDescription: "فضایی رویایی و آرام‌بخش همراه با کادری کارآزموده در زمینه گریم تخصصی عروس و رنگ مو.",
+    jobDescription: "سالن رویال پالاس شیراز در راستای توسعه دپارتمان‌های زیبایی، از متخصصین با‌اخلاق و خلاق دعوت به همکاری می‌نماید. سالنی با قدمت، برند معتبر در جنوب کشور و تضمین درآمد پایدار.",
+    jobOpenings: [
+      {
+        id: "job-m2-1",
+        title: "متخصص شینیون و بافت موی عروس",
+        department: "استایل مو",
+        contractType: "درصدی",
+        description: "اجرای جدیدترین شینیون‌های خطی، حرارتی و بافت‌های ژورنالی عروس و همراه.",
+        requirements: ["تسلط به شینیون‌های مدرن اروپایی و کلاسیک", "خوش‌قولی، نظم و روحیه‌ی کار تیمی"],
+        benefits: ["قرارداد رسمی درصدی (۶۵٪ آرتیست)", "تضمین مشتری عروس از پکیج‌های سالن"]
+      }
+    ],
     openForHiring: true,
-    acceptingRequests: true
+    acceptingRequests: true,
+    rating: 4.92,
+    contactAllowed: true,
+    socialLinks: { instagram: "@RoyalPalaceShiraz", website: "https://royalpalace.ir" },
+    workingHoursSchedule: [
+      { day: "شنبه تا پنجشنبه", hours: "۰۹:۳۰ الی ۲۱:۰۰" },
+      { day: "جمعه", hours: "۱۱:۰۰ الی ۱۶:۰۰" }
+    ],
+    reviews: [
+      { id: "srev3", reviewerName: "پریسا نجفی", reviewerAvatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=100&auto=format&fit=crop", rating: 5, comment: "بهترین عمارت عروس در شیراز. کادر پذیرش بسیار خوش‌برخورد بودند.", date: "1405/03/28" }
+    ],
+    portfolio: [
+      { id: "sp3", imageUrl: "https://images.unsplash.com/photo-1632345031435-8797b2d58045?q=80&w=600&auto=format&fit=crop", title: "عمارت عروس", description: "اتاق میکاپ خصوصی عروس با نورپردازی طبیعی" }
+    ]
   },
   {
     id: "m3",
@@ -100,7 +162,14 @@ export const seedUsers: User[] = [
     salonLocation: "اصفهان، خیابان مرداویج، چهارراه فرایبرگ",
     salonDescription: "اولین عمارت اسپا مدرن با استانداردهای بین‌المللی ارگانیک و لاین اختصاصی مراقبت ناخن.",
     openForHiring: false,
-    acceptingRequests: true
+    acceptingRequests: true,
+    rating: 4.78,
+    contactAllowed: true,
+    socialLinks: { instagram: "@Glow9_Spa" },
+    workingHoursSchedule: [
+      { day: "همه روزه", hours: "۱۰:۰۰ الی ۱۹:۳۰" }
+    ],
+    reviews: []
   },
   {
     id: "m4",
@@ -116,8 +185,27 @@ export const seedUsers: User[] = [
     salonName: "مجموعه تخصصی داماد جنتلمن",
     salonLocation: "تهران، الهیه، خیابان فرشته، مرکز تجاری مریم",
     salonDescription: "ارائه خدمات فوق‌تخصصی مو، ریش و گریم سینمایی داماد در محیطی لوکس و مدرن.",
+    jobDescription: "کلینیک و باربرشاپ لوکس جنتلمن واقع در الهیه، جهت کادر خدمات VIP آقایان و داماد از متخصصین مو و پاکسازی پوست دعوت به عمل می‌آورد.",
+    jobOpenings: [
+      {
+        id: "job-m4-1",
+        title: "هیر کات‌کار و استایلیست تخصصی آقایان",
+        department: "استایل مو",
+        contractType: "حقوق ثابت",
+        description: "کوتاهی مدرن، فید، گریم و استایل تخصصی داماد با جدیدترین متدهای دنیا.",
+        requirements: ["آراستگی ظاهری و اخلاق حرفه‌ای", "سابقه کار در سالن‌های درجه یک"],
+        benefits: ["حقوق ثابت تضمینی + پورسانت پاداش", "محیط آرام و مشتریان VIP"]
+      }
+    ],
     openForHiring: true,
-    acceptingRequests: false
+    acceptingRequests: false,
+    rating: 4.90,
+    contactAllowed: true,
+    socialLinks: { instagram: "@GentlemanBarber" },
+    workingHoursSchedule: [
+      { day: "شنبه تا جمعه", hours: "۱۱:۰۰ الی ۲۲:۰۰" }
+    ],
+    reviews: []
   },
   {
     id: "m5",
@@ -134,7 +222,13 @@ export const seedUsers: User[] = [
     salonLocation: "مشهد، بلوار سجاد، بزرگمهر شمالی",
     salonDescription: "کانون تخصصی رنگ، لایت و احیای فوق پیشرفته مو با کادر بین‌المللی.",
     openForHiring: false,
-    acceptingRequests: false
+    acceptingRequests: false,
+    rating: 4.70,
+    contactAllowed: true,
+    workingHoursSchedule: [
+      { day: "شنبه تا پنجشنبه", hours: "۰۹:۰۰ الی ۱۸:۰۰" }
+    ],
+    reviews: []
   },
 
   // --- ARTISTS (6) ---
@@ -149,6 +243,8 @@ export const seedUsers: User[] = [
     title: "مستر دایرکتور لاین رنگ و لایت فانتزی و آمبره",
     city: "تهران",
     bio: "دارای مدرک پلاتینیوم لورآل فرانسه. متخصص تکنیک‌های فوق مدرن هیرتاچ، آمبره معکوس و تراپی‌های احیای ساقه موهای آسیب‌دیده با ۸ سال تجربه مستمر.",
+    salonName: "خانه زیبایی لجند (شعب جردن و زعفرانیه)",
+    managerId: "m1",
     yearsOfExperience: 8,
     certifications: ["مدرک پلاتینیوم L'Oréal Professionnel پاریس", "گواهی‌نامه تکنیک AirTouch از آکادمی ولادیمیر سارباش", "مدرک مربی‌گری سازمان فنی و حرفه‌ای کشور"],
     skills: [
@@ -199,6 +295,8 @@ export const seedUsers: User[] = [
     title: "میکاپ‌آرتیست تخصصی عروس و کانتورینگ سینمایی",
     city: "تهران",
     bio: "فارغ‌التحصیل آکادمی بین‌المللی گریم سامر خوزامی در بیروت. متخصص گریم هالیوودی و نچرال عروس، قرینه‌سازی تخصصی اعضای چهره و کانتورینگ متناسب با فرم صورت.",
+    salonName: "خانه زیبایی لجند (شعب جردن و زعفرانیه)",
+    managerId: "m1",
     yearsOfExperience: 6,
     certifications: ["دیپلم بین‌المللی کانتورینگ از آکادمی Samer Khouzami بیروت", "تاییدیه گریم استودیویی از تلویزیون ملی"],
     skills: [
@@ -228,6 +326,8 @@ export const seedUsers: User[] = [
     title: "مستر دیزاینر و مدرس بین‌المللی ناخن",
     city: "اصفهان",
     bio: "دارنده رتبه اول مسابقات دیزاین ناخن استانبول ۲۰۲۴. متخصص کاشت ناخن ژل، تکنیک پیشرفته پلی‌ژل و دیزاین‌های مینیاتوری مینی‌مال با قلم مو.",
+    salonName: "سالن مجلل رویال پالاس",
+    managerId: "m2",
     yearsOfExperience: 5,
     certifications: ["مدال طلای فستیوال ناخن NailMaster استانبول ۲۰۲۴", "مدرک آکادمی روسی نیلزآرت مسکو"],
     skills: [
@@ -267,6 +367,8 @@ export const seedUsers: User[] = [
     title: "تراپیست و کارشناس ارشد پاکسازی و فیشیال پوست",
     city: "شیراز",
     bio: "متخصص فیشیال تخصصی با دستگاه‌های هیدرودرمی، جوانسازی میکرونیدلینگ و اسیدتراپی اصولی برای رفع لک و جوش. دانش آموخته مراقبت‌های پوستی از جهاد دانشگاهی علوم پزشکی.",
+    salonName: "سالن مجلل رویال پالاس",
+    managerId: "m2",
     yearsOfExperience: 4,
     certifications: ["گواهینامه کار با دستگاه‌های جوانسازی پوست از بیوتک ایتالیا", "تاییدیه اسیدتراپی تخصصی تالگو فرانسه"],
     skills: [
@@ -292,6 +394,8 @@ export const seedUsers: User[] = [
     title: "استایلیست ارشد و کات‌کار خلاق موی ژورنالی",
     city: "تهران",
     bio: "دارای مدرک پیکس کات از آکادمی ساسون لندن. ابداع‌کننده روش‌های کوتاهی ارگونومیک جهت فرم‌دهی ماندگار به موهای لخت و فر بدون نیاز به سشوار روزانه.",
+    salonName: "مجموعه تخصصی داماد جنتلمن",
+    managerId: "m4",
     yearsOfExperience: 10,
     certifications: ["Sassoon Academy London - Advanced Pixie Cut", "مقام سوم مسابقات بین‌المللی پیرایش دبی ۲۰۱۹"],
     skills: [
@@ -318,6 +422,8 @@ export const seedUsers: User[] = [
     title: "متخصص میکروبلیدینگ مگاوالیوم و طراحی ابرو",
     city: "مشهد",
     bio: "دارای رتبه مستر گرند آکادمی فی اروپا (Phibrows). اجرای متدهای نچرال نانوبروز و شیدینگ لب با پیگمنت‌های کاملا گیاهی و بدون تغییر رنگ.",
+    salonName: "اسپا و عمارت زیبایی گلو-ناین (Glow9)",
+    managerId: "m3",
     yearsOfExperience: 7,
     certifications: ["Phibrows Royal Artist Certificate", "گواهی ایمنی بهداشت محیط از وزارت بهداشت"],
     skills: [
