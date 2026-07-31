@@ -734,26 +734,26 @@ export default function App() {
         
         {/* Beautiful Promo/Advertising Hero Banner for Guest Users on the Feed Tab */}
         {activeTab === "feed" && isGuest && (
-          <div className="mb-5 relative overflow-hidden bg-gradient-to-br from-[#2D3321] via-[#1E2314] to-slate-950 border border-slate-800 rounded-2xl p-4 md:p-5 text-white shadow-lg flex items-center justify-between gap-4 animate-fade-in">
+          <div className="mb-4 sm:mb-5 relative overflow-hidden bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950/40 border border-slate-800/80 rounded-xl sm:rounded-2xl p-3.5 sm:p-5 text-white shadow-md flex items-center justify-between gap-4 animate-fade-in">
             {/* Background absolute decor circles */}
-            <div className="absolute top-0 right-0 w-48 h-48 bg-[#0284c7]/10 rounded-full blur-2xl pointer-events-none" />
-            <div className="absolute bottom-0 left-0 w-60 h-60 bg-[#a1b878]/10 rounded-full blur-2xl pointer-events-none" />
+            <div className="absolute top-0 right-0 w-36 h-36 bg-[#0284c7]/10 rounded-full blur-2xl pointer-events-none" />
+            <div className="absolute bottom-0 left-0 w-48 h-48 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none" />
             
-            <div className="space-y-2 relative z-10 w-full text-right" dir="rtl">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#0284c7]/30 text-[#b5cb8c] border border-[#0284c7]/40 rounded-full text-[8.5px] font-black tracking-wider animate-pulse">
+            <div className="space-y-1.5 relative z-10 w-full text-right" dir="rtl">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#0284c7]/20 text-sky-300 border border-[#0284c7]/30 rounded-full text-[8.5px] font-black tracking-wider">
                   <Sparkles className="w-2.5 h-2.5 text-amber-400" />
                   جامعه فوق‌تخصصی لجندین
                 </span>
-                <span className="text-[10px] text-slate-400 font-medium hidden sm:inline">• پلتفرم تخصصی صنعت زیبایی کشور</span>
+                <span className="text-[9.5px] text-slate-400 font-medium hidden sm:inline">• اولین پلتفرم یکپارچه صنعت زیبایی ایران</span>
               </div>
               
-              <h2 className="text-xs md:text-sm font-black text-white leading-tight tracking-tight">
-                آینده شغلی خود در صنعت زیبایی را با <span className="text-[#a1b878]">لجندین</span> رقم بزنید!
+              <h2 className="text-[11px] sm:text-xs md:text-sm font-black text-white leading-tight">
+                آینده شغلی خود در صنعت زیبایی را با <span className="text-emerald-400">لجندین</span> رقم بزنید!
               </h2>
               
-              <p className="text-[10px] md:text-[11px] text-slate-300 leading-relaxed font-medium">
-                بزرگترین جامعه آرتیست‌ها و سالن‌های زیبایی. رزومه هوشمند آنلاین بسازید، نمونه‌کارهای خود را متمایز کنید و بدون دغدغه قراردادهای استخدام و تسویه حساب را ثبت کنید.
+              <p className="text-[9.5px] sm:text-[10.5px] md:text-xs text-slate-300 leading-relaxed font-medium">
+                بزرگترین پلتفرم آرتیست‌ها و سالن‌های زیبایی کشور. رزومه هوشمند آنلاین بسازید، نمونه‌کارهای خود را متمایز کنید و به آسانی قراردادهای همکاری منعقد کنید.
               </p>
             </div>
           </div>

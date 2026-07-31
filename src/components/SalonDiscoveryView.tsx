@@ -2,6 +2,7 @@ import React, { useState, useMemo } from "react";
 import { User, Service } from "../types";
 import { Search, MapPin, Star, Sparkles, Clock, ChevronLeft, Filter, Users, Briefcase, Award } from "lucide-react";
 import { seedServices } from "../data";
+import { toPersianDigits } from "../utils/shamsi";
 
 interface SalonDiscoveryViewProps {
   currentUser: User;
@@ -95,40 +96,40 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
   }, [salons, artists, searchQuery, selectedCategory]);
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-10 font-sans text-gray-800">
+    <div className="w-full max-w-6xl mx-auto px-0 sm:px-4 py-4 sm:py-8 space-y-6 sm:space-y-10 font-sans text-gray-800">
       {/* Hero Section & Search Bar */}
-      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-black text-white p-8 sm:p-12 shadow-2xl border border-gray-800">
-        <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full bg-[#0284c7]/20 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
+      <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white p-5 sm:p-9 md:p-11 shadow-xl border border-slate-800/80">
+        <div className="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 rounded-full bg-[#0284c7]/15 blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-64 h-64 rounded-full bg-emerald-500/5 blur-3xl pointer-events-none" />
 
-        <div className="relative z-10 max-w-2xl mx-auto text-center space-y-6">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-semibold text-gray-200">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>کشف برترین سالن‌ها و آرتیست‌های زیبایی</span>
+        <div className="relative z-10 max-w-2xl mx-auto text-center space-y-4 sm:space-y-5">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 backdrop-blur-md border border-white/10 text-[10px] sm:text-xs font-semibold text-slate-200">
+            <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <span>کشف هوشمند برترین سالن‌ها و آرتیست‌های زیبایی ایران</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-            رزرو آنلاین و رزومه زنده <span className="text-[#38bdf8]">مراکز زیبایی لوکس</span>
+          <h1 className="text-lg sm:text-2xl md:text-3xl font-black tracking-tight leading-tight">
+            رزرو آنلاین و رزومه زنده <span className="text-[#38bdf8] bg-gradient-to-r from-sky-400 to-emerald-400 bg-clip-text text-transparent">مراکز زیبایی لوکس کشور</span>
           </h1>
-          <p className="text-sm sm:text-base text-gray-300 font-medium leading-relaxed">
-            نام سالن، نام آرتیست مورد نظر یا تخصص (مثل بالیاژ، فیشیال، کاشت ناخن) را جستجو کنید و مستقیماً وارد پروفایل سالن شوید.
+          <p className="text-[11px] sm:text-xs md:text-sm text-slate-300 font-medium leading-relaxed max-w-lg mx-auto">
+            آسان‌ترین راه برای جستجوی تخصصی، مشاهده نمونه کارها و رزرو مستقیم خدمات از برترین سالن‌ها و پرسنل کارآزموده.
           </p>
 
           {/* Search Box */}
-          <div className="relative mt-4">
-            <div className="flex items-center bg-white rounded-2xl shadow-2xl p-2 sm:p-2.5 border border-gray-200 focus-within:ring-4 focus-within:ring-[#0284c7]/30 transition-all">
-              <Search className="w-5 h-5 text-gray-400 mr-3 shrink-0" />
+          <div className="relative mt-2">
+            <div className="flex items-center bg-white rounded-xl sm:rounded-2xl shadow-lg p-2 sm:p-2.5 border border-slate-200 focus-within:ring-3 focus-within:ring-[#0284c7]/20 transition-all">
+              <Search className="w-4 h-4 text-slate-400 mr-2.5 shrink-0" />
               <input
                 type="text"
-                placeholder="جستجو بر اساس نام سالن، نام آرتیست، خدمت یا تخصص..."
+                placeholder="نام سالن، آرتیست یا تخصص (مثال: کراتین، بالیاژ، کاشت ناخن)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-transparent text-gray-900 text-xs sm:text-sm font-semibold px-2 py-2 focus:outline-none placeholder:text-gray-400"
+                className="w-full bg-transparent text-slate-900 text-[11px] sm:text-xs md:text-sm font-semibold px-1.5 py-1.5 focus:outline-none placeholder:text-slate-400"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery("")}
-                  className="text-xs text-gray-400 hover:text-gray-600 px-2 font-bold transition-colors cursor-pointer"
+                  className="text-[10px] sm:text-xs text-slate-400 hover:text-slate-600 px-1.5 font-bold transition-colors cursor-pointer shrink-0"
                 >
                   پاک کردن
                 </button>
@@ -137,13 +138,13 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
           </div>
 
           {/* Quick Examples */}
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-            <span className="text-[11px] text-gray-400 font-medium">جستجوهای پرطرفدار:</span>
+          <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+            <span className="text-[9.5px] sm:text-[10.5px] text-slate-400 font-medium">جستجوهای داغ:</span>
             {["بالیاژ", "فیشیال پوست", "کاشت ناخن", "خانه زیبایی لجند", "میکاپ عروس"].map((tag) => (
               <button
                 key={tag}
                 onClick={() => setSearchQuery(tag)}
-                className="text-[11px] font-bold px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-gray-200 transition-all cursor-pointer border border-white/5"
+                className="text-[9.5px] sm:text-[10.5px] font-bold px-2.5 py-0.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 transition-all cursor-pointer border border-white/5"
               >
                 {tag}
               </button>
@@ -160,7 +161,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
             <span>دسته‌بندی خدمات سالن‌ها</span>
           </h2>
           <span className="text-xs font-bold text-gray-500">
-            {filteredSalons.length} مرکز فعال پیدا شد
+            {toPersianDigits(filteredSalons.length)} مرکز فعال پیدا شد
           </span>
         </div>
 
@@ -244,8 +245,8 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
                     {/* Independent Salon Rating Requirement 4 */}
                     <div className="absolute top-4 left-4 z-10 flex items-center gap-1.5 bg-black/60 backdrop-blur-md text-white px-3 py-1.5 rounded-full text-xs font-bold border border-white/10 shadow-md">
                       <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
-                      <span>{salonRating}</span>
-                      <span className="text-[10px] text-gray-300">({reviewsCount} نظر سالن)</span>
+                      <span>{toPersianDigits(salonRating)}</span>
+                      <span className="text-[10px] text-gray-300">({toPersianDigits(reviewsCount)} نظر سالن)</span>
                     </div>
 
                     {/* Avatar Logo & Salon Name */}
@@ -278,7 +279,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
                       <div className="flex items-center justify-between text-xs text-gray-500 mb-2.5 font-bold">
                         <span className="flex items-center gap-1.5 text-gray-700">
                           <Users className="w-4 h-4 text-[#0284c7]" />
-                          <span>تیم آرتیست‌های سالن ({salonArtists.length} نفر)</span>
+                          <span>تیم آرتیست‌های سالن ({toPersianDigits(salonArtists.length)} نفر)</span>
                         </span>
                       </div>
 

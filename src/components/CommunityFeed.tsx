@@ -484,7 +484,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                               {badge.label}
                             </span>
                           </div>
-                          <p className="text-[9px] sm:text-[9.5px] text-slate-400 mt-0.5">{post.createdAt}</p>
+                          <p className="text-[9px] sm:text-[9.5px] text-slate-400 mt-0.5">{toPersianDigits(post.createdAt)}</p>
                         </div>
                       </div>
 
@@ -577,7 +577,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                                         {cBadge.label}
                                       </span>
                                     </div>
-                                    <span className="text-[8.5px] sm:text-[9px] text-slate-400 font-bold shrink-0">{comment.createdAt}</span>
+                                    <span className="text-[8.5px] sm:text-[9px] text-slate-400 font-bold shrink-0">{toPersianDigits(comment.createdAt)}</span>
                                   </div>
                                   <p className="text-xs text-slate-600 mt-1.5 leading-relaxed break-words">{comment.content}</p>
                                   
@@ -672,7 +672,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           {/* Rank Badge */}
-                          <div className={`w-5.5 h-5.5 rounded-full flex items-center justify-center text-[9px] font-black border shrink-0 ${
+                          <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold border shrink-0 ${
                             idx === 0 ? "bg-amber-50 text-amber-600 border-amber-200" :
                             idx === 1 ? "bg-slate-50 text-slate-500 border-slate-200" :
                             idx === 2 ? "bg-orange-50 text-orange-600 border-orange-200" :
@@ -708,8 +708,8 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                         {/* Score or view action */}
                         <div className="flex items-center gap-1.5 shrink-0 text-left">
                           <div className="flex items-center gap-0.5 text-amber-500 justify-end">
-                            <Star className="w-2.5 h-2.5 fill-amber-400 stroke-amber-400" />
-                            <span className="text-[9.5px] font-black text-slate-700">{toPersianDigits(artist.rating || 4.5)}</span>
+                            <Star className="w-3.5 h-3.5 fill-amber-400 stroke-amber-400" />
+                            <span className="text-xs font-extrabold text-slate-700">{toPersianDigits(artist.rating || 4.5)}</span>
                           </div>
                         </div>
                       </div>
