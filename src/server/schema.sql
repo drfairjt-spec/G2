@@ -246,3 +246,30 @@ CREATE INDEX IF NOT EXISTS idx_crm_interactions_salon_client ON crm_interactions
 CREATE UNIQUE INDEX IF NOT EXISTS idx_crm_loyalty_idempotency ON crm_loyalty_ledger(salon_id, idempotency_key);
 CREATE INDEX IF NOT EXISTS idx_crm_loyalty_salon_client ON crm_loyalty_ledger(salon_id, client_id);
 CREATE INDEX IF NOT EXISTS idx_crm_campaigns_salon ON crm_campaigns(salon_id);
+
+-- ---------------------------------------------------------------------------
+-- Authentication: phone OTP login + server-side sessions.
+-- Codes and session tokens are stored only as hashes.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS otp_codes (
+  id TEXT PRIMARY KEY,
+  phone TEXT NOT NULL,          -- normalised "09xxxxxxxxx"
+  code_hash TEXT NOT NULL,      -- HMAC-SHA256(phone:code)
+  expires_at INTEGER NOT NULL,  -- epoch ms
+  attempts INTEGER NOT NULL DEFAULT 0,
+  consumed_at INTEGER,
+  ip TEXT,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,  -- SHA-256 of the cookie token
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at INTEGER NOT NULL,  -- epoch ms
+  created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_otp_phone ON otp_codes(phone, created_at);
+CREATE INDEX IF NOT EXISTS idx_otp_ip ON otp_codes(ip, created_at);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);

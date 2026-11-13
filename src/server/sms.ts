@@ -22,12 +22,26 @@ class LogOnlySmsProvider implements SmsProvider {
 
 let provider: SmsProvider | null = null;
 
+/** Replace the provider (used by tests to capture codes). */
+export function setSmsProvider(p: SmsProvider | null) {
+  provider = p;
+}
+
 export function getSmsProvider(): SmsProvider {
   if (!provider) {
     switch (process.env.SMS_PROVIDER) {
+      // TODO(SMS): when the SMS service is connected, add its adapter here, e.g.
       // case 'kavenegar': provider = new KavenegarSmsProvider(process.env.SMS_API_KEY!); break;
-      default:
+      // Setting SMS_PROVIDER to a real adapter also turns OTP dev mode off.
+      // Full checklist: docs/SMS_SETUP.md
+      case undefined:
+      case '':
+      case 'log-only':
         provider = new LogOnlySmsProvider();
+        break;
+      default:
+        // Fail loudly: silently falling back would keep dev-mode login codes on.
+        throw new Error(`Unknown SMS_PROVIDER "${process.env.SMS_PROVIDER}". Add its adapter in src/server/sms.ts.`);
     }
   }
   return provider;

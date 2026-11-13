@@ -1,27 +1,214 @@
 import type express from 'express';
+import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'crypto';
 import { db } from './db';
+import { getSmsProvider } from './sms';
+import { toEnglishDigits } from '../utils/shamsi';
 
 /**
- * Resolves the user making the request.
+ * Authentication: phone number + one-time code (OTP) sent by SMS, then a
+ * server-side session referenced by an httpOnly cookie.
  *
- * SECURITY GAP — READ BEFORE PRODUCTION: the app has no real authentication
- * yet (AuthPage accepts any password and keeps the session in localStorage),
- * so the only identity available is the `x-user-id` header the frontend sends.
- * Anyone can forge it. This function is deliberately the *single* place that
- * decides who the caller is: when a real login (OTP + signed session cookie or
- * JWT) is added, only this function has to change and every route that uses
- * it — including all CRM routes — becomes properly protected.
+ * resolveActor() is the single place that decides who the caller is; every
+ * protected route (CRM, finance, bookings, users, posts) goes through it.
+ *
+ * DEVELOPMENT MODE: until a real SMS provider is configured (SMS_PROVIDER),
+ * codes are only printed to the server log, and outside production the fixed
+ * code OTP_DEV_CODE (default "12345") is also accepted so demo accounts work.
+ * Dev mode switches itself off as soon as a real provider is configured or
+ * NODE_ENV=production. See docs/SMS_SETUP.md.
  */
+
 export interface Actor {
   id: string;
   role: 'client' | 'artist' | 'manager' | 'service-staff';
   managerId?: string;
 }
 
+export const SESSION_COOKIE = 'legendin_session';
+export const OTP_TTL_MS = 2 * 60_000;
+export const OTP_RESEND_COOLDOWN_MS = 60_000;
+export const OTP_MAX_PER_PHONE_PER_HOUR = 5;
+export const OTP_MAX_PER_IP_PER_HOUR = 20;
+export const OTP_MAX_ATTEMPTS = 5;
+export const SESSION_TTL_MS = 30 * 24 * 60 * 60_000;
+
+// Codes are short-lived, so a per-process secret is acceptable; set
+// AUTH_SECRET to keep pending codes valid across restarts.
+const OTP_SECRET = process.env.AUTH_SECRET || randomBytes(32).toString('hex');
+
+/** True while no real SMS provider is connected (and never in production). */
+export function isOtpDevMode(): boolean {
+  return process.env.NODE_ENV !== 'production' && getSmsProvider().name === 'log-only';
+}
+
+export function devOtpCode(): string {
+  return process.env.OTP_DEV_CODE || '12345';
+}
+
+/**
+ * Normalises Iranian mobile numbers to "09xxxxxxxxx".
+ * Accepts Persian/Arabic digits, spaces, dashes and +98 / 0098 / 98 prefixes.
+ * Returns null for anything that is not a valid mobile number.
+ */
+export function normalizePhone(input: unknown): string | null {
+  if (typeof input !== 'string') return null;
+  let p = toEnglishDigits(input)
+    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[\s\-()]/g, '');
+  if (p.startsWith('+98')) p = '0' + p.slice(3);
+  else if (p.startsWith('0098')) p = '0' + p.slice(4);
+  else if (p.startsWith('98') && p.length === 12) p = '0' + p.slice(2);
+  else if (p.startsWith('9') && p.length === 10) p = '0' + p;
+  return /^09\d{9}$/.test(p) ? p : null;
+}
+
+const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
+const otpHash = (phone: string, code: string) => createHmac('sha256', OTP_SECRET).update(`${phone}:${code}`).digest('hex');
+
+function safeEqualHex(a: string, b: string): boolean {
+  const ba = Buffer.from(a, 'hex');
+  const bb = Buffer.from(b, 'hex');
+  return ba.length === bb.length && timingSafeEqual(ba, bb);
+}
+
+export class AuthError extends Error {
+  constructor(public status: number, message: string, public extra: Record<string, unknown> = {}) {
+    super(message);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// OTP
+// ---------------------------------------------------------------------------
+
+export async function requestOtp(rawPhone: unknown, ip: string, now = Date.now()) {
+  const phone = normalizePhone(rawPhone);
+  if (!phone) throw new AuthError(400, 'شماره موبایل معتبر نیست (مثال: 09121234567)');
+
+  // Housekeeping: drop old codes and expired sessions.
+  db.prepare('DELETE FROM otp_codes WHERE created_at < ?').run(now - 24 * 60 * 60_000);
+  db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(now);
+
+  const last = db
+    .prepare('SELECT created_at FROM otp_codes WHERE phone = ? ORDER BY created_at DESC LIMIT 1')
+    .get(phone) as { created_at: number } | undefined;
+  if (last && now - last.created_at < OTP_RESEND_COOLDOWN_MS) {
+    const wait = Math.ceil((OTP_RESEND_COOLDOWN_MS - (now - last.created_at)) / 1000);
+    throw new AuthError(429, `لطفاً ${wait} ثانیه دیگر دوباره تلاش کنید`, { retryAfterSeconds: wait });
+  }
+  const hourAgo = now - 60 * 60_000;
+  const perPhone = (db.prepare('SELECT COUNT(*) AS n FROM otp_codes WHERE phone = ? AND created_at > ?').get(phone, hourAgo) as any).n;
+  if (perPhone >= OTP_MAX_PER_PHONE_PER_HOUR) throw new AuthError(429, 'تعداد درخواست کد برای این شماره بیش از حد مجاز است. یک ساعت دیگر تلاش کنید');
+  const perIp = (db.prepare('SELECT COUNT(*) AS n FROM otp_codes WHERE ip = ? AND created_at > ?').get(ip, hourAgo) as any).n;
+  if (perIp >= OTP_MAX_PER_IP_PER_HOUR) throw new AuthError(429, 'تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد تلاش کنید');
+
+  const devMode = isOtpDevMode();
+  const code = devMode ? devOtpCode() : String(randomInt(10_000, 100_000));
+  db.prepare('INSERT INTO otp_codes (id, phone, code_hash, expires_at, ip, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .run(randomUUID(), phone, otpHash(phone, code), now + OTP_TTL_MS, ip, now);
+
+  await getSmsProvider().send(phone, `کد ورود شما به لجندین: ${code}\nاین کد را در اختیار دیگران قرار ندهید.`);
+
+  const isRegistered = Boolean(db.prepare('SELECT 1 FROM users WHERE phone = ?').get(phone));
+  return {
+    phone,
+    isRegistered,
+    expiresInSeconds: OTP_TTL_MS / 1000,
+    resendInSeconds: OTP_RESEND_COOLDOWN_MS / 1000,
+    // Only ever present in development, where the code is a known constant.
+    ...(devMode ? { devMode: true, devCode: code } : {}),
+  };
+}
+
+/**
+ * Checks a code without consuming it on success, so the caller can still
+ * reject an incomplete registration and let the user retry with the same code.
+ * Returns a function that consumes the code.
+ */
+export function checkOtp(rawPhone: unknown, rawCode: unknown, now = Date.now()): { phone: string; consume: () => void } {
+  const phone = normalizePhone(rawPhone);
+  const code = typeof rawCode === 'string' ? toEnglishDigits(rawCode).trim() : '';
+  if (!phone) throw new AuthError(400, 'شماره موبایل معتبر نیست');
+  if (!/^\d{5}$/.test(code)) throw new AuthError(400, 'کد تأیید باید ۵ رقم باشد');
+
+  // Development only: the fixed demo code works without requesting one first,
+  // so one-click demo logins never hit the resend cooldown.
+  if (isOtpDevMode() && code === devOtpCode()) {
+    return {
+      phone,
+      consume: () =>
+        db.prepare('UPDATE otp_codes SET consumed_at = ? WHERE phone = ? AND consumed_at IS NULL').run(now, phone),
+    };
+  }
+
+  const row = db
+    .prepare(
+      `SELECT * FROM otp_codes WHERE phone = ? AND consumed_at IS NULL AND expires_at > ?
+       ORDER BY created_at DESC LIMIT 1`,
+    )
+    .get(phone, now) as any;
+  if (!row) throw new AuthError(400, 'کد منقضی شده یا درخواست نشده است. دوباره کد بگیرید');
+  if (row.attempts >= OTP_MAX_ATTEMPTS) {
+    db.prepare('UPDATE otp_codes SET consumed_at = ? WHERE id = ?').run(now, row.id);
+    throw new AuthError(429, 'تعداد تلاش‌های ناموفق زیاد بود. دوباره کد بگیرید');
+  }
+  if (!safeEqualHex(row.code_hash, otpHash(phone, code))) {
+    db.prepare('UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ?').run(row.id);
+    const left = OTP_MAX_ATTEMPTS - row.attempts - 1;
+    throw new AuthError(400, left > 0 ? `کد وارد شده اشتباه است (${left} تلاش باقی مانده)` : 'کد اشتباه است. دوباره کد بگیرید');
+  }
+  return {
+    phone,
+    consume: () => db.prepare('UPDATE otp_codes SET consumed_at = ? WHERE id = ?').run(now, row.id),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Sessions
+// ---------------------------------------------------------------------------
+
+export function createSession(userId: string, now = Date.now()): string {
+  const token = randomBytes(32).toString('base64url');
+  db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)')
+    .run(sha256(token), userId, now + SESSION_TTL_MS, now);
+  return token;
+}
+
+export function destroySession(token: string | undefined) {
+  if (token) db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(sha256(token));
+}
+
+export function readSessionToken(req: express.Request): string | undefined {
+  const header = req.headers.cookie;
+  if (!header) return undefined;
+  for (const part of header.split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0 && part.slice(0, i).trim() === SESSION_COOKIE) return decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return undefined;
+}
+
+export function setSessionCookie(res: express.Response, token: string) {
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  res.setHeader(
+    'Set-Cookie',
+    `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_TTL_MS / 1000}${secure}`,
+  );
+}
+
+export function clearSessionCookie(res: express.Response) {
+  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`);
+}
+
 export function resolveActor(req: express.Request): Actor | null {
-  const id = req.header('x-user-id');
-  if (!id) return null;
-  const row = db.prepare('SELECT id, role, profile_json FROM users WHERE id = ?').get(id) as any;
+  const token = readSessionToken(req);
+  if (!token) return null;
+  const row = db
+    .prepare(
+      `SELECT u.id, u.role, u.profile_json FROM sessions s JOIN users u ON u.id = s.user_id
+       WHERE s.token_hash = ? AND s.expires_at > ?`,
+    )
+    .get(sha256(token), Date.now()) as any;
   if (!row) return null;
   let managerId: string | undefined;
   try {

@@ -9,7 +9,9 @@ import fs from 'fs';
 import { db } from './src/server/db';
 import { seedDatabase } from './src/server/seed';
 import { loadAllUsers, loadUser, saveUser, safeJson, mapClientRequestRow, mapTransactionRow } from './src/server/mappers';
-import { resolveActor, Actor } from './src/server/auth';
+import { resolveActor, Actor, isOtpDevMode, devOtpCode } from './src/server/auth';
+import { authRouter } from './src/server/authRoutes';
+import { getSmsProvider } from './src/server/sms';
 import { crmRouter, getCrmSnapshot } from './src/server/crmRoutes';
 
 dotenv.config();
@@ -37,6 +39,12 @@ class HttpError extends Error {
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
+
+// Behind a reverse proxy (Cloud Run, nginx) req.ip must come from
+// X-Forwarded-For, otherwise every visitor shares the proxy's IP and the
+// per-IP OTP limit would lock everyone out. Set TRUST_PROXY_HOPS=0 when the
+// server is exposed directly.
+app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS ?? 1));
 
 // Profiles may still carry base64 images (data URLs), hence the larger limit.
 app.use(express.json({ limit: '10mb' }));
@@ -119,6 +127,11 @@ function userIndex(): Map<string, any> {
 }
 
 // ---------------------------------------------------------------------------
+// Auth (phone OTP + session cookie)
+// ---------------------------------------------------------------------------
+app.use(authRouter);
+
+// ---------------------------------------------------------------------------
 // Users
 // ---------------------------------------------------------------------------
 app.get('/api/users', (_req, res) => {
@@ -131,22 +144,28 @@ app.get('/api/users/:id', (req, res) => {
   res.json(user);
 });
 
-const USER_ROLES = ['client', 'artist', 'manager', 'service-staff'];
 
 app.put('/api/users/:id', (req, res) => {
   const user = req.body || {};
   if (user.id !== req.params.id) return res.status(400).json({ error: 'id mismatch' });
-  if (!isNonEmptyString(user.name, 200) || !USER_ROLES.includes(user.role) || !isNonEmptyString(user.phone, 30)) {
-    return res.status(400).json({ error: 'name, role and phone are required' });
+  if (!isNonEmptyString(user.name, 200)) return res.status(400).json({ error: 'name is required' });
+  const actor = requireActorOrThrow(req);
+  const existing = db.prepare('SELECT id, role, phone, profile_json FROM users WHERE id = ?').get(user.id) as any;
+  // Accounts are only created by /api/auth/verify-otp (verified phone).
+  if (!existing) throw new HttpError(403, 'ثبت‌نام فقط از طریق تأیید شماره موبایل انجام می‌شود');
+
+  if (actor.id !== user.id) {
+    // Managers may update their own staff, clients (e.g. loyalty marks) and an
+    // artist they are hiring; nobody else may edit another account.
+    const current = safeJson<any>(existing.profile_json, {});
+    const allowed =
+      actor.role === 'manager' &&
+      (existing.role === 'client' || current.managerId === actor.id || user.managerId === actor.id);
+    if (!allowed) throw new HttpError(403, 'اجازه ویرایش این کاربر را ندارید');
   }
-  const existing = db.prepare('SELECT id, role FROM users WHERE id = ?').get(user.id) as any;
-  if (existing) {
-    // Self-edit, or a manager editing staff/clients (e.g. marking a loyal client).
-    const actor = requireActorOrThrow(req);
-    if (actor.id !== user.id && actor.role !== 'manager') throw new HttpError(403, 'اجازه ویرایش این کاربر را ندارید');
-    if (actor.id === user.id && existing.role !== user.role) throw new HttpError(403, 'تغییر نقش مجاز نیست');
-  }
-  saveUser(user);
+  // Identity fields never change through profile edits: the phone is verified
+  // by OTP and the role is fixed at registration.
+  saveUser({ ...user, phone: existing.phone, role: existing.role });
   res.json({ id: user.id });
 });
 
@@ -596,6 +615,13 @@ async function startServer() {
     const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
     app.get('*', (_req, res) => res.sendFile(path.join(distPath, 'index.html')));
+  }
+
+  const sms = getSmsProvider();
+  if (isOtpDevMode()) {
+    console.warn(`[auth] OTP dev mode: no SMS provider connected. Login codes are printed below and the fixed code ${devOtpCode()} is accepted. Never run like this in production.`);
+  } else if (sms.name === 'log-only') {
+    console.error('[auth] WARNING: NODE_ENV=production but no SMS provider is configured. Users cannot receive login codes. See docs/SMS_SETUP.md.');
   }
 
   app.listen(PORT, "0.0.0.0", () => {

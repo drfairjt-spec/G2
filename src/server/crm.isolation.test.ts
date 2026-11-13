@@ -15,6 +15,7 @@ process.env.DB_PATH = path.join(dir, 'test.db');
 
 let server: Server;
 let base = '';
+const cookies: Record<string, string> = {};
 
 before(async () => {
   // Import after DB_PATH is set so the module opens the temp database.
@@ -22,13 +23,17 @@ before(async () => {
   const { db } = await import('./db');
   const { crmRouter } = await import('./crmRoutes');
   const { saveUser } = await import('./mappers');
+  const { createSession, SESSION_COOKIE } = await import('./auth');
 
   for (const u of [
     { id: 'mA', name: 'Manager A', role: 'manager', phone: '0911', salonName: 'Salon A' },
     { id: 'mB', name: 'Manager B', role: 'manager', phone: '0912', salonName: 'Salon B' },
     { id: 'aA', name: 'Artist A', role: 'artist', phone: '0913', managerId: 'mA' },
     { id: 'cA', name: 'Client A', role: 'client', phone: '0914' },
-  ]) saveUser(u);
+  ]) {
+    saveUser(u);
+    cookies[u.id] = `${SESSION_COOKIE}=${createSession(u.id)}`;
+  }
   db.prepare(`INSERT INTO client_requests (id, client_id, target_id, target_type, service_type, preferred_date, status, price)
               VALUES ('r1', 'cA', 'aA', 'artist', 'x', '1400/01/01', 'accepted', 1000000)`).run();
 
@@ -49,7 +54,7 @@ after(() => {
 const call = (method: string, url: string, user: string | null, body?: unknown) =>
   fetch(base + url, {
     method,
-    headers: { 'content-type': 'application/json', ...(user ? { 'x-user-id': user } : {}) },
+    headers: { 'content-type': 'application/json', ...(user ? { cookie: cookies[user] } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
 
@@ -82,6 +87,11 @@ test('profiles written by B for the same client stay in B', async () => {
   const a = (await (await call('GET', '/api/crm/customers/cA', 'mA')).json()) as any;
   assert.equal(a.notes, '');
   assert.deepEqual(a.tags, []);
+});
+
+test('a forged x-user-id header is not an identity', async () => {
+  const res = await fetch(base + '/api/crm/summary', { headers: { 'x-user-id': 'mA' } });
+  assert.equal(res.status, 401);
 });
 
 test('non-managers and anonymous callers are rejected', async () => {

@@ -53,9 +53,9 @@ Every "Fixed" item was reproduced before the fix and checked after it, with curl
 
 | # | Sev | Issue | Recommendation |
 |---|---|---|---|
-| A | 🔴 | **No real authentication.** `AuthPage` accepts any password of 4+ characters. The session is a user id in `localStorage`, and the new `x-user-id` header can be forged. The server-side authorisation added here is only as strong as that identity. | Phone OTP login → signed, httpOnly session cookie (or JWT). Only `resolveActor()` in `src/server/auth.ts` has to change; every route already goes through it. |
+| A | 🟠 | **Authentication: built, SMS not connected yet.** Phone OTP login with an httpOnly session cookie now replaces the any-password login and the forgeable `x-user-id` header (rate limits, hashed codes and tokens, server-side registration). Until an SMS provider is connected it runs in dev mode, where the fixed code `12345` works outside production. | Connect the SMS service by following `docs/SMS_SETUP.md` (search the code for `TODO(SMS)`). |
 | B | 🔴 | **`firestore.rules` allows anyone to read and write** (`allow read, write: if true`), and the live Firebase project config is committed. The code is unused, but the database is public. | Lock the rules or delete the Firebase project. Then remove `firebase-applet-config.json`, `firestore.rules`, `firebase-blueprint.json`, `src/lib/firebase.ts` and the `firebase` dependency (TODO task DB-TASK-12). |
-| C | 🟠 | Public read endpoints expose PII: `/api/users` (phones, contract amounts) and `/api/client-requests` (every booking, with client phones). | Return only public profile fields to anonymous users; scope bookings to the parties involved. |
+| C | 🟠 | Public read endpoints still expose PII: `/api/users` (phones, contract amounts) and `/api/client-requests` (every booking, with client phones). | Return only public profile fields to anonymous users; scope bookings to the parties involved. |
 | D | 🟠 | **VIP upgrade is free.** The button just sets `isVip: true`; there is no payment. | Use a payment-provider interface (Zarinpal adapter now, others later), verify payments server-side, and set VIP only from a verified webhook. |
 | E | 🟠 | Money is stored as untyped integers, with no currency. Contract amounts are free text, and `parseContractAmount("۱۰ میلیون + ۴۰٪")` returns **1040** (it concatenates all digits). Fixed-salary balances are not pro-rated by month. | Structured contract fields (`type`, `percent`, `amount` + `currency`). Money as integer minor units plus a currency code. Payroll tests. |
 | F | 🟡 | Images are stored as base64 inside user records and `localStorage`; the `uploadFile()` helper is never used. | Switch the image inputs to `uploadFile()`. |
@@ -156,6 +156,6 @@ npm test           # CRM engine + tenant-isolation tests
 npm run lint       # type check
 ```
 
-To see the CRM, log in with the demo manager **مریم رادمنش** (`09121111111`, any password of 4+ characters) and open «باشگاه مشتریان (CRM)».
+To see the CRM, log in with the demo manager **مریم رادمنش** (`09121111111`). While no SMS service is connected, the login code is `12345` (dev mode, see `docs/SMS_SETUP.md`). Then open «باشگاه مشتریان (CRM)».
 The seed includes visit history, so all the main segments are populated.
 An existing `data/legendin.db` keeps its old data. Delete it, or run `npm run db:seed -- --force`, to load the CRM demo history.

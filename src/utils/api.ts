@@ -1,22 +1,17 @@
 import { useEffect, useRef } from "react";
 
+/**
+ * Caches the signed-in user's id so the UI can render immediately on reload.
+ * It is NOT a credential: identity comes from the httpOnly session cookie set
+ * by /api/auth/verify-otp, and App.tsx confirms it with /api/auth/me.
+ */
 export const SESSION_KEY = "legendin_logged_in_user_id";
 
-/**
- * fetch() wrapper for the backend. Sends the logged-in user id so the server
- * can scope data per salon. NOTE: this header is not authentication (see
- * src/server/auth.ts); it is the hook a real session token will replace.
- */
+/** fetch() wrapper for the backend; the session cookie is sent automatically. */
 export async function apiFetch(url: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
   if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
-  try {
-    const userId = localStorage.getItem(SESSION_KEY);
-    if (userId) headers.set("x-user-id", userId);
-  } catch {
-    /* storage unavailable */
-  }
-  return fetch(url, { ...init, headers });
+  return fetch(url, { credentials: "same-origin", ...init, headers });
 }
 
 export async function apiJson<T>(url: string, init: RequestInit = {}): Promise<T> {

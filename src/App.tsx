@@ -364,6 +364,30 @@ export default function App() {
     return "feed"; // client and manager behavior is unchanged
   };
 
+  // The cached user id only lets the UI render immediately; the session
+  // cookie is the real identity, so confirm it with the server on load.
+  useEffect(() => {
+    let cancelled = false;
+    apiFetch("/api/auth/me")
+      .then(async res => {
+        if (cancelled) return;
+        if (res.status === 401) {
+          localStorage.removeItem("legendin_logged_in_user_id");
+          setCurrentUser(null);
+          return;
+        }
+        if (!res.ok) return; // server hiccup: keep the cached view
+        const { user } = await res.json();
+        safeSetItem("legendin_logged_in_user_id", user.id);
+        setCurrentUser(user);
+        setProfileUser(prev => (prev.id === user.id ? user : prev));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const handleLoginSuccess = (user: User) => {
     safeSetItem("legendin_logged_in_user_id", user.id);
     setCurrentUser(user);
@@ -396,6 +420,8 @@ export default function App() {
       title: "خروج از حساب کاربری",
       message: "آیا برای خروج از حساب کاربری خود در لجندین مطمئن هستید؟",
       onConfirm: () => {
+        // End the server session (httpOnly cookie) as well as the local cache.
+        apiFetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
         localStorage.removeItem("legendin_logged_in_user_id");
         setCurrentUser(null);
         setAppConfirm(null);
@@ -413,6 +439,7 @@ export default function App() {
       title: "بازنشانی اطلاعات برنامه",
       message: "آیا تمایل دارید تمام وضعیت‌ها و فعالیت‌های ذخیره شده را پاک کرده و برنامه را به حالت اولیه بازگردانید؟ این کار اطلاعات محلی شما را بازنشانی می‌کند.",
       onConfirm: () => {
+        apiFetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
         localStorage.removeItem("legendin_users");
         localStorage.removeItem("legendin_logged_in_user_id");
         localStorage.removeItem("legendin_posts");
