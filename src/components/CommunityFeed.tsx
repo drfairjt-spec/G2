@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Post, Comment, User, UserRole, ColleagueMessage } from "../types";
 import { MessageSquare, Heart, Send, Tag, Image, Sparkles, AlertCircle, Compass, Scissors, Layers, MapPin, Briefcase, Award, ShieldCheck, Star, Users, Phone, Calendar, ArrowLeft, Mail, Upload } from "lucide-react";
-import { toPersianDigits } from "../utils/shamsi";
+import { toPersianDigits, getCurrentJalaliDateString } from "../utils/shamsi";
 
 interface CommunityFeedProps {
   currentUser: User;
@@ -175,7 +175,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
       receiverSalonName: activeMessageRecipient.salonName || "سالن همکار",
       subject: msgSubject.trim(),
       body: msgBody.trim(),
-      createdAt: "1405/04/12",
+      createdAt: getCurrentJalaliDateString(),
       isRead: false,
       replies: []
     };

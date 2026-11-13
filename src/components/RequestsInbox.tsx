@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { User, HiringOffer, ClientRequest, LeaveRequest, JobApplication, StaffContract, CancellationDetails, DiscountedSlot, ColleagueMessage, MessageReply } from "../types";
 import { Inbox, ArrowUpRight, ArrowDownLeft, Check, X, Clock, HelpCircle, Phone, Calendar, UserCheck, DollarSign, ChevronRight, ChevronLeft, CalendarDays, FileText, CalendarRange, Mail, Send, Eye, Lock } from "lucide-react";
-import { toPersianDigits, PERSIAN_MONTHS, jalaliToGregorian, isShamsiWeekend, formatToman } from "../utils/shamsi";
+import { toPersianDigits, PERSIAN_MONTHS, jalaliToGregorian, isShamsiWeekend, formatToman, getCurrentJalaliDateString } from "../utils/shamsi";
 import CancelReservationModal from "./CancelReservationModal";
 
 interface RequestsInboxProps {
@@ -575,7 +575,7 @@ export default function RequestsInbox({
 
     const contract: StaffContract = {
       contractType,
-      startDate: "1405/04/12",
+      startDate: getCurrentJalaliDateString(),
       amount: contractAmount,
       guaranteeType,
     };

@@ -14,10 +14,12 @@ import StaffManagement from "./components/StaffManagement";
 import MyEarnings from "./components/MyEarnings";
 import ArtistHomeFeed from "./components/ArtistHomeFeed";
 import { SalonDiscoveryView } from "./components/SalonDiscoveryView";
+import CRMDashboard from "./components/CRMDashboard";
+import { apiFetch, enqueue, safeSetItem, useServerSync } from "./utils/api";
 import { 
   Sparkles, Users, Award, MessageSquare, Search, Inbox, UserCircle, 
   Briefcase, Star, Settings, RefreshCw, Bell, LogOut, MapPin, Check, LogIn,
-  AlertTriangle, Percent, DollarSign
+  AlertTriangle, Percent, DollarSign, HeartHandshake
 } from "lucide-react";
 import { toPersianDigits, formatToman } from "./utils/shamsi";
 import { calculateEmployeeBalance } from "./utils/employeeBalance";
@@ -106,7 +108,7 @@ export default function App() {
   });
 
   // Navigation tab
-  const [activeTab, setActiveTab] = useState<"feed" | "hiring" | "leaderboard" | "inbox" | "profile" | "assistant" | "discount" | "finance" | "staff" | "community">("feed");
+  const [activeTab, setActiveTab] = useState<"feed" | "hiring" | "leaderboard" | "inbox" | "profile" | "assistant" | "discount" | "finance" | "staff" | "community" | "crm">("feed");
 
   // In-memory posts state
   const [posts, setPosts] = useState<Post[]>(() => safeLoadArray("legendin_posts", seedPosts));
@@ -211,68 +213,95 @@ export default function App() {
     }
   ]));
 
-  // LOAD DATA FROM SQL DATABASE ATTACHED TO REPO
+  const handleUpdateUsersListRef = React.useRef<(list: User[]) => void>(() => {});
+
+  // Incremented every time server data is (re)applied; 0 = not loaded yet.
+  const [syncGeneration, setSyncGeneration] = useState(0);
+
+  // WRITE-THROUGH SYNC TO THE SERVER. Declared before the loader effect on
+  // purpose: effects run in declaration order, so pending writes are queued
+  // before a reload's reads and a fresh registration is never lost.
+  useServerSync(allUsers, syncGeneration, { endpoint: "/api/users" });
+  useServerSync(posts, syncGeneration, { endpoint: "/api/posts", deletable: true });
+  useServerSync(clientRequests, syncGeneration, { endpoint: "/api/client-requests" });
+  useServerSync(transactions, syncGeneration, { endpoint: "/api/transactions", deletable: true });
+  useServerSync(hiringOffers, syncGeneration, { endpoint: "/api/hiring-offers" });
+  useServerSync(discountedSlots, syncGeneration, { endpoint: "/api/discounted-slots" });
+  useServerSync(leaveRequests, syncGeneration, { endpoint: "/api/leave-requests", method: "POST" });
+
+  // LOAD DATA FROM THE SERVER (re-runs on login/logout because the ledger is
+  // scoped to the signed-in salon).
+  const currentUserId = currentUser?.id ?? null;
   useEffect(() => {
+    let cancelled = false;
     async function loadSqlData() {
       try {
-        const [usersRes, postsRes, offersRes, reqsRes, txsRes, leavesRes, slotsRes] = await Promise.all([
-          fetch("/api/users").then(r => r.json()),
-          fetch("/api/posts").then(r => r.json()),
-          fetch("/api/hiring-offers").then(r => r.json()),
-          fetch("/api/client-requests").then(r => r.json()),
-          fetch("/api/transactions").then(r => r.json()),
-          fetch("/api/leave-requests").then(r => r.json()),
-          fetch("/api/discounted-slots").then(r => r.json())
-        ]);
-        if (Array.isArray(usersRes) && usersRes.length > 0) setAllUsers(usersRes);
+        const getJson = (url: string) => apiFetch(url).then(r => (r.ok ? r.json() : null));
+        const [usersRes, postsRes, offersRes, reqsRes, txsRes, leavesRes, slotsRes] = await enqueue(() =>
+          Promise.all([
+            getJson("/api/users"),
+            getJson("/api/posts"),
+            getJson("/api/hiring-offers"),
+            getJson("/api/client-requests"),
+            getJson("/api/transactions"),
+            getJson("/api/leave-requests"),
+            getJson("/api/discounted-slots")
+          ])
+        );
+        if (cancelled) return;
+        if (Array.isArray(usersRes) && usersRes.length > 0) handleUpdateUsersListRef.current(usersRes);
         if (Array.isArray(postsRes) && postsRes.length > 0) setPosts(postsRes);
         if (Array.isArray(offersRes)) setHiringOffers(offersRes);
         if (Array.isArray(reqsRes)) setClientRequests(reqsRes);
         if (Array.isArray(txsRes)) setTransactions(txsRes);
         if (Array.isArray(leavesRes)) setLeaveRequests(leavesRes);
         if (Array.isArray(slotsRes)) setDiscountedSlots(slotsRes);
+        setSyncGeneration(g => g + 1);
       } catch (err) {
         console.error("Failed to load SQL database data:", err);
       }
     }
     loadSqlData();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUserId]);
 
   // PERSIST STATE TO LOCALSTORAGE
   useEffect(() => {
-    localStorage.setItem("legendin_colleague_messages", JSON.stringify(colleagueMessages));
+    safeSetItem("legendin_colleague_messages", JSON.stringify(colleagueMessages));
   }, [colleagueMessages]);
 
   useEffect(() => {
-    localStorage.setItem("legendin_users", JSON.stringify(allUsers));
+    safeSetItem("legendin_users", JSON.stringify(allUsers));
   }, [allUsers]);
 
   useEffect(() => {
-    localStorage.setItem("legendin_posts", JSON.stringify(posts));
+    safeSetItem("legendin_posts", JSON.stringify(posts));
   }, [posts]);
 
   useEffect(() => {
-    localStorage.setItem("legendin_offers", JSON.stringify(hiringOffers));
+    safeSetItem("legendin_offers", JSON.stringify(hiringOffers));
   }, [hiringOffers]);
 
   useEffect(() => {
-    localStorage.setItem("legendin_client_requests", JSON.stringify(clientRequests));
+    safeSetItem("legendin_client_requests", JSON.stringify(clientRequests));
   }, [clientRequests]);
 
   useEffect(() => {
-    localStorage.setItem("legendin_transactions", JSON.stringify(transactions));
+    safeSetItem("legendin_transactions", JSON.stringify(transactions));
   }, [transactions]);
 
   useEffect(() => {
-    localStorage.setItem("legendin_leave_requests", JSON.stringify(leaveRequests));
+    safeSetItem("legendin_leave_requests", JSON.stringify(leaveRequests));
   }, [leaveRequests]);
 
   useEffect(() => {
-    localStorage.setItem("legendin_job_applications", JSON.stringify(jobApplications));
+    safeSetItem("legendin_job_applications", JSON.stringify(jobApplications));
   }, [jobApplications]);
 
   useEffect(() => {
-    localStorage.setItem("legendin_discounted_slots", JSON.stringify(discountedSlots));
+    safeSetItem("legendin_discounted_slots", JSON.stringify(discountedSlots));
   }, [discountedSlots]);
 
   // Synchronize when the currentUser gets edited (e.g. updating profile details)
@@ -297,12 +326,17 @@ export default function App() {
     }
   };
 
+  // The loader effect is declared above this handler, so it reads it via a ref.
+  handleUpdateUsersListRef.current = handleUpdateUsersList;
+
   // Helper to count pending inbox messages for badge notifications
   const getPendingInboxCount = () => {
     if (!currentUser) return 0;
     if (currentUser.role === "manager") {
+      // Only requests addressed to this manager's salon or its own staff.
+      const staffIds = new Set(allUsers.filter(u => u.managerId === currentUser.id).map(u => u.id));
       return (clientRequests || []).filter(
-        r => r.targetType === "salon" && r.status === "pending"
+        r => r.status === "pending" && (r.targetId === currentUser.id || staffIds.has(r.targetId))
       ).length;
     } else if (currentUser.role === "artist") {
       const incomingOffers = (hiringOffers || []).filter(o => o.artistId === currentUser.id && o.status === "pending").length;
@@ -331,7 +365,7 @@ export default function App() {
   };
 
   const handleLoginSuccess = (user: User) => {
-    localStorage.setItem("legendin_logged_in_user_id", user.id);
+    safeSetItem("legendin_logged_in_user_id", user.id);
     setCurrentUser(user);
     setProfileUser(user);
     setActiveTab(getDefaultTabForRole(user.role));
@@ -339,7 +373,7 @@ export default function App() {
 
   const handleRegisterSuccess = (updatedUsersList: User[], loggedInUser: User) => {
     setAllUsers(updatedUsersList);
-    localStorage.setItem("legendin_logged_in_user_id", loggedInUser.id);
+    safeSetItem("legendin_logged_in_user_id", loggedInUser.id);
     setCurrentUser(loggedInUser);
     setProfileUser(loggedInUser);
     setActiveTab(getDefaultTabForRole(loggedInUser.role));
@@ -387,6 +421,8 @@ export default function App() {
         localStorage.removeItem("legendin_transactions");
         localStorage.removeItem("legendin_leave_requests");
         localStorage.removeItem("legendin_job_applications");
+        localStorage.removeItem("legendin_discounted_slots");
+        localStorage.removeItem("legendin_colleague_messages");
         window.location.reload();
       },
       confirmText: "بله، پاکسازی کامل",
@@ -494,7 +530,7 @@ export default function App() {
       {/* ========================================================= */}
       {!isGuest && (
         <nav className="hidden lg:block bg-white border-b border-slate-200 py-1 shadow-2xs">
-          <div className="max-w-4xl mx-auto flex items-center justify-center gap-1 px-4">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-1 px-4">
             {currentUser?.role === "artist" ? (
               <>
                 <button
@@ -699,6 +735,20 @@ export default function App() {
                   >
                     <DollarSign className="w-4 h-4 text-[#0284c7]" />
                     بخش مالی (حسابداری)
+                  </button>
+                )}
+
+                {currentUser?.role === "manager" && (
+                  <button
+                    onClick={() => setActiveTab("crm")}
+                    className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                      activeTab === "crm"
+                        ? "bg-[#0284c7]/10 text-[#0284c7]"
+                        : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+                    }`}
+                  >
+                    <HeartHandshake className="w-4 h-4 text-[#0284c7]" />
+                    باشگاه مشتریان (CRM)
                   </button>
                 )}
 
@@ -1213,10 +1263,20 @@ export default function App() {
               )
             )}
 
+            {activeTab === "crm" && (
+              currentUser?.role === "manager" ? (
+                <CRMDashboard currentUser={currentUser} />
+              ) : (
+                <div className="text-center py-12 bg-white rounded-2xl border border-slate-200">
+                  <p className="text-sm font-bold text-slate-500">این بخش فقط برای مدیران سالن در دسترس است.</p>
+                </div>
+              )
+            )}
+
             {activeTab === "finance" && (
               currentUser?.role === "manager" ? (
                 <FinanceDashboard
-                  salonId="salon-1"
+                  salonId={currentUser.id}
                   transactions={transactions}
                   onUpdateTransactions={setTransactions}
                   allUsers={allUsers}
@@ -1425,6 +1485,18 @@ export default function App() {
                 >
                   <DollarSign className="w-5 h-5 text-[#0284c7]" />
                   <span className="text-[8px] font-black">بخش مالی</span>
+                </button>
+              )}
+
+              {currentUser?.role === "manager" && (
+                <button
+                  onClick={() => setActiveTab("crm")}
+                  className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all relative cursor-pointer ${
+                    activeTab === "crm" ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
+                  }`}
+                >
+                  <HeartHandshake className="w-5 h-5 text-[#0284c7]" />
+                  <span className="text-[8px] font-black">مشتریان</span>
                 </button>
               )}
 

@@ -1,6 +1,8 @@
 import { db } from './db';
 import { seedUsers, seedPosts, seedServices } from '../data';
 import { randomUUID } from 'crypto';
+import { saveUser } from './mappers';
+import { gregorianToJalali } from '../utils/shamsi';
 
 export function seedDatabase(force = false) {
   const userCount = (db.prepare('SELECT count(*) as c FROM users').get() as { c: number }).c;
@@ -13,6 +15,11 @@ export function seedDatabase(force = false) {
 
   if (force || userCount > 0) {
     db.exec(`
+      DELETE FROM crm_campaigns;
+      DELETE FROM crm_loyalty_ledger;
+      DELETE FROM crm_interactions;
+      DELETE FROM crm_customer_profiles;
+      DELETE FROM leave_requests;
       DELETE FROM comments;
       DELETE FROM posts;
       DELETE FROM reviews;
@@ -38,16 +45,6 @@ export function seedDatabase(force = false) {
     )
   `);
 
-  const insertPortfolio = db.prepare(`
-    INSERT OR REPLACE INTO portfolio_items (id, user_id, image_url, title, description)
-    VALUES (?, ?, ?, ?, ?)
-  `);
-
-  const insertReview = db.prepare(`
-    INSERT OR REPLACE INTO reviews (id, user_id, reviewer_name, reviewer_avatar, rating, comment, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-  `);
-
   // Insert guest user
   insertUser.run(
     'guest',
@@ -67,60 +64,15 @@ export function seedDatabase(force = false) {
     null, null, null, null, null, null, null, null, null, null
   );
 
-  for (const u of seedUsers) {
-    insertUser.run(
-      u.id,
-      u.name,
-      u.role || 'client',
-      u.phone || '09120000000',
-      u.avatar || null,
-      u.coverImage || null,
-      u.title || null,
-      u.city || null,
-      u.bio || null,
-      u.resumeText || null,
-      JSON.stringify(u.skills || []),
-      JSON.stringify(u.certifications || []),
-      u.openForHiring ? 1 : 0,
-      u.acceptingRequests !== false ? 1 : 0,
-      u.salonName || null,
-      u.salonLocation || null,
-      u.salonDescription || null,
-      u.contract?.contractType || null,
-      u.contract?.startDate || null,
-      u.contract?.endDate || null,
-      u.contract?.amount || null,
-      u.contract?.contractFileUrl || null,
-      u.contract?.guaranteeType || null,
-      u.contract?.guaranteeFileUrl || null
-    );
-
-    if (u.portfolio && Array.isArray(u.portfolio)) {
-      for (const p of u.portfolio) {
-        insertPortfolio.run(
-          p.id || randomUUID(),
-          u.id,
-          p.imageUrl || (p as any).url || '',
-          p.title || null,
-          p.description || null
-        );
-      }
-    }
-
-    if (u.reviews && Array.isArray(u.reviews)) {
-      for (const r of u.reviews) {
-        insertReview.run(
-          r.id || randomUUID(),
-          u.id,
-          r.reviewerName || 'کاربر لجندین',
-          r.reviewerAvatar || null,
-          r.rating || 5,
-          r.comment || null,
-          r.date || new Date().toISOString()
-        );
-      }
-    }
-  }
+  // saveUser keeps every User field (managerId, isVip, jobOpenings, ...) in
+  // profile_json; the old column-only insert silently dropped them.
+  seedUsers.forEach((u, i) => {
+    saveUser({
+      ...u,
+      role: u.role || 'client',
+      phone: u.phone || `0912000${String(1000 + i).slice(-4)}`,
+    });
+  });
 
   const insertService = db.prepare(`
     INSERT OR REPLACE INTO services (id, parent_service_id, name, duration_minutes, price)
@@ -206,7 +158,48 @@ export function seedDatabase(force = false) {
     '[]'
   );
 
+  seedCrmDemoHistory();
+
   console.log('Successfully seeded database!');
+}
+
+/** Shamsi "YYYY/MM/DD" for N days ago (zero-padded so string compare == date compare). */
+function shamsiDaysAgo(days: number): string {
+  const d = new Date(Date.now() - days * 86400000);
+  const [y, m, dd] = gregorianToJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  return `${y}/${String(m).padStart(2, '0')}/${String(dd).padStart(2, '0')}`;
+}
+
+/**
+ * Demo visit history for salon m1 (artists a1, a2) so the CRM dashboard has
+ * realistic segments out of the box: a champion, a loyal regular, a new
+ * client and an at-risk client.
+ */
+function seedCrmDemoHistory() {
+  const insert = db.prepare(`
+    INSERT OR REPLACE INTO client_requests
+      (id, client_id, target_id, target_type, service_type, service_id, preferred_date, preferred_time, note, status, price, cancellation_json)
+    VALUES (?, ?, ?, ?, ?, ?, ?, '11:00', '', ?, ?, NULL)
+  `);
+  const history: [string, string, string, string, number, string, number][] = [
+    // client, target, service name, service id, price, status, days ago
+    ['c1', 'a1', 'بالیاژ روسی طلایی', 's1', 2500000, 'accepted', 6],
+    ['c1', 'a1', 'کراتین و احیای مو', 's2', 1800000, 'accepted', 35],
+    ['c1', 'a2', 'پاکسازی پوست و هیدرودرمی', 's8', 1200000, 'accepted', 70],
+    ['c1', 'a1', 'بالیاژ روسی طلایی', 's1', 2500000, 'accepted', 110],
+    ['c1', 'm1', 'میکاپ تخصصی عروس', 's6', 5000000, 'accepted', 150],
+    ['c2', 'a2', 'پاکسازی پوست و هیدرودرمی', 's8', 1200000, 'accepted', 20],
+    ['c2', 'a2', 'پاکسازی پوست و هیدرودرمی', 's8', 1200000, 'accepted', 55],
+    ['c2', 'a2', 'پاکسازی پوست و هیدرودرمی', 's8', 1200000, 'accepted', 95],
+    ['c3', 'a1', 'کراتین و احیای مو', 's2', 1800000, 'accepted', 4],
+    ['c4', 'a1', 'بالیاژ روسی طلایی', 's1', 2500000, 'accepted', 130],
+    ['c4', 'a2', 'پاکسازی پوست و هیدرودرمی', 's8', 1200000, 'accepted', 175],
+    ['c4', 'm1', 'کانتورینگ و فیس‌لیفت', 's7', 1500000, 'accepted', 210],
+    ['c3', 'a1', 'کراتین و احیای مو', 's2', 1800000, 'cancelled', 12],
+  ];
+  history.forEach(([client, target, name, serviceId, price, status, daysAgo], i) => {
+    insert.run(`crm-demo-${i + 1}`, client, target, target === 'm1' ? 'salon' : 'artist', name, serviceId, shamsiDaysAgo(daysAgo), status, price);
+  });
 }
 
 const isMain = import.meta.url.endsWith(process.argv[1]?.replace(/\\/g, '/') || '') || process.argv[1]?.includes('seed');

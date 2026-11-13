@@ -20,6 +20,23 @@ if (fs.existsSync(schemaPath)) {
   db.exec(schema);
 }
 
+// Lightweight migrations for databases created before a column existed
+// (CREATE TABLE IF NOT EXISTS never alters an existing table).
+function ensureColumn(table: string, column: string, ddl: string) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+  if (!cols.some(c => c.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${ddl}`);
+  }
+}
+ensureColumn('users', 'profile_json', 'TEXT');
+ensureColumn('client_requests', 'extra_json', 'TEXT');
+
+// Earlier versions inserted rows without an id (TEXT PRIMARY KEY accepts NULL
+// in SQLite), which made them impossible to update or delete. Repair them.
+for (const table of ['transactions', 'client_requests', 'hiring_offers', 'discounted_slots', 'posts']) {
+  db.exec(`UPDATE ${table} SET id = lower(hex(randomblob(16))) WHERE id IS NULL`);
+}
+
 // Export database instance
 export { db };
 

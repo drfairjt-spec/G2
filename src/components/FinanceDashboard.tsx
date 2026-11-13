@@ -35,12 +35,18 @@ function shamsiToGregorianDate(shamsiStr: string): Date {
 }
 
 export default function FinanceDashboard({ 
-  salonId = "salon-1", 
-  transactions = [], 
+  salonId,
+  transactions: allTransactions = [],
   onUpdateTransactions, 
   allUsers = [] 
 }: FinanceDashboardProps) {
   
+  // Tenant scope: a salon only ever sees its own ledger.
+  const transactions = useMemo(
+    () => allTransactions.filter(t => t.salonId === salonId),
+    [allTransactions, salonId]
+  );
+
   // Date-filter state: "week" | "month" | "all"
   const [period, setPeriod] = useState<"week" | "month" | "all">("month");
   
@@ -164,8 +170,10 @@ export default function FinanceDashboard({
 
   // Get active salon staff (artists & service staff)
   const salonStaff = useMemo(() => {
-    return (allUsers || []).filter(u => u.role === "artist");
-  }, [allUsers]);
+    return (allUsers || []).filter(
+      u => (u.role === "artist" || u.role === "service-staff") && u.managerId === salonId
+    );
+  }, [allUsers, salonId]);
 
   // Calculate balances for each employee
   const employeeBalances = useMemo(() => {
@@ -194,7 +202,7 @@ export default function FinanceDashboard({
       ...newTx,
       id: `tx-manual-${Date.now()}`
     };
-    onUpdateTransactions([txWithId, ...transactions]);
+    onUpdateTransactions([txWithId, ...allTransactions]);
     alert("تراکنش جدید با موفقیت ثبت و به دفتر معین سالن اضافه شد.");
   };
 

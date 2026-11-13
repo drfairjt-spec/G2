@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { User, Skill, PortfolioItem, Review, Post, Comment, UserRole, Transaction, HiringOffer, ClientRequest, LeaveRequest, JobApplication, DiscountedSlot } from "../types";
 import { Award, Star, CheckCircle2, ShieldCheck, Sparkles, Plus, Image, Trash2, Calendar, Phone, Mail, ToggleLeft, ToggleRight, MapPin, Briefcase, MessageSquare, Heart, Send, Tag, AlertCircle, DollarSign, Inbox, Settings, Upload, Pencil, Search } from "lucide-react";
-import { toPersianDigits, formatToman } from "../utils/shamsi";
+import { toPersianDigits, formatToman, getCurrentJalaliDateString } from "../utils/shamsi";
 import ArtistSkillMatrix from "./ArtistSkillMatrix";
 import ArtistSkillRadar from "./ArtistSkillRadar";
 import FinanceDashboard from "./FinanceDashboard";
@@ -290,7 +290,7 @@ export default function UserProfile({
       title: newUploadCertTitle.trim(),
       documentUrl: newUploadCertImg.trim(),
       status: "pending" as const,
-      uploadedAt: "1405/04/12"
+      uploadedAt: getCurrentJalaliDateString()
     };
 
     const updated = {
@@ -754,7 +754,7 @@ export default function UserProfile({
 
       {profileTab === "finance" && (
         <FinanceDashboard
-          salonId="salon-1"
+          salonId={currentUser.id}
           transactions={transactions}
           onUpdateTransactions={onUpdateTransactions}
           allUsers={allUsers}

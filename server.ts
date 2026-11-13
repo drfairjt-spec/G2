@@ -2,13 +2,15 @@ import express from "express";
 import path from "path";
 import dotenv from "dotenv";
 import { createServer as createViteServer } from "vite";
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
 import multer from 'multer';
 import { randomUUID } from 'crypto';
 import fs from 'fs';
-import { db } from './src/server/db'; // Import database connection from src/server/
-import { seedDatabase } from './src/server/seed'; // Auto-seed if empty
-import { Transaction, ClientRequest, HiringOffer, DiscountedSlot } from './src/server/types'; // Import entity types
+import { db } from './src/server/db';
+import { seedDatabase } from './src/server/seed';
+import { loadAllUsers, loadUser, saveUser, safeJson, mapClientRequestRow, mapTransactionRow } from './src/server/mappers';
+import { resolveActor, Actor } from './src/server/auth';
+import { crmRouter, getCrmSnapshot } from './src/server/crmRoutes';
 
 dotenv.config();
 
@@ -17,196 +19,326 @@ function getGeminiClient(): GoogleGenAI {
   if (!aiClient) {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
-      throw new Error("GEMINI_API_KEY is not defined in the environment. Please configure it in Settings > Secrets.");
+      throw new HttpError(503, "GEMINI_API_KEY is not configured on the server.");
     }
     aiClient = new GoogleGenAI({
       apiKey,
-      httpOptions: {
-        headers: {
-          "User-Agent": "aistudio-build",
-        },
-      },
+      httpOptions: { headers: { "User-Agent": "aistudio-build" } },
     });
   }
   return aiClient;
 }
 
+class HttpError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
-// Middleware
-app.use(express.json());
+// Profiles may still carry base64 images (data URLs), hence the larger limit.
+app.use(express.json({ limit: '10mb' }));
 
-// Multer upload configuration
+// Basic hardening headers (no dependency needed).
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  next();
+});
+
+// ---------------------------------------------------------------------------
+// Uploads
+// ---------------------------------------------------------------------------
 const UPLOAD_ROOT = process.env.UPLOAD_ROOT || path.join(process.cwd(), 'uploads');
+const UPLOAD_CATEGORIES = ['avatars', 'covers', 'portfolio', 'posts', 'receipts', 'contracts'];
+// The extension is derived from the (allow-listed) MIME type, never from the
+// client-supplied filename: previously "x.html" sent as image/png was stored
+// as .html and served from our origin (stored XSS).
+const MIME_EXT: Record<string, string> = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'application/pdf': '.pdf',
+};
 
 const storage = multer.diskStorage({
-  destination: (req: any, file: any, cb: any) => {
-    const category = ['avatars','covers','portfolio','posts','receipts','contracts']
-      .includes(req.params.category) ? req.params.category : 'misc';
+  destination: (req: any, _file: any, cb: any) => {
+    const category = UPLOAD_CATEGORIES.includes(req.params.category) ? req.params.category : 'misc';
     const dir = path.join(UPLOAD_ROOT, category);
     fs.mkdirSync(dir, { recursive: true });
     cb(null, dir);
   },
-  filename: (req: any, file: any, cb: any) => {
-    const ext = path.extname(file.originalname);
-    cb(null, `${randomUUID()}${ext}`);
+  filename: (_req: any, file: any, cb: any) => {
+    cb(null, `${randomUUID()}${MIME_EXT[file.mimetype]}`);
   },
 });
 
 const upload = multer({
   storage,
   limits: { fileSize: 8 * 1024 * 1024 },
-  fileFilter: (req: any, file: any, cb: any) => {
-    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
-    cb(null, allowed.includes(file.mimetype));
-  },
+  fileFilter: (_req: any, file: any, cb: any) => cb(null, file.mimetype in MIME_EXT),
 });
 
-// Upload endpoint
-app.post('/api/upload/:category', upload.single('file'), (req: express.Request, res: express.Response) => {
-  if (!req.file) return res.status(400).json({ error: 'فایلی ارسال نشده است' });
-  const relativeUrl = `/uploads/${req.params.category}/${req.file.filename}`;
-  res.json({ url: relativeUrl });
+app.post('/api/upload/:category', upload.single('file'), (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'فایلی ارسال نشده یا نوع آن مجاز نیست' });
+  const category = UPLOAD_CATEGORIES.includes(req.params.category) ? req.params.category : 'misc';
+  res.json({ url: `/uploads/${category}/${req.file.filename}` });
 });
 
-// Serve uploads as static files
-app.use('/uploads', express.static(UPLOAD_ROOT));
+app.use('/uploads', express.static(UPLOAD_ROOT, {
+  setHeaders: res => res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'"),
+}));
 
-// Transactions API
-app.get('/api/transactions', (req: express.Request, res: express.Response) => {
-  const rawTx = db.prepare('SELECT * FROM transactions').all();
-  const transactions = rawTx.map((t: any) => ({
-    id: t.id,
-    salonId: t.salon_id,
-    direction: t.direction,
-    category: t.category,
-    amount: t.amount,
-    date: t.date,
-    description: t.description,
-    receiptUrl: t.receipt_url,
-    relatedStaffId: t.related_staff_id,
-    relatedRequestId: t.related_request_id,
-    createdAt: t.created_at
-  }));
-  res.json(transactions);
+// ---------------------------------------------------------------------------
+// Validation helpers
+// ---------------------------------------------------------------------------
+const isNonEmptyString = (v: unknown, max = 5000): v is string =>
+  typeof v === 'string' && v.trim().length > 0 && v.length <= max;
+const isNonNegativeInt = (v: unknown) => Number.isInteger(v) && (v as number) >= 0;
+const nz = (v: unknown) => (v === undefined || v === '' ? null : v);
+
+function requireActorOrThrow(req: express.Request): Actor {
+  const actor = resolveActor(req);
+  if (!actor) throw new HttpError(401, 'ابتدا وارد حساب کاربری شوید');
+  return actor;
+}
+
+/** The salon a transaction belongs to is derived from the caller, not the payload. */
+function salonOfActor(actor: Actor): string {
+  if (actor.role === 'manager') return actor.id;
+  if (actor.managerId) return actor.managerId;
+  throw new HttpError(403, 'شما عضو هیچ سالنی نیستید');
+}
+
+function userIndex(): Map<string, any> {
+  const rows = db.prepare('SELECT id, name, phone, salon_name, profile_json FROM users').all() as any[];
+  return new Map(rows.map(r => [r.id, r]));
+}
+
+// ---------------------------------------------------------------------------
+// Users
+// ---------------------------------------------------------------------------
+app.get('/api/users', (_req, res) => {
+  res.json(loadAllUsers());
 });
 
-app.post('/api/transactions', (req: express.Request, res: express.Response) => {
-  const { salon_id, direction, category, amount, date, description, receipt_url, related_staff_id, related_request_id } = req.body;
-  
-  if (!salon_id || !direction || !category || !amount) {
-    return res.status(400).json({ error: 'Missing required fields' });
+app.get('/api/users/:id', (req, res) => {
+  const user = loadUser(req.params.id);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+  res.json(user);
+});
+
+const USER_ROLES = ['client', 'artist', 'manager', 'service-staff'];
+
+app.put('/api/users/:id', (req, res) => {
+  const user = req.body || {};
+  if (user.id !== req.params.id) return res.status(400).json({ error: 'id mismatch' });
+  if (!isNonEmptyString(user.name, 200) || !USER_ROLES.includes(user.role) || !isNonEmptyString(user.phone, 30)) {
+    return res.status(400).json({ error: 'name, role and phone are required' });
   }
-  
-  const stmt = db.prepare(`
-    INSERT INTO transactions 
-    (salon_id, direction, category, amount, date, description, receipt_url, related_staff_id, related_request_id)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `);
-  const result = stmt.run(
-    salon_id, direction, category, amount, date, description || null, receipt_url || null,
-    related_staff_id || null, related_request_id || null
-  );
-  
-  res.status(201).json(result);
-});
-
-// Client Requests API
-app.get('/api/client-requests', (req: express.Request, res: express.Response) => {
-  const rawRequests = db.prepare('SELECT * FROM client_requests').all();
-  const getUserStmt = db.prepare('SELECT name, phone FROM users WHERE id = ?');
-  const requests = rawRequests.map((r: any) => {
-    const client: any = getUserStmt.get(r.client_id) || { name: 'کاربر لجندین', phone: '09120000000' };
-    const target: any = getUserStmt.get(r.target_id) || { name: 'متخصص زیبایی' };
-    return {
-      id: r.id,
-      clientId: r.client_id,
-      clientName: client.name,
-      clientPhone: client.phone,
-      targetId: r.target_id,
-      targetName: target.name,
-      targetType: r.target_type,
-      serviceType: r.service_type,
-      serviceId: r.service_id,
-      preferredDate: r.preferred_date,
-      preferredTime: r.preferred_time,
-      note: r.note,
-      status: r.status,
-      price: r.price,
-      cancellation: JSON.parse(r.cancellation_json || '[]'),
-      createdAt: r.created_at
-    };
-  });
-  res.json(requests);
-});
-
-app.post('/api/client-requests', (req: express.Request, res: express.Response) => {
-  const { client_id, target_id, target_type, service_type, service_id, preferred_date, preferred_time, note, status, price, cancellation_json } = req.body;
-  
-  if (!client_id || !target_id || !target_type || !service_type) {
-    return res.status(400).json({ error: 'Missing required fields' });
+  const existing = db.prepare('SELECT id, role FROM users WHERE id = ?').get(user.id) as any;
+  if (existing) {
+    // Self-edit, or a manager editing staff/clients (e.g. marking a loyal client).
+    const actor = requireActorOrThrow(req);
+    if (actor.id !== user.id && actor.role !== 'manager') throw new HttpError(403, 'اجازه ویرایش این کاربر را ندارید');
+    if (actor.id === user.id && existing.role !== user.role) throw new HttpError(403, 'تغییر نقش مجاز نیست');
   }
-  
-  const stmt = db.prepare(`
-    INSERT INTO client_requests 
-    (client_id, target_id, target_type, service_type, service_id, preferred_date, preferred_time, note, status, price, cancellation_json)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `);
-  const result = stmt.run(
-    client_id, target_id, target_type, service_type, service_id || null, preferred_date || null, preferred_time || null,
-    note || null, status || 'pending', price || 0, cancellation_json || '[]'
-  );
-  
-  res.status(201).json(result);
+  saveUser(user);
+  res.json({ id: user.id });
 });
 
-// Hiring Offers API
-app.get('/api/hiring-offers', (req: express.Request, res: express.Response) => {
-  const rawOffers = db.prepare('SELECT * FROM hiring_offers').all();
-  const getUserStmt = db.prepare('SELECT name FROM users WHERE id = ?');
-  const offers = rawOffers.map((o: any) => {
-    const manager: any = getUserStmt.get(o.manager_id) || { name: 'مدیر سالن لجند' };
-    const artist: any = getUserStmt.get(o.artist_id) || { name: 'آرتیست لجندین' };
-    return {
-      id: o.id,
-      managerId: o.manager_id,
-      managerName: manager.name,
-      artistId: o.artist_id,
-      artistName: artist.name,
-      salonName: o.salon_name,
-      message: o.message,
-      offerAmount: o.offer_amount,
-      status: o.status,
-      createdAt: o.created_at
-    };
-  });
-  res.json(offers);
-});
-
-app.post('/api/hiring-offers', (req: express.Request, res: express.Response) => {
-  const { manager_id, artist_id, salon_name, message, offer_amount, status } = req.body;
-  
-  if (!manager_id || !artist_id || !status) {
-    return res.status(400).json({ error: 'Missing required fields' });
+// ---------------------------------------------------------------------------
+// Transactions (tenant = salon)
+// ---------------------------------------------------------------------------
+app.get('/api/transactions', (req, res) => {
+  const actor = resolveActor(req);
+  // Ledgers are private to their salon. Without an identity, return nothing.
+  if (!actor) return res.json([]);
+  let rows: any[];
+  if (actor.role === 'manager') {
+    rows = db.prepare('SELECT * FROM transactions WHERE salon_id = ?').all(actor.id) as any[];
+  } else if (actor.managerId) {
+    rows = db.prepare('SELECT * FROM transactions WHERE salon_id = ? AND related_staff_id = ?').all(actor.managerId, actor.id) as any[];
+  } else {
+    rows = [];
   }
-  
-  const stmt = db.prepare(`
-    INSERT INTO hiring_offers 
-    (manager_id, artist_id, salon_name, message, offer_amount, status)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `);
-  const result = stmt.run(
-    manager_id, artist_id, salon_name || null, message || null, offer_amount || '0', status || 'pending'
-  );
-  
-  res.status(201).json(result);
+  res.json(rows.map(mapTransactionRow));
 });
 
-// Discounted Slots API
-app.get('/api/discounted-slots', (req: express.Request, res: express.Response) => {
-  const rawSlots = db.prepare('SELECT * FROM discounted_slots').all();
-  const slots = rawSlots.map((s: any) => ({
+function writeTransaction(id: string, body: any, actor: Actor) {
+  const { direction, category, amount, date, description, receiptUrl, relatedStaffId, relatedRequestId } = body;
+  if (!['income', 'cost'].includes(direction)) throw new HttpError(400, 'direction must be income or cost');
+  if (!isNonEmptyString(category, 100)) throw new HttpError(400, 'category is required');
+  if (!Number.isInteger(amount) || amount <= 0) throw new HttpError(400, 'amount must be a positive integer (Toman)');
+  const salonId = salonOfActor(actor);
+  const existing = db.prepare('SELECT salon_id FROM transactions WHERE id = ?').get(id) as any;
+  if (existing && existing.salon_id !== salonId) throw new HttpError(404, 'Not found');
+  const staffExists = relatedStaffId ? db.prepare('SELECT 1 FROM users WHERE id = ?').get(relatedStaffId) : null;
+  const requestExists = relatedRequestId ? db.prepare('SELECT 1 FROM client_requests WHERE id = ?').get(relatedRequestId) : null;
+  db.prepare(`
+    INSERT INTO transactions (id, salon_id, direction, category, amount, date, description, receipt_url, related_staff_id, related_request_id)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET
+      direction = excluded.direction, category = excluded.category, amount = excluded.amount,
+      date = excluded.date, description = excluded.description, receipt_url = excluded.receipt_url,
+      related_staff_id = excluded.related_staff_id, related_request_id = excluded.related_request_id
+  `).run(
+    id, salonId, direction, category, amount, nz(date), nz(description), nz(receiptUrl),
+    staffExists ? relatedStaffId : null, requestExists ? relatedRequestId : null,
+  );
+}
+
+app.post('/api/transactions', (req, res) => {
+  const actor = requireActorOrThrow(req);
+  // Accept both the legacy snake_case payload and the frontend camelCase shape.
+  const b = req.body || {};
+  const id = randomUUID();
+  writeTransaction(id, {
+    direction: b.direction, category: b.category, amount: b.amount, date: b.date, description: b.description,
+    receiptUrl: b.receiptUrl ?? b.receipt_url, relatedStaffId: b.relatedStaffId ?? b.related_staff_id,
+    relatedRequestId: b.relatedRequestId ?? b.related_request_id,
+  }, actor);
+  res.status(201).json({ id });
+});
+
+app.put('/api/transactions/:id', (req, res) => {
+  writeTransaction(req.params.id, req.body || {}, requireActorOrThrow(req));
+  res.json({ id: req.params.id });
+});
+
+app.delete('/api/transactions/:id', (req, res) => {
+  const actor = requireActorOrThrow(req);
+  db.prepare('DELETE FROM transactions WHERE id = ? AND salon_id = ?').run(req.params.id, salonOfActor(actor));
+  res.json({ ok: true });
+});
+
+// ---------------------------------------------------------------------------
+// Client requests (bookings)
+// ---------------------------------------------------------------------------
+app.get('/api/client-requests', (_req, res) => {
+  const users = userIndex();
+  const rows = db.prepare('SELECT * FROM client_requests').all() as any[];
+  res.json(rows.map(r => mapClientRequestRow(r, users)));
+});
+
+const REQUEST_STATUSES = ['pending', 'accepted', 'declined', 'cancelled'];
+
+/** Caller must be a party to the booking: the client, the target, or the target's salon manager. */
+function assertRequestParty(actor: Actor, clientId: string, targetId: string) {
+  if (actor.id === clientId || actor.id === targetId) return;
+  if (actor.role === 'manager') {
+    const target = db.prepare('SELECT profile_json FROM users WHERE id = ?').get(targetId) as any;
+    if (safeJson<any>(target?.profile_json, {}).managerId === actor.id) return;
+  }
+  throw new HttpError(403, 'اجازه دسترسی به این نوبت را ندارید');
+}
+
+function writeClientRequest(id: string, b: any, actor: Actor) {
+  const clientId = b.clientId ?? b.client_id;
+  const targetId = b.targetId ?? b.target_id;
+  const targetType = b.targetType ?? b.target_type;
+  const serviceType = b.serviceType ?? b.service_type;
+  const status = b.status || 'pending';
+  if (!isNonEmptyString(clientId) || !isNonEmptyString(targetId) || !['artist', 'salon'].includes(targetType) || !isNonEmptyString(serviceType, 300)) {
+    throw new HttpError(400, 'clientId, targetId, targetType and serviceType are required');
+  }
+  if (!REQUEST_STATUSES.includes(status)) throw new HttpError(400, 'invalid status');
+  const price = b.price ?? null;
+  if (price !== null && !isNonNegativeInt(price)) throw new HttpError(400, 'price must be a non-negative integer');
+
+  const existing = db.prepare('SELECT client_id, target_id FROM client_requests WHERE id = ?').get(id) as any;
+  if (existing) assertRequestParty(actor, existing.client_id, existing.target_id);
+  else if (actor.id !== clientId) throw new HttpError(403, 'نوبت فقط توسط خود مشتری ثبت می‌شود');
+
+  const serviceId = b.serviceId ?? b.service_id;
+  const serviceExists = serviceId ? db.prepare('SELECT 1 FROM services WHERE id = ?').get(serviceId) : null;
+  const cancellation = b.cancellation ?? safeJson(b.cancellation_json, null);
+  db.prepare(`
+    INSERT INTO client_requests
+      (id, client_id, target_id, target_type, service_type, service_id, preferred_date, preferred_time, note, status, price, cancellation_json, extra_json, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, datetime('now')))
+    ON CONFLICT(id) DO UPDATE SET
+      service_type = excluded.service_type, service_id = excluded.service_id,
+      preferred_date = excluded.preferred_date, preferred_time = excluded.preferred_time,
+      note = excluded.note, status = excluded.status, price = excluded.price,
+      cancellation_json = excluded.cancellation_json, extra_json = excluded.extra_json
+  `).run(
+    id, existing?.client_id ?? clientId, existing?.target_id ?? targetId, targetType, serviceType,
+    serviceExists ? serviceId : null, nz(b.preferredDate ?? b.preferred_date), nz(b.preferredTime ?? b.preferred_time),
+    nz(b.note), status, price, cancellation ? JSON.stringify(cancellation) : null,
+    JSON.stringify({ clientName: b.clientName, clientPhone: b.clientPhone, targetName: b.targetName }),
+    nz(b.createdAt),
+  );
+}
+
+app.post('/api/client-requests', (req, res) => {
+  const id = randomUUID();
+  writeClientRequest(id, req.body || {}, requireActorOrThrow(req));
+  res.status(201).json({ id });
+});
+
+app.put('/api/client-requests/:id', (req, res) => {
+  writeClientRequest(req.params.id, req.body || {}, requireActorOrThrow(req));
+  res.json({ id: req.params.id });
+});
+
+// ---------------------------------------------------------------------------
+// Hiring offers
+// ---------------------------------------------------------------------------
+app.get('/api/hiring-offers', (_req, res) => {
+  const users = userIndex();
+  const rows = db.prepare('SELECT * FROM hiring_offers').all() as any[];
+  res.json(rows.map(o => ({
+    id: o.id,
+    managerId: o.manager_id,
+    managerName: users.get(o.manager_id)?.name ?? 'مدیر سالن لجند',
+    artistId: o.artist_id,
+    artistName: users.get(o.artist_id)?.name ?? 'آرتیست لجندین',
+    salonName: o.salon_name,
+    message: o.message,
+    offerAmount: o.offer_amount,
+    status: o.status,
+    createdAt: o.created_at,
+  })));
+});
+
+function writeHiringOffer(id: string, b: any, actor: Actor) {
+  const managerId = b.managerId ?? b.manager_id;
+  const artistId = b.artistId ?? b.artist_id;
+  const status = b.status || 'pending';
+  if (!isNonEmptyString(managerId) || !isNonEmptyString(artistId)) throw new HttpError(400, 'managerId and artistId are required');
+  if (!['pending', 'accepted', 'declined'].includes(status)) throw new HttpError(400, 'invalid status');
+  const existing = db.prepare('SELECT manager_id, artist_id FROM hiring_offers WHERE id = ?').get(id) as any;
+  const parties = existing ? [existing.manager_id, existing.artist_id] : [managerId];
+  if (!parties.includes(actor.id)) throw new HttpError(403, 'اجازه دسترسی به این پیشنهاد را ندارید');
+  db.prepare(`
+    INSERT INTO hiring_offers (id, manager_id, artist_id, salon_name, message, offer_amount, status, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, COALESCE(?, datetime('now')))
+    ON CONFLICT(id) DO UPDATE SET message = excluded.message, offer_amount = excluded.offer_amount, status = excluded.status
+  `).run(id, existing?.manager_id ?? managerId, existing?.artist_id ?? artistId, nz(b.salonName ?? b.salon_name),
+    nz(b.message), String(b.offerAmount ?? b.offer_amount ?? ''), status, nz(b.createdAt));
+}
+
+app.post('/api/hiring-offers', (req, res) => {
+  const id = randomUUID();
+  writeHiringOffer(id, req.body || {}, requireActorOrThrow(req));
+  res.status(201).json({ id });
+});
+
+app.put('/api/hiring-offers/:id', (req, res) => {
+  writeHiringOffer(req.params.id, req.body || {}, requireActorOrThrow(req));
+  res.json({ id: req.params.id });
+});
+
+// ---------------------------------------------------------------------------
+// Discounted slots (cancellation recovery)
+// ---------------------------------------------------------------------------
+app.get('/api/discounted-slots', (_req, res) => {
+  const rows = db.prepare('SELECT * FROM discounted_slots').all() as any[];
+  res.json(rows.map(s => ({
     id: s.id,
     originalRequestId: s.original_request_id,
     artistId: s.artist_id,
@@ -220,275 +352,237 @@ app.get('/api/discounted-slots', (req: express.Request, res: express.Response) =
     discountPercent: s.discount_percent,
     appCommissionPercent: s.app_commission_percent,
     status: s.status,
-    claimedByClientId: s.claimed_by_client_id,
-    createdAt: s.created_at
-  }));
-  res.json(slots);
+    claimedByClientId: s.claimed_by_client_id ?? undefined,
+    createdAt: s.created_at,
+  })));
 });
 
-app.post('/api/discounted-slots', (req: express.Request, res: express.Response) => {
-  const { original_request_id, artist_id, artist_name, salon_name, service_type, date, time, original_price, discounted_price, discount_percent, app_commission_percent, status, claimed_by_client_id } = req.body;
-  
-  if (!original_request_id || !artist_id || !status) {
-    return res.status(400).json({ error: 'Missing required fields' });
+function writeDiscountedSlot(id: string, b: any, actor: Actor) {
+  const artistId = b.artistId ?? b.artist_id;
+  const status = b.status || 'available';
+  if (!isNonEmptyString(artistId)) throw new HttpError(400, 'artistId is required');
+  if (!['available', 'claimed', 'expired'].includes(status)) throw new HttpError(400, 'invalid status');
+  const discountPercent = b.discountPercent ?? b.discount_percent ?? 0;
+  if (!Number.isInteger(discountPercent) || discountPercent < 0 || discountPercent > 100) throw new HttpError(400, 'invalid discountPercent');
+  const originalRequestId = b.originalRequestId ?? b.original_request_id;
+  const reqExists = originalRequestId ? db.prepare('SELECT 1 FROM client_requests WHERE id = ?').get(originalRequestId) : null;
+  const claimedBy = b.claimedByClientId ?? b.claimed_by_client_id;
+  if (claimedBy && claimedBy !== actor.id && actor.id !== artistId && actor.role !== 'manager') {
+    throw new HttpError(403, 'اجازه رزرو برای کاربر دیگر را ندارید');
   }
-  
-  const stmt = db.prepare(`
-    INSERT INTO discounted_slots 
-    (original_request_id, artist_id, artist_name, salon_name, service_type, date, time, original_price, discounted_price, discount_percent, app_commission_percent, status, claimed_by_client_id)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `);
-  const result = stmt.run(
-    original_request_id, artist_id, artist_name || null, salon_name || null, service_type || null, date || null, time || null,
-    original_price || 0, discounted_price || 0, discount_percent || 0, app_commission_percent || 0, status || 'available', claimed_by_client_id || null
-  );
-  
-  res.status(201).json(result);
+  db.prepare(`
+    INSERT INTO discounted_slots
+      (id, original_request_id, artist_id, artist_name, salon_name, service_type, date, time, original_price, discounted_price, discount_percent, app_commission_percent, status, claimed_by_client_id)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET status = excluded.status, claimed_by_client_id = excluded.claimed_by_client_id
+  `).run(id, reqExists ? originalRequestId : null, artistId, nz(b.artistName ?? b.artist_name), nz(b.salonName ?? b.salon_name),
+    nz(b.serviceType ?? b.service_type), nz(b.date), nz(b.time), b.originalPrice ?? b.original_price ?? 0,
+    b.discountedPrice ?? b.discounted_price ?? 0, discountPercent, b.appCommissionPercent ?? b.app_commission_percent ?? 0,
+    status, claimedBy || null);
+}
+
+app.post('/api/discounted-slots', (req, res) => {
+  const id = randomUUID();
+  writeDiscountedSlot(id, req.body || {}, requireActorOrThrow(req));
+  res.status(201).json({ id });
 });
 
-// Users API routes
-app.get('/api/users', (req: express.Request, res: express.Response) => {
-  const rawUsers = db.prepare('SELECT * FROM users').all();
-  const users = rawUsers.map((u: any) => {
-    const portfolio = db.prepare('SELECT * FROM portfolio_items WHERE user_id = ?').all(u.id).map((p: any) => ({
-      id: p.id,
-      imageUrl: p.image_url,
-      url: p.image_url,
-      title: p.title,
-      description: p.description
-    }));
-    const reviews = db.prepare('SELECT * FROM reviews WHERE user_id = ?').all(u.id).map((r: any) => ({
-      id: r.id,
-      reviewerName: r.reviewer_name,
-      reviewerAvatar: r.reviewer_avatar,
-      rating: r.rating,
-      comment: r.comment,
-      date: r.created_at
-    }));
-    return {
-      id: u.id,
-      name: u.name,
-      role: u.role,
-      phone: u.phone,
-      avatar: u.avatar,
-      coverImage: u.cover_image,
-      title: u.title,
-      city: u.city,
-      bio: u.bio,
-      resumeText: u.resume_text,
-      skills: JSON.parse(u.skills_json || '[]'),
-      certifications: JSON.parse(u.certifications_json || '[]'),
-      portfolio,
-      reviews,
-      openForHiring: Boolean(u.open_for_hiring),
-      acceptingRequests: Boolean(u.accepting_requests),
-      salonName: u.salon_name,
-      salonLocation: u.salon_location,
-      salonDescription: u.salon_description,
-      contract: u.contract_type ? {
-        contractType: u.contract_type,
-        type: u.contract_type,
-        startDate: u.contract_start_date,
-        endDate: u.contract_end_date,
-        amount: u.contract_amount,
-        contractFileUrl: u.contract_file_url,
-        guaranteeType: u.guarantee_type,
-        guaranteeFileUrl: u.guarantee_file_url
-      } : undefined
-    };
-  });
-  res.json(users);
+app.put('/api/discounted-slots/:id', (req, res) => {
+  writeDiscountedSlot(req.params.id, req.body || {}, requireActorOrThrow(req));
+  res.json({ id: req.params.id });
 });
 
-app.get('/api/users/:id', (req: express.Request, res: express.Response) => {
-  const u: any = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id);
-  if (!u) return res.status(404).json({ error: 'User not found' });
-  const portfolio = db.prepare('SELECT * FROM portfolio_items WHERE user_id = ?').all(u.id).map((p: any) => ({
-    id: p.id,
-    imageUrl: p.image_url,
-    url: p.image_url,
-    title: p.title,
-    description: p.description
-  }));
-  const reviews = db.prepare('SELECT * FROM reviews WHERE user_id = ?').all(u.id).map((r: any) => ({
-    id: r.id,
-    reviewerName: r.reviewer_name,
-    reviewerAvatar: r.reviewer_avatar,
-    rating: r.rating,
-    comment: r.comment,
-    date: r.created_at
-  }));
-  res.json({
-    id: u.id,
-    name: u.name,
-    role: u.role,
-    phone: u.phone,
-    avatar: u.avatar,
-    coverImage: u.cover_image,
-    title: u.title,
-    city: u.city,
-    bio: u.bio,
-    resumeText: u.resume_text,
-    skills: JSON.parse(u.skills_json || '[]'),
-    certifications: JSON.parse(u.certifications_json || '[]'),
-    portfolio,
-    reviews,
-    openForHiring: Boolean(u.open_for_hiring),
-    acceptingRequests: Boolean(u.accepting_requests),
-    salonName: u.salon_name,
-    salonLocation: u.salon_location,
-    salonDescription: u.salon_description,
-    contract: u.contract_type ? {
-      contractType: u.contract_type,
-      type: u.contract_type,
-      startDate: u.contract_start_date,
-      endDate: u.contract_end_date,
-      amount: u.contract_amount,
-      contractFileUrl: u.contract_file_url,
-      guaranteeType: u.guarantee_type,
-      guaranteeFileUrl: u.guarantee_file_url
-    } : undefined
-  });
-});
+// ---------------------------------------------------------------------------
+// Posts + comments
+// ---------------------------------------------------------------------------
+const DEFAULT_AVATAR = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=150&auto=format&fit=crop';
 
-// Posts API
-app.get('/api/posts', (req: express.Request, res: express.Response) => {
-  const rawPosts = db.prepare('SELECT * FROM posts').all();
-  const getUserStmt = db.prepare('SELECT name, avatar, role FROM users WHERE id = ?');
-  const posts = rawPosts.map((p: any) => {
-    const author: any = getUserStmt.get(p.author_id) || { name: 'کاربر لجندین', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=150&auto=format&fit=crop', role: 'client' };
-    const comments = db.prepare('SELECT * FROM comments WHERE post_id = ?').all(p.id).map((c: any) => {
-      const cAuthor: any = getUserStmt.get(c.author_id) || { name: 'کاربر لجندین', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=150&auto=format&fit=crop', role: 'client' };
-      return {
-        id: c.id,
-        authorId: c.author_id,
-        authorName: cAuthor.name,
-        authorAvatar: cAuthor.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=150&auto=format&fit=crop',
-        authorRole: cAuthor.role || 'client',
-        content: c.content,
-        createdAt: c.created_at,
-        likesCount: 0,
-        likedBy: []
-      };
+app.get('/api/posts', (_req, res) => {
+  const users = db.prepare('SELECT id, name, avatar, role FROM users').all() as any[];
+  const byId = new Map(users.map(u => [u.id, u]));
+  const author = (id: string) => byId.get(id) || { name: 'کاربر لجندین', avatar: DEFAULT_AVATAR, role: 'client' };
+  const comments = db.prepare('SELECT * FROM comments ORDER BY created_at').all() as any[];
+  const commentsByPost = new Map<string, any[]>();
+  for (const c of comments) {
+    if (!commentsByPost.has(c.post_id)) commentsByPost.set(c.post_id, []);
+    const a = author(c.author_id);
+    commentsByPost.get(c.post_id)!.push({
+      id: c.id, authorId: c.author_id, authorName: a.name, authorAvatar: a.avatar || DEFAULT_AVATAR,
+      authorRole: a.role || 'client', content: c.content, createdAt: c.created_at, likesCount: 0, likedBy: [],
     });
+  }
+  const posts = db.prepare('SELECT * FROM posts ORDER BY created_at DESC').all() as any[];
+  res.json(posts.map(p => {
+    const a = author(p.author_id);
+    const likedBy = safeJson<string[]>(p.liked_by_json, []);
     return {
-      id: p.id,
-      authorId: p.author_id,
-      authorName: author.name,
-      authorAvatar: author.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=150&auto=format&fit=crop',
-      authorRole: author.role || 'client',
-      content: p.content,
-      image: p.image,
-      tag: p.tag,
-      likesCount: p.likes_count,
-      likedBy: JSON.parse(p.liked_by_json || '[]'),
-      createdAt: p.created_at,
-      comments
+      id: p.id, authorId: p.author_id, authorName: a.name, authorAvatar: a.avatar || DEFAULT_AVATAR,
+      authorRole: a.role || 'client', content: p.content, image: p.image ?? undefined, tag: p.tag ?? undefined,
+      likesCount: likedBy.length || p.likes_count || 0, likedBy, createdAt: p.created_at,
+      comments: commentsByPost.get(p.id) || [],
     };
-  });
-  res.json(posts);
-});
-
-app.post('/api/posts', (req: express.Request, res: express.Response) => {
-  const { author_id, content, image, tag } = req.body;
-  if (!author_id || !content) {
-    return res.status(400).json({ error: 'Missing required fields' });
-  }
-  const stmt = db.prepare(`
-    INSERT INTO posts (author_id, content, image, tag, created_at, likes_count, liked_by_json)
-    VALUES (?, ?, ?, ?, datetime('now'), 0, '[]')
-  `);
-  const result = stmt.run(author_id, content, image || null, tag || null);
-  res.status(201).json(result);
-});
-
-// Services API
-app.get('/api/services', (req: express.Request, res: express.Response) => {
-  const rawServices = db.prepare('SELECT * FROM services').all();
-  const services = rawServices.map((s: any) => ({
-    id: s.id,
-    parentServiceId: s.parent_service_id,
-    name: s.name,
-    durationMinutes: s.duration_minutes,
-    price: s.price
   }));
-  res.json(services);
 });
 
-// Reviews API
-app.get('/api/reviews', (req: express.Request, res: express.Response) => {
-  const rawReviews = db.prepare('SELECT * FROM reviews').all();
-  const reviews = rawReviews.map((r: any) => ({
-    id: r.id,
-    userId: r.user_id,
-    reviewerName: r.reviewer_name,
-    reviewerAvatar: r.reviewer_avatar,
-    rating: r.rating,
-    comment: r.comment,
-    createdAt: r.created_at
-  }));
-  res.json(reviews);
+function writePost(id: string, b: any, actor: Actor) {
+  const existing = db.prepare('SELECT * FROM posts WHERE id = ?').get(id) as any;
+  const authorId = existing?.author_id ?? (b.authorId ?? b.author_id);
+  if (!existing && authorId !== actor.id) throw new HttpError(403, 'پست فقط به نام خودتان قابل انتشار است');
+  const isAuthor = actor.id === authorId;
+  // Non-authors may only like/comment; the content stays the author's.
+  const content = isAuthor ? b.content : existing?.content;
+  if (!isNonEmptyString(content, 10000)) throw new HttpError(400, 'content is required');
+  const likedBy: string[] = Array.isArray(b.likedBy) ? [...new Set<string>(b.likedBy.filter((x: unknown) => typeof x === 'string'))] : safeJson(existing?.liked_by_json, []);
+  db.transaction(() => {
+    db.prepare(`
+      INSERT INTO posts (id, author_id, content, image, tag, likes_count, liked_by_json, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, COALESCE(?, datetime('now')))
+      ON CONFLICT(id) DO UPDATE SET content = excluded.content, image = excluded.image, tag = excluded.tag,
+        likes_count = excluded.likes_count, liked_by_json = excluded.liked_by_json
+    `).run(id, authorId, content, isAuthor ? nz(b.image) : existing?.image ?? null, isAuthor ? nz(b.tag) : existing?.tag ?? null,
+      likedBy.length, JSON.stringify(likedBy), nz(b.createdAt));
+    if (Array.isArray(b.comments)) {
+      const known = new Set((db.prepare('SELECT id FROM comments WHERE post_id = ?').all(id) as any[]).map(r => r.id));
+      const ins = db.prepare('INSERT INTO comments (id, post_id, author_id, content, created_at) VALUES (?, ?, ?, ?, COALESCE(?, datetime(\'now\')))');
+      for (const c of b.comments) {
+        // Only append the caller's own new comments; never rewrite others'.
+        if (!c?.id || known.has(c.id) || c.authorId !== actor.id || !isNonEmptyString(c.content, 4000)) continue;
+        ins.run(c.id, id, actor.id, c.content, nz(c.createdAt));
+      }
+    }
+  })();
+}
+
+app.post('/api/posts', (req, res) => {
+  const id = randomUUID();
+  writePost(id, req.body || {}, requireActorOrThrow(req));
+  res.status(201).json({ id });
 });
 
-// Leave Requests API
-app.get('/api/leave-requests', (req: express.Request, res: express.Response) => {
-  const rawLeaves = db.prepare('SELECT * FROM leave_requests').all();
-  const leaves = rawLeaves.map((l: any) => ({
-    id: l.id,
-    staffId: l.staff_id,
-    startDate: l.start_date,
-    endDate: l.end_date,
-    requiresApproval: Boolean(l.requires_approval),
-    status: l.status,
-    note: l.note
-  }));
-  res.json(leaves);
+app.put('/api/posts/:id', (req, res) => {
+  writePost(req.params.id, req.body || {}, requireActorOrThrow(req));
+  res.json({ id: req.params.id });
 });
 
-app.post('/api/leave-requests', (req: express.Request, res: express.Response) => {
-  const { id, staff_id, start_date, end_date, requires_approval, status, note } = req.body;
-  if (!staff_id || !start_date) {
-    return res.status(400).json({ error: 'Missing required fields' });
-  }
-  const stmt = db.prepare(`
-    INSERT OR REPLACE INTO leave_requests 
-    (id, staff_id, start_date, end_date, requires_approval, status, note)
+app.delete('/api/posts/:id', (req, res) => {
+  const actor = requireActorOrThrow(req);
+  db.prepare('DELETE FROM posts WHERE id = ? AND author_id = ?').run(req.params.id, actor.id);
+  res.json({ ok: true });
+});
+
+// ---------------------------------------------------------------------------
+// Services, reviews, leave requests, misc
+// ---------------------------------------------------------------------------
+app.get('/api/services', (_req, res) => {
+  const rows = db.prepare('SELECT * FROM services').all() as any[];
+  res.json(rows.map(s => ({ id: s.id, parentServiceId: s.parent_service_id, name: s.name, durationMinutes: s.duration_minutes, price: s.price })));
+});
+
+app.get('/api/reviews', (_req, res) => {
+  const rows = db.prepare('SELECT * FROM reviews').all() as any[];
+  res.json(rows.map(r => ({ id: r.id, userId: r.user_id, reviewerName: r.reviewer_name, reviewerAvatar: r.reviewer_avatar, rating: r.rating, comment: r.comment, createdAt: r.created_at })));
+});
+
+app.get('/api/leave-requests', (_req, res) => {
+  const rows = db.prepare('SELECT * FROM leave_requests').all() as any[];
+  res.json(rows.map(l => ({ id: l.id, staffId: l.staff_id, startDate: l.start_date, endDate: l.end_date, requiresApproval: Boolean(l.requires_approval), status: l.status, note: l.note ?? undefined })));
+});
+
+app.post('/api/leave-requests', (req, res) => {
+  const b = req.body || {};
+  const staffId = b.staff_id ?? b.staffId;
+  const startDate = b.start_date ?? b.startDate;
+  const status = b.status || 'logged';
+  if (!isNonEmptyString(staffId) || !isNonEmptyString(startDate, 20)) return res.status(400).json({ error: 'Missing required fields' });
+  if (!['pending', 'accepted', 'declined', 'logged'].includes(status)) return res.status(400).json({ error: 'invalid status' });
+  const id = b.id || randomUUID();
+  db.prepare(`
+    INSERT OR REPLACE INTO leave_requests (id, staff_id, start_date, end_date, requires_approval, status, note)
     VALUES (?, ?, ?, ?, ?, ?, ?)
-  `);
-  const result = stmt.run(
-    id || randomUUID(), staff_id, start_date, end_date || start_date,
-    requires_approval ? 1 : 0, status || 'logged', note || null
-  );
-  res.status(201).json(result);
+  `).run(id, staffId, startDate, (b.end_date ?? b.endDate) || startDate, (b.requires_approval ?? b.requiresApproval) ? 1 : 0, status, nz(b.note));
+  res.status(201).json({ id });
 });
 
-app.delete('/api/leave-requests/:id', (req: express.Request, res: express.Response) => {
-  const stmt = db.prepare('DELETE FROM leave_requests WHERE id = ?');
-  const result = stmt.run(req.params.id);
-  res.json(result);
+app.delete('/api/leave-requests/:id', (req, res) => {
+  db.prepare('DELETE FROM leave_requests WHERE id = ?').run(req.params.id);
+  res.json({ ok: true });
 });
 
-// Colleague Messages API
-app.get('/api/colleague-messages', (req: express.Request, res: express.Response) => {
-  const messages = db.prepare('SELECT * FROM colleague_messages').all();
-  res.json(messages);
+app.get('/api/job-applications', (_req, res) => {
+  res.json(db.prepare('SELECT * FROM job_applications').all());
 });
 
-// Job Applications API
-app.get('/api/job-applications', (req: express.Request, res: express.Response) => {
-  const applications = db.prepare('SELECT * FROM job_applications').all();
-  res.json(applications);
+app.get('/api/discounts', (_req, res) => {
+  res.json(db.prepare('SELECT * FROM discounts').all());
 });
 
-// Discounts API
-app.get('/api/discounts', (req: express.Request, res: express.Response) => {
-  const discounts = db.prepare('SELECT * FROM discounts').all();
-  res.json(discounts);
+// ---------------------------------------------------------------------------
+// AI assistant — the frontend has always called this, but it never existed.
+// ---------------------------------------------------------------------------
+// Express 4 does not catch rejected promises, so async handlers forward errors explicitly.
+const asyncHandler = (fn: (req: express.Request, res: express.Response) => Promise<unknown>) =>
+  (req: express.Request, res: express.Response, next: express.NextFunction) => { fn(req, res).catch(next); };
+
+app.post('/api/chat', asyncHandler(async (req, res) => {
+  const { messages } = req.body || {};
+  if (!Array.isArray(messages) || messages.length === 0) return res.status(400).json({ error: 'messages is required' });
+
+  const actor = resolveActor(req);
+  const role = actor?.role ?? 'client';
+
+  // Ground the model in server-side data rather than whatever the client sends.
+  let context = '';
+  if (actor?.role === 'manager') {
+    context = `خلاصه CRM سالن (داده واقعی):\n${JSON.stringify(getCrmSnapshot(actor.id))}`;
+  } else {
+    const services = db.prepare('SELECT name, price, duration_minutes FROM services WHERE price > 0').all();
+    context = `فهرست خدمات و قیمت‌ها (تومان):\n${JSON.stringify(services)}`;
+  }
+
+  const systemInstruction = role === 'manager'
+    ? `تو «دستیار تحلیلی و مدیریتی لجندین» هستی؛ مشاور کسب‌وکار سالن‌های زیبایی در ایران. پاسخ‌ها کوتاه، کاربردی و به فارسی باشد. بر اساس داده‌های CRM پیشنهاد عملی برای نگهداشت مشتری، افزایش درآمد و مدیریت پرسنل بده. عدد اختراع نکن.\n\n${context}`
+    : `تو «مشاور هوشمند زیبایی و استایل لجندین» هستی. به فارسی، صمیمی و کوتاه پاسخ بده. در توصیه‌های پوستی و شیمیایی احتیاط کن و در موارد پزشکی به متخصص ارجاع بده.\n\n${context}`;
+
+  // Gemini expects alternating turns starting with the user.
+  const turns = messages
+    .slice(-20)
+    .filter((m: any) => m && typeof m.content === 'string' && m.content.trim())
+    .map((m: any) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content.slice(0, 4000) }] }));
+  while (turns.length && turns[0].role !== 'user') turns.shift();
+  if (!turns.length) return res.status(400).json({ error: 'no user message' });
+
+  const response = await getGeminiClient().models.generateContent({
+    model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+    contents: turns,
+    config: { systemInstruction, temperature: 0.6 },
+  });
+  res.json({ content: response.text || 'پاسخی دریافت نشد.' });
+}));
+
+// ---------------------------------------------------------------------------
+// CRM
+// ---------------------------------------------------------------------------
+app.use(crmRouter);
+
+// Unknown API routes return JSON 404 instead of falling through to the SPA.
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'Not found' });
 });
 
-// Start the server with Vite middleware for SPA
+// Central error handler: no stack traces to clients, constraint errors -> 400.
+app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  if (err instanceof HttpError) return res.status(err.status).json({ error: err.message });
+  if (err?.type === 'entity.too.large') return res.status(413).json({ error: 'حجم درخواست بیش از حد مجاز است' });
+  if (err?.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON' });
+  if (err instanceof multer.MulterError) return res.status(400).json({ error: err.message });
+  if (typeof err?.code === 'string' && err.code.startsWith('SQLITE_CONSTRAINT')) {
+    return res.status(400).json({ error: 'داده نامعتبر یا ارجاع به رکورد ناموجود' });
+  }
+  console.error(err);
+  res.status(500).json({ error: 'خطای داخلی سرور' });
+});
+
 async function startServer() {
-  // Ensure database is seeded on startup if empty
   try {
     seedDatabase();
   } catch (err) {
@@ -496,17 +590,12 @@ async function startServer() {
   }
 
   if (process.env.NODE_ENV !== "production") {
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: "spa",
-    });
+    const vite = await createViteServer({ server: { middlewareMode: true }, appType: "spa" });
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
-    app.get('*', (req: express.Request, res: express.Response) => {
-      res.sendFile(path.join(distPath, 'index.html'));
-    });
+    app.get('*', (_req, res) => res.sendFile(path.join(distPath, 'index.html')));
   }
 
   app.listen(PORT, "0.0.0.0", () => {

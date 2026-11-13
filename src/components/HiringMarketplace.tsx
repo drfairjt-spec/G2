@@ -194,7 +194,7 @@ export default function HiringMarketplace({
       message: offerMessage,
       offerAmount: offerAmount || undefined,
       status: "pending",
-      createdAt: "1405/04/10" // Shamsi current simulation date
+      createdAt: getCurrentJalaliDateString()
     };
 
     onAddHiringOffer(offer);

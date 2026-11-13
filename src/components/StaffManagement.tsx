@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { User, Transaction, LeaveRequest, ClientRequest, Service, StaffContract } from "../types";
-import { toPersianDigits, formatToman } from "../utils/shamsi";
+import { toPersianDigits, formatToman, getCurrentJalaliDateString } from "../utils/shamsi";
 import { calculateEmployeeBalance } from "../utils/employeeBalance";
 import { seedServices } from "../data";
 import { 
@@ -418,11 +418,11 @@ export default function StaffManagement({
 
     const newTx: Transaction = {
       id: `tx-payout-${Date.now()}`,
-      salonId: "salon-1",
+      salonId: currentUser.id,
       direction: "cost",
       category: "حقوق پرسنل",
       amount: amountNum,
-      date: "1405/04/12",
+      date: getCurrentJalaliDateString(),
       description: paymentDesc.trim() || `تسویه حساب ماهانه با ${paymentStaff.name} بابت کارکرد لاین زیبایی`,
       relatedStaffId: paymentStaff.id,
       createdAt: new Date().toISOString()

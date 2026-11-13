@@ -14,6 +14,7 @@ import {
   ArrowLeft,
   Scissors
 } from "lucide-react";
+import { apiFetch } from "../utils/api";
 import { User, ClientRequest } from "../types";
 import { toPersianDigits } from "../utils/shamsi";
 import Markdown from "react-markdown";
@@ -103,17 +104,12 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
         content: m.content
       }));
 
-      const response = await fetch("/api/chat", {
+      // The server grounds the model in its own data (CRM snapshot for
+      // managers, service catalogue for others) instead of receiving every
+      // user's phone number and the whole ledger from the browser.
+      const response = await apiFetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: chatHistory,
-          role: currentUser.role,
-          userName: currentUser.name,
-          allUsers,
-          clientRequests,
-          transactions
-        })
+        body: JSON.stringify({ messages: chatHistory })
       });
 
       if (!response.ok) {
