@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import ShamsiCalendar, { currentShamsiMonth } from "./ui/ShamsiCalendar";
 import { User, HiringOffer, ClientRequest, LeaveRequest, JobApplication, StaffContract, CancellationDetails, DiscountedSlot, ColleagueMessage, MessageReply } from "../types";
 import { Inbox, ArrowUpRight, ArrowDownLeft, Check, X, Clock, HelpCircle, Phone, Calendar, UserCheck, DollarSign, ChevronRight, ChevronLeft, CalendarDays, FileText, CalendarRange, Mail, Send, Eye, Lock } from "lucide-react";
 import { toPersianDigits, PERSIAN_MONTHS, jalaliToGregorian, isShamsiWeekend, formatToman, getCurrentJalaliDateString, toEnglishDigits } from "../utils/shamsi";
@@ -25,6 +26,54 @@ interface RequestsInboxProps {
   colleagueMessages?: ColleagueMessage[];
 }
 
+/** "1405/4/9" -> "1405/04/09" so Shamsi dates compare as strings. */
+function normDate(d: string) {
+  const p = toEnglishDigits(d || "").split("/");
+  return p.length === 3 ? `${p[0]}/${p[1].padStart(2, "0")}/${p[2].padStart(2, "0")}` : "";
+}
+/** A pending booking whose day has passed can no longer be answered. */
+function isExpired(req: ClientRequest) {
+  return req.status === "pending" && normDate(req.preferredDate) < normDate(getCurrentJalaliDateString());
+}
+const ExpiredNote = () => (
+  <p className="text-xs text-slate-500 bg-slate-50 border border-slate-100 rounded-lg px-3 py-2">تاریخ این نوبت گذشته و بدون پاسخ مانده است.</p>
+);
+
+type BookingFilter = "all" | "pending" | "accepted" | "closed";
+const FILTERS: { id: BookingFilter; label: string }[] = [
+  { id: "all", label: "همه" },
+  { id: "pending", label: "در انتظار" },
+  { id: "accepted", label: "تاییدشده" },
+  { id: "closed", label: "ردشده و گذشته" },
+];
+function matchesFilter(req: ClientRequest, f: BookingFilter) {
+  if (f === "all") return true;
+  if (f === "pending") return req.status === "pending" && !isExpired(req);
+  if (f === "accepted") return req.status === "accepted";
+  return req.status === "declined" || req.status === "cancelled" || isExpired(req);
+}
+function FilterChips({ value, onChange, list }: { value: BookingFilter; onChange: (f: BookingFilter) => void; list: ClientRequest[] }) {
+  return (
+    <div role="group" aria-label="فیلتر وضعیت" className="flex gap-1.5 overflow-x-auto no-scrollbar">
+      {FILTERS.map(f => {
+        const n = list.filter(r => matchesFilter(r, f.id)).length;
+        const active = value === f.id;
+        return (
+          <button
+            key={f.id}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onChange(f.id)}
+            className={`shrink-0 h-9 px-3 rounded-full text-xs font-medium border cursor-pointer ${active ? "bg-primary text-white border-primary" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"}`}
+          >
+            {f.label} ({toPersianDigits(n)})
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 interface ScheduleCalendarViewProps {
   incomingRequests: ClientRequest[];
   onUpdateStatus: (requestId: string, newStatus: "accepted" | "declined") => void;
@@ -35,8 +84,7 @@ interface ScheduleCalendarViewProps {
 }
 
 function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill, currentUser, leaveRequests = [], onUpdateLeaveRequests }: ScheduleCalendarViewProps) {
-  const [year, setYear] = useState(1405);
-  const [month, setMonth] = useState(4); // default Tir
+  const [{ year, month }, setView] = useState(currentShamsiMonth);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
   const [showAddLeaveForm, setShowAddLeaveForm] = useState(false);
@@ -44,53 +92,6 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
   const [startHour, setStartHour] = useState("14:00");
   const [endHour, setEndHour] = useState("18:00");
   const [leaveNote, setLeaveNote] = useState("");
-
-  const getDaysInMonth = (y: number, m: number) => {
-    if (m >= 1 && m <= 6) return 31;
-    if (m >= 7 && m <= 11) return 30;
-    const isLeap = (y - 1399) % 4 === 0;
-    return isLeap ? 30 : 29;
-  };
-
-  const getFirstDayOffset = (y: number, m: number) => {
-    const [gy, gm, gd] = jalaliToGregorian(y, m, 1);
-    const date = new Date(gy, gm - 1, gd);
-    const day = date.getDay(); // 0 is Sunday, ..., 6 is Saturday
-    const standardToIr = [1, 2, 3, 4, 5, 6, 0];
-    return standardToIr[day];
-  };
-
-  const IR_WEEKDAYS_ORDER = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه"];
-  const daysInMonth = getDaysInMonth(year, month);
-  const offset = getFirstDayOffset(year, month);
-
-  const handlePrevMonth = () => {
-    if (month === 1) {
-      setMonth(12);
-      setYear(prev => prev - 1);
-    } else {
-      setMonth(prev => prev - 1);
-    }
-    setSelectedDay(null);
-  };
-
-  const handleNextMonth = () => {
-    if (month === 12) {
-      setMonth(1);
-      setYear(prev => prev + 1);
-    } else {
-      setMonth(prev => prev + 1);
-    }
-    setSelectedDay(null);
-  };
-
-  const dayCells: (number | null)[] = [];
-  for (let i = 0; i < offset; i++) {
-    dayCells.push(null);
-  }
-  for (let i = 1; i <= daysInMonth; i++) {
-    dayCells.push(i);
-  }
 
   const pad = (n: number) => n.toString().padStart(2, "0");
   const getSelectedDateString = (dayNum: number) => `${year}/${pad(month)}/${pad(dayNum)}`;
@@ -101,101 +102,41 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
 
   return (
     <div className="bg-white border border-slate-100 rounded-2xl p-4.5 space-y-4 shadow-xs text-right font-sans" dir="rtl">
-      {/* Calendar Navigation Header */}
-      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-        <button
-          type="button"
-          onClick={handlePrevMonth}
-          className="p-1.5 hover:bg-slate-50 rounded-xl text-slate-500 hover:text-slate-800 transition-all cursor-pointer"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </button>
-
-        <div className="text-center">
-          <span className="font-extrabold text-sm text-primary tracking-wide">
-            {PERSIAN_MONTHS[month - 1]} {toPersianDigits(year)}
-          </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleNextMonth}
-          className="p-1.5 hover:bg-slate-50 rounded-xl text-slate-500 hover:text-slate-800 transition-all cursor-pointer"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </button>
-      </div>
-
-      {/* Weekday Labels (Saturday first) */}
-      <div className="grid grid-cols-7 gap-1 text-center text-xs font-bold text-slate-400">
-        {IR_WEEKDAYS_ORDER.map((wd, idx) => (
-          <div key={idx} className={idx === 6 ? "text-rose-500" : ""}>
-            {wd}
-          </div>
-        ))}
-      </div>
-
-      {/* Days Grid */}
-      <div className="grid grid-cols-7 gap-1.5">
-        {dayCells.map((day, idx) => {
-          if (day === null) {
-            return <div key={`empty-${idx}`} className="h-11"></div>;
-          }
-
-          const dateStr = `${year}/${pad(month)}/${pad(day)}`;
+      <ShamsiCalendar
+        year={year}
+        month={month}
+        tall
+        bare
+        onMonthChange={(y, m) => { setView({ year: y, month: m }); setSelectedDay(null); }}
+        selected={selectedDay ? getSelectedDateString(selectedDay) : null}
+        onSelect={date => setSelectedDay(Number(date.split("/")[2]))}
+        decorate={dateStr => {
           const dayReqs = incomingRequests.filter(r => r.preferredDate === dateStr);
-          const accepted = dayReqs.filter(r => r.status === "accepted");
-          const pending = dayReqs.filter(r => r.status === "pending");
-          const dayLeaves = leaveRequests.filter(l => l.staffId === currentUser?.id && l.startDate <= dateStr && l.endDate >= dateStr);
-
-          const isSelected = selectedDay === day;
-          const isWeekend = idx % 7 === 6 || idx % 7 === 5; // Friday or Thursday weekend
-          const hasLeave = dayLeaves.length > 0;
-
-          return (
-            <button
-              type="button"
-              key={`day-${day}`}
-              onClick={() => setSelectedDay(day)}
-              className={`h-11 rounded-xl flex flex-col items-center justify-between py-1 transition-all border relative cursor-pointer ${
-                isSelected
-                  ? "bg-primary/10 border-primary text-primary font-black ring-1 ring-primary/25 shadow-2xs"
-                  : hasLeave
-                  ? "bg-purple-50/70 border-purple-200 text-purple-700 hover:bg-purple-100/70 font-bold"
-                  : isWeekend
-                  ? "border-transparent text-rose-500 bg-slate-50/50 hover:bg-slate-50"
-                  : "border-transparent text-slate-700 bg-slate-50/20 hover:bg-slate-50"
-              }`}
-            >
-              <span className="text-xs font-semibold flex items-center gap-0.5">
-                {toPersianDigits(day)}
-                {hasLeave && <span className="w-1.5 h-1.5 rounded-full bg-purple-600 inline-block" title="دارای ثبت مرخصی یا عدم حضور"></span>}
+          const accepted = dayReqs.filter(r => r.status === "accepted").length;
+          const pending = dayReqs.filter(r => r.status === "pending").length;
+          const hasLeave = leaveRequests.some(l => l.staffId === currentUser?.id && l.startDate <= dateStr && l.endDate >= dateStr);
+          if (!accepted && !pending && !hasLeave) return undefined;
+          return {
+            tone: hasLeave ? "leave" : undefined,
+            label: [accepted && `${toPersianDigits(accepted)} نوبت تاییدشده`, pending && `${toPersianDigits(pending)} نوبت در انتظار`, hasLeave && "مرخصی"].filter(Boolean).join("، "),
+            extra: (
+              <span className="flex gap-0.5" aria-hidden>
+                {accepted > 0 && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />}
+                {pending > 0 && <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />}
+                {hasLeave && <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />}
               </span>
-              
-              {/* Count Indicator */}
-              {(dayReqs.length > 0 || hasLeave) && (
-                <div className="flex gap-0.5 justify-center items-center scale-90 mb-0.5">
-                  {accepted.length > 0 && (
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 flex items-center justify-center text-caption text-white font-bold" title={`${accepted.length} نوبت تایید شده`}>
-                      {toPersianDigits(accepted.length)}
-                    </span>
-                  )}
-                  {pending.length > 0 && (
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500 flex items-center justify-center text-caption text-white font-bold animate-pulse" title={`${pending.length} نوبت معلق`}>
-                      {toPersianDigits(pending.length)}
-                    </span>
-                  )}
-                  {hasLeave && (
-                    <span className="px-1 py-0.2 rounded bg-purple-600 text-caption text-white font-bold" title="مرخصی/ساعت عدم حضور">
-                      مرخصی
-                    </span>
-                  )}
-                </div>
-              )}
-            </button>
-          );
-        })}
-      </div>
+            ),
+          };
+        }}
+        footer={
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 border-t border-slate-100 text-caption text-slate-600">
+            <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500" />تاییدشده</span>
+            <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-amber-500" />در انتظار</span>
+            <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-violet-500" />مرخصی</span>
+            <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-md ring-2 ring-primary/50" />امروز</span>
+          </div>
+        }
+      />
 
       {/* Selected Day Agenda View */}
       <div className="border-t border-slate-100 pt-3 mt-1.5 space-y-3">
@@ -235,7 +176,8 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
                       )}
                     </div>
 
-                    {req.status === "pending" && (
+                    {isExpired(req) && <ExpiredNote />}
+                    {req.status === "pending" && !isExpired(req) && (
                       <div className="flex gap-2 pt-1">
                         <button
                           type="button"
@@ -444,11 +386,9 @@ export default function RequestsInbox({
   const [replyBody, setReplyBody] = useState("");
 
   // CALENDAR & PLANNING STATES
-  const [calYear, setCalYear] = useState(1405);
-  const [calMonth, setCalMonth] = useState(4); // default to Tir
-  const [selectedCalDay, setSelectedCalDay] = useState<number | null>(null);
   
   // View mode toggles
+  const [bookingFilter, setBookingFilter] = useState<BookingFilter>("all");
   const [managerViewMode, setManagerViewMode] = useState<"list" | "calendar">("calendar");
   const [artistViewMode, setArtistViewMode] = useState<"list" | "calendar">("calendar");
 
@@ -461,24 +401,6 @@ export default function RequestsInbox({
   const [contractAmount, setContractAmount] = useState("");
   const [guaranteeType, setGuaranteeType] = useState<"سفته" | "چک">("سفته");
   const [declineConfirmId, setDeclineConfirmId] = useState<string | null>(null);
-
-  // Saturday-starting Shamsi Calendar Helpers
-  const getDaysInMonth = (y: number, m: number) => {
-    if (m >= 1 && m <= 6) return 31;
-    if (m >= 7 && m <= 11) return 30;
-    const isLeap = (y - 1399) % 4 === 0;
-    return isLeap ? 30 : 29;
-  };
-
-  const getFirstDayOffset = (y: number, m: number) => {
-    const [gy, gm, gd] = jalaliToGregorian(y, m, 1);
-    const date = new Date(gy, gm - 1, gd);
-    const day = date.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
-    const standardToIr = [1, 2, 3, 4, 5, 6, 0];
-    return standardToIr[day];
-  };
-
-  const IR_WEEKDAYS_ORDER = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه"];
 
   // FILTER DATA PER ROLE
   // --- Salon Manager ---
@@ -523,6 +445,15 @@ export default function RequestsInbox({
     if (!request) return;
     // A custom service has no list price; the provider sets it when accepting,
     // otherwise no income can be booked for it.
+    if (newStatus === "declined") {
+      const ok = await confirmDialog({
+        title: "رد درخواست نوبت",
+        message: `درخواست ${request.clientName} برای «${request.serviceType}» رد شود؟ به مشتری اطلاع داده می‌شود.`,
+        confirmLabel: "رد درخواست",
+        danger: true,
+      });
+      if (!ok) return;
+    }
     let price = request.price;
     if (newStatus === "accepted" && !price) {
       const answer = await confirmDialog({
@@ -761,7 +692,7 @@ export default function RequestsInbox({
                         managerViewMode === "calendar" ? "bg-primary text-white shadow-2xs" : "text-slate-500"
                       }`}
                     >
-                      📅 تقویم نوبت‌ها
+                      تقویم
                     </button>
                     <button
                       type="button"
@@ -770,7 +701,7 @@ export default function RequestsInbox({
                         managerViewMode === "list" ? "bg-primary text-white shadow-2xs" : "text-slate-500"
                       }`}
                     >
-                      📥 لیست صندوق
+                      فهرست
                     </button>
                   </div>
                 </div>
@@ -786,8 +717,9 @@ export default function RequestsInbox({
                   />
                 ) : (
                   <div className="space-y-3">
-                    {managerIncomingRequests.length > 0 ? (
-                      managerIncomingRequests.map((req) => (
+                    <FilterChips value={bookingFilter} onChange={setBookingFilter} list={managerIncomingRequests} />
+                    {managerIncomingRequests.some(r => matchesFilter(r, bookingFilter)) ? (
+                      managerIncomingRequests.filter(r => matchesFilter(r, bookingFilter)).map((req) => (
                         <div key={req.id} className="bg-white border border-slate-100 rounded-2xl p-4.5 shadow-2xs space-y-3.5">
                           <div className="flex items-center justify-between">
                             <div>
@@ -806,7 +738,8 @@ export default function RequestsInbox({
                             </p>
                           </div>
 
-                          {req.status === "pending" && (
+                          {isExpired(req) && <ExpiredNote />}
+                    {req.status === "pending" && !isExpired(req) && (
                             <div className="flex gap-2">
                               <button
                                 onClick={() => handleUpdateClientRequestStatus(req.id, "accepted")}
@@ -1385,7 +1318,7 @@ export default function RequestsInbox({
                     artistViewMode === "list" ? "bg-primary text-white shadow-2xs" : "text-slate-500"
                   }`}
                 >
-                  📥 لیست صندوق
+                  فهرست
                 </button>
               </div>
             </div>
@@ -1401,8 +1334,9 @@ export default function RequestsInbox({
               />
             ) : (
               <div className="space-y-3">
-                {artistIncomingRequests.length > 0 ? (
-                  artistIncomingRequests.map((req) => (
+                <FilterChips value={bookingFilter} onChange={setBookingFilter} list={artistIncomingRequests} />
+                {artistIncomingRequests.some(r => matchesFilter(r, bookingFilter)) ? (
+                  artistIncomingRequests.filter(r => matchesFilter(r, bookingFilter)).map((req) => (
                     <div key={req.id} className="bg-white border border-slate-100 rounded-2xl p-4.5 shadow-2xs space-y-3.5">
                       <div className="flex items-center justify-between">
                         <div>
@@ -1421,7 +1355,8 @@ export default function RequestsInbox({
                         </p>
                       </div>
 
-                      {req.status === "pending" && (
+                      {isExpired(req) && <ExpiredNote />}
+                    {req.status === "pending" && !isExpired(req) && (
                         <div className="flex gap-2">
                           <button
                             onClick={() => handleUpdateClientRequestStatus(req.id, "accepted")}
