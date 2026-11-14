@@ -24,6 +24,8 @@ import {
 import { toPersianDigits, formatToman } from "./utils/shamsi";
 import { calculateEmployeeBalance } from "./utils/employeeBalance";
 import { FeedbackHost, toast } from "./components/ui/feedback";
+import { DesktopNav, BottomNav, defaultTabFor, type TabId } from "./components/AppNav";
+import { AccountMenu } from "./components/AccountMenu";
 
 function safeLoadArray<T>(key: string, fallback: T[]): T[] {
   try {
@@ -109,7 +111,7 @@ export default function App() {
   });
 
   // Navigation tab
-  const [activeTab, setActiveTab] = useState<"feed" | "hiring" | "leaderboard" | "inbox" | "profile" | "assistant" | "discount" | "finance" | "staff" | "community" | "crm">("feed");
+  const [activeTab, setActiveTab] = useState<TabId>(() => (currentUser ? defaultTabFor(currentUser.role) : "feed"));
 
   // In-memory posts state
   const [posts, setPosts] = useState<Post[]>(() => safeLoadArray("legendin_posts", seedPosts));
@@ -356,6 +358,15 @@ export default function App() {
 
   const pendingCount = getPendingInboxCount();
 
+  // The profile tab always means "my profile" when reached from the nav.
+  const navigateTo = (tab: TabId) => {
+    if (tab === "profile" && currentUser) setProfileUser(currentUser);
+    setActiveTab(tab);
+  };
+
+  // The sidebar only helps on browsing screens; work screens get the full width.
+  const showSidebar = activeTab === "feed" || activeTab === "community";
+
   // Artist specific sidebar stats calculation
   const artistBalance = React.useMemo(() => {
     if (currentUser?.role === "artist") {
@@ -365,10 +376,7 @@ export default function App() {
   }, [currentUser, transactions]);
 
   // LOGIN & REGISTER HANDLERS
-  const getDefaultTabForRole = (role: string): any => {
-    if (role === "artist") return "inbox"; // بوکینگ و نوبت‌های من — an artist's main job is servicing, not reading posts
-    return "feed"; // client and manager behavior is unchanged
-  };
+  const getDefaultTabForRole = defaultTabFor;
 
   // The cached user id only lets the UI render immediately; the session
   // cookie is the real identity, so confirm it with the server on load.
@@ -472,7 +480,7 @@ export default function App() {
       {/* RESPONSIVE HEADER (Unified Desktop & Mobile Header) */}
       {/* ========================================================= */}
       <header className="sticky top-0 z-40 bg-white border-b border-slate-200 px-4 py-3.5 shadow-xs">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto lg:px-2 flex items-center justify-between gap-4">
           
           {/* Right section: Branding & Logo */}
           <div 
@@ -490,25 +498,31 @@ export default function App() {
               <Users className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h1 className="text-sm font-black text-slate-900 tracking-tight flex items-center gap-1.5">
-                لجندین <span className="text-primary text-caption bg-primary/10 px-2 py-0.5 rounded-md font-bold">شبکه بازار کار زیبایی</span>
-              </h1>
-              <p className="text-caption text-slate-400 font-bold hidden sm:block mt-0.5">بزرگترین مجتمع فوق‌تخصصی اشتراک رزومه و استخدام آرتیست‌های زیبایی</p>
+              <h1 className="text-sm font-black text-slate-900 tracking-tight">لجندین</h1>
+              <p className="text-caption text-slate-500 font-medium hidden sm:block mt-0.5">
+                {currentUser?.role === "manager"
+                  ? "مدیریت نوبت‌ها، پرسنل و مالی سالن"
+                  : currentUser?.role === "artist" || currentUser?.role === "service-staff"
+                    ? "نوبت‌ها، درآمد و رزومه شما"
+                    : "رزرو آنلاین نوبت در بهترین سالن‌های زیبایی"}
+              </p>
             </div>
           </div>
 
           {/* Left section: Logged-in User Profile / Guest login & Log out */}
           <div className="flex items-center gap-3">
             
-            {/* Quick Reset Data Button (Helper for reviewers) - restricted to Super Admin only */}
-            {currentUser?.email === "fair.blizz@gmail.com" && (
+            {/* Reset to seed data: a development helper, never shipped to users. */}
+            {import.meta.env.DEV && (
               <button
+                type="button"
                 onClick={handleResetData}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all cursor-pointer text-xs flex items-center gap-1 animate-pulse border border-primary/25 bg-primary/5"
-                title="پاکسازی و بازنشانی به داده‌های اولیه (ویژه مدیر کل)"
+                className="h-10 px-2.5 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 border border-dashed border-slate-300 transition-colors cursor-pointer flex items-center gap-1.5"
+                aria-label="بازنشانی داده‌های نمونه (فقط در محیط توسعه)"
+                title="بازنشانی داده‌های نمونه (فقط در محیط توسعه)"
               >
-                <RefreshCw className="w-3.5 h-3.5 text-primary" />
-                <span className="hidden md:inline text-caption font-bold text-primary">بازنشانی دیتابیس (مدیر کل)</span>
+                <RefreshCw className="w-4 h-4" />
+                <span className="hidden md:inline text-caption font-bold">بازنشانی (توسعه)</span>
               </button>
             )}
 
@@ -524,290 +538,25 @@ export default function App() {
                 <span>ورود / عضویت</span>
               </button>
             ) : (
-              <>
-                <div className="flex items-center gap-2 bg-slate-50 border border-slate-200/60 rounded-xl p-1 px-2.5">
-                  <img
-                    src={currentUser.avatar}
-                    alt={currentUser.name}
-                    onClick={() => {
-                      setProfileUser(currentUser);
-                      setActiveTab("profile");
-                    }}
-                    className="w-7 h-7 rounded-full object-cover border border-slate-200 cursor-pointer active:scale-95 transition-transform"
-                  />
-                  <div className="text-right hidden sm:block">
-                    <h4 className="text-xs font-bold text-slate-800 leading-tight">{currentUser.name}</h4>
-                    <p className="text-caption text-primary font-bold">
-                      {currentUser.role === "manager" ? "مدیر سالن" : currentUser.role === "artist" ? "آرتیست زیبایی" : "مشتری عادی"}
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  onClick={handleLogout}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50/50 hover:bg-rose-600/10 hover:border-rose-300 text-rose-700 text-xs font-bold transition-all cursor-pointer active:scale-95"
-                  title="خروج از حساب کاربری"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">خروج</span>
-                </button>
-              </>
+                <AccountMenu
+                  user={currentUser}
+                  onOpenProfile={() => navigateTo("profile")}
+                  onLogout={handleLogout}
+                />
             )}
           </div>
 
         </div>
       </header>
 
-      {/* ========================================================= */}
-      {/* DESKTOP NAVIGATION BAR (Hidden on Mobile) */}
-      {/* ========================================================= */}
-      {!isGuest && (
-        <nav className="hidden lg:block bg-white border-b border-slate-200 py-1 shadow-2xs">
-          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-1 px-4">
-            {currentUser?.role === "artist" ? (
-              <>
-                <button
-                  onClick={() => setActiveTab("inbox")}
-                  className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap relative cursor-pointer ${
-                    activeTab === "inbox"
-                      ? "bg-primary/10 text-primary"
-                      : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                  }`}
-                >
-                  <Inbox className="w-4 h-4" />
-                  رزرو و نوبت‌های من
-                  {pendingCount > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-caption w-4.5 h-4.5 rounded-full flex items-center justify-center font-bold">
-                      {toPersianDigits(pendingCount)}
-                    </span>
-                  )}
-                </button>
-
-                <button
-                  onClick={() => setActiveTab("finance")}
-                  className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                    activeTab === "finance"
-                      ? "bg-primary/10 text-primary"
-                      : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                  }`}
-                >
-                  <DollarSign className="w-4 h-4 text-primary" />
-                  حسابداری من
-                </button>
-
-                <button
-                  onClick={() => setActiveTab("discount")}
-                  className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap relative cursor-pointer ${
-                    activeTab === "discount"
-                      ? "bg-primary/10 text-primary"
-                      : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                  }`}
-                >
-                  <Percent className="w-4 h-4 text-primary" />
-                  خدمات تخفیف‌دار
-                </button>
-
-                <button
-                  onClick={() => setActiveTab("feed")}
-                  className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                    activeTab === "feed"
-                      ? "bg-primary/10 text-primary"
-                      : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                  }`}
-                >
-                  <MessageSquare className="w-4 h-4" />
-                  انجمن و برترین‌ها
-                </button>
-
-                <button
-                  onClick={() => setActiveTab("assistant")}
-                  className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                    activeTab === "assistant"
-                      ? "bg-primary/10 text-primary"
-                      : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                  }`}
-                >
-                  <Sparkles className="w-4 h-4 text-primary" />
-                  دستیار هوشمند
-                </button>
-
-                <button
-                  onClick={() => {
-                    setProfileUser(currentUser!);
-                    setActiveTab("profile");
-                  }}
-                  className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                    activeTab === "profile" && profileUser.id === effectiveUser.id
-                      ? "bg-primary/10 text-primary"
-                      : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                  }`}
-                >
-                  <UserCircle className="w-4 h-4" />
-                  پروفایل من
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  onClick={() => setActiveTab("feed")}
-                  className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                    activeTab === "feed"
-                      ? "bg-primary/10 text-primary"
-                      : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                  }`}
-                >
-                  <MessageSquare className="w-4 h-4" />
-                  {currentUser?.role === "client" ? "سالن‌ها و آرتیست‌ها (Home)" : "انجمن زیبایی (Home)"}
-                </button>
-
-                {(currentUser?.role !== "client" || currentUser?.isVip) && (
-                  <button
-                    onClick={() => setActiveTab("hiring")}
-                    className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                      activeTab === "hiring"
-                        ? "bg-primary/10 text-primary"
-                        : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                    }`}
-                  >
-                    <Search className="w-4 h-4" />
-                    دایرکتوری استخدام آرتیست‌ها
-                  </button>
-                )}
-
-                {currentUser?.role === "client" ? (
-                  <button
-                    onClick={() => setActiveTab("community")}
-                    className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                      activeTab === "community"
-                        ? "bg-primary/10 text-primary"
-                        : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                    }`}
-                  >
-                    <MessageSquare className="w-4 h-4" />
-                    انجمن گفتگو (Forum)
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => setActiveTab("leaderboard")}
-                    className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                      activeTab === "leaderboard"
-                        ? "bg-primary/10 text-primary"
-                        : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                    }`}
-                  >
-                    <Award className="w-4 h-4" />
-                    برترین‌های هفته
-                  </button>
-                )}
-
-                <button
-                  onClick={() => setActiveTab("assistant")}
-                  className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                    activeTab === "assistant"
-                      ? "bg-primary/10 text-primary"
-                      : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                  }`}
-                >
-                  <Sparkles className="w-4 h-4 text-primary" />
-                  دستیار هوشمند لجندین
-                </button>
-
-                {(currentUser?.role !== "client" || currentUser?.isLoyalClient || currentUser?.isVip) && (
-                  <button
-                    onClick={() => setActiveTab("inbox")}
-                    className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap relative cursor-pointer ${
-                      activeTab === "inbox"
-                        ? "bg-primary/10 text-primary"
-                        : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                    }`}
-                  >
-                    <Inbox className="w-4 h-4" />
-                    صندوق درخواست‌ها
-                    {pendingCount > 0 && (
-                      <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-caption w-4.5 h-4.5 rounded-full flex items-center justify-center font-bold">
-                        {toPersianDigits(pendingCount)}
-                      </span>
-                    )}
-                  </button>
-                )}
-
-                <button
-                  onClick={() => setActiveTab("discount")}
-                  className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap relative cursor-pointer ${
-                    activeTab === "discount"
-                      ? "bg-primary/10 text-primary"
-                      : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                  }`}
-                >
-                  <Percent className="w-4 h-4 text-primary" />
-                  خدمات تخفیف‌دار (Discount)
-                </button>
-
-                {currentUser?.role === "manager" && (
-                  <button
-                    onClick={() => setActiveTab("staff")}
-                    className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                      activeTab === "staff"
-                        ? "bg-primary/10 text-primary"
-                        : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                    }`}
-                  >
-                    <Users className="w-4 h-4 text-primary" />
-                    مدیریت پرسنل (Staff)
-                  </button>
-                )}
-
-                {currentUser?.role === "manager" && (
-                  <button
-                    onClick={() => setActiveTab("finance")}
-                    className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                      activeTab === "finance"
-                        ? "bg-primary/10 text-primary"
-                        : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                    }`}
-                  >
-                    <DollarSign className="w-4 h-4 text-primary" />
-                    بخش مالی (حسابداری)
-                  </button>
-                )}
-
-                {currentUser?.role === "manager" && (
-                  <button
-                    onClick={() => setActiveTab("crm")}
-                    className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                      activeTab === "crm"
-                        ? "bg-primary/10 text-primary"
-                        : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                    }`}
-                  >
-                    <HeartHandshake className="w-4 h-4 text-primary" />
-                    باشگاه مشتریان (CRM)
-                  </button>
-                )}
-
-                <button
-                  onClick={() => {
-                    if (isGuest) {
-                      setProfileUser(guestUser);
-                      setActiveTab("profile");
-                    } else {
-                      setProfileUser(currentUser!);
-                      setActiveTab("profile");
-                    }
-                  }}
-                  className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                    activeTab === "profile" && profileUser.id === effectiveUser.id
-                      ? "bg-primary/10 text-primary"
-                      : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                  }`}
-                >
-                  <UserCircle className="w-4 h-4" />
-                  رزومه و پروفایل من
-                </button>
-              </>
-            )}
-          </div>
-        </nav>
+      {!isGuest && currentUser && (
+        <DesktopNav
+          role={currentUser.role as any}
+          activeTab={activeTab}
+          ownProfileActive={profileUser.id === effectiveUser.id}
+          inboxCount={pendingCount}
+          onNavigate={navigateTo}
+        />
       )}
 
       {/* ========================================================= */}
@@ -830,7 +579,7 @@ export default function App() {
         </div>
       )}
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 pt-6 pb-24 lg:pb-12">
+      <main className="flex-1 max-w-7xl w-full min-w-0 mx-auto px-4 lg:px-6 pt-6 pb-28 lg:pb-12">
         
         {/* Beautiful Promo/Advertising Hero Banner for Guest Users on the Feed Tab */}
         {activeTab === "feed" && isGuest && (
@@ -859,9 +608,10 @@ export default function App() {
           </div>
         )}
 
-        <div className="grid lg:grid-cols-4 gap-6">
+        <div className={showSidebar ? "grid lg:grid-cols-4 gap-6" : ""}>
           
           {/* SIDEBAR: Personal Card info (Desktop Only) */}
+          {showSidebar && (
           <aside className="lg:col-span-1 space-y-5 text-right hidden lg:block">
             
             {isGuest ? (
@@ -916,10 +666,14 @@ export default function App() {
                   </p>
 
                   <div className="w-full border-t border-slate-100 mt-4 pt-3.5 space-y-2 text-right text-xs">
-                    <div className="flex justify-between items-center text-xs text-slate-400 font-bold">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("inbox")}
+                      className="w-full flex justify-between items-center text-xs text-slate-500 font-bold rounded-lg -mx-1 px-1 py-1 hover:bg-slate-50 cursor-pointer"
+                    >
                       <span>درخواست‌های معلق:</span>
                       <span className="text-primary">{toPersianDigits(pendingCount)} مورد</span>
-                    </div>
+                    </button>
                     
                     {currentUser && currentUser.role === "artist" && artistBalance ? (
                       <>
@@ -1014,9 +768,10 @@ export default function App() {
               </div>
             </div>
           </aside>
+          )}
 
           {/* MAIN TAB CONTENT AREA */}
-          <section className="lg:col-span-3 space-y-6">
+          <section className={`min-w-0 space-y-6 ${showSidebar ? "lg:col-span-3" : ""}`}>
             {activeTab === "feed" && (
               currentUser?.role === "artist" ? (
                 <ArtistHomeFeed
@@ -1168,30 +923,6 @@ export default function App() {
                   description="برای ارسال پیام، مدیریت درخواست‌های نوبت‌دهی سالن و پیشنهادهای کاریابی، لطفاً ابتدا وارد حساب کاربری خود شوید."
                   icon={Inbox}
                 />
-              ) : currentUser?.role === "client" && !currentUser?.isLoyalClient && !currentUser?.isVip ? (
-                <div className="bg-white border border-slate-200 rounded-3xl p-10 text-center max-w-xl mx-auto my-8 space-y-6 shadow-sm animate-fade-in">
-                  <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto shadow-inner border border-emerald-200">
-                    <Inbox className="w-8 h-8" />
-                  </div>
-                  <div className="space-y-2">
-                    <h3 className="text-base font-black text-slate-900">صندوق پیام‌ها و درخواست‌ها قفل است</h3>
-                    <p className="text-xs text-slate-600 leading-relaxed font-medium max-w-md mx-auto">
-                      سیستم وفاداری مشتری: به محض اینکه توسط یک آرتیست یا مدیر سالن به عنوان «مشتری وفادار» علامت‌گذاری شوید، این بخش برای شما فعال و باز خواهد شد. همچنین اعضای VIP همیشه به این بخش دسترسی دارند.
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      if (currentUser) {
-                        handleUpdateCurrentUser({ ...currentUser, isVip: true });
-                        toast("تبریک! حساب کاربری شما به سطح VIP ارتقا یافت و دسترسی به صندوق پیام‌ها فعال شد! ✨");
-                      }
-                    }}
-                    className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-6 py-3 rounded-xl text-xs shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 mx-auto"
-                  >
-                    <Sparkles className="w-4 h-4" />
-                    ارتقا به VIP جهت بازگشایی فوری
-                  </button>
-                </div>
               ) : (
                 <RequestsInbox
                   currentUser={effectiveUser}
@@ -1328,228 +1059,14 @@ export default function App() {
         </div>
       </main>
 
-      {/* ========================================================= */}
-      {/* MOBILE BOTTOM NAVIGATION TAB BAR (Visible only on Mobile) */}
-      {/* ========================================================= */}
-      {!isGuest && (
-        <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-1.5 flex items-center justify-around shadow-lg">
-          {currentUser?.role === "artist" ? (
-            <>
-              {/* 1. Inbox (رزرو و نوبت‌های من) */}
-              <button
-                onClick={() => setActiveTab("inbox")}
-                className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all relative cursor-pointer ${
-                  activeTab === "inbox" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
-                }`}
-              >
-                <Inbox className="w-5 h-5" />
-                <span className="text-caption font-bold">نوبت‌ها</span>
-                {pendingCount > 0 && (
-                  <span className="absolute top-0.5 right-2 bg-rose-500 text-white text-caption w-4 h-4 rounded-full flex items-center justify-center font-bold">
-                    {toPersianDigits(pendingCount)}
-                  </span>
-                )}
-              </button>
-
-              {/* 2. My Earnings (حسابداری من) */}
-              <button
-                onClick={() => setActiveTab("finance")}
-                className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all relative cursor-pointer ${
-                  activeTab === "finance" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
-                }`}
-              >
-                <DollarSign className="w-5 h-5 text-primary" />
-                <span className="text-caption font-bold">حسابداری</span>
-              </button>
-
-              {/* 3. Discount (خدمات تخفیف‌دار) */}
-              <button
-                onClick={() => setActiveTab("discount")}
-                className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all relative cursor-pointer ${
-                  activeTab === "discount" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
-                }`}
-              >
-                <Percent className="w-5 h-5" />
-                <span className="text-caption font-bold">تخفیف</span>
-              </button>
-
-              {/* 4. Home Feed (انجمن و برترین‌ها) */}
-              <button
-                onClick={() => setActiveTab("feed")}
-                className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
-                  activeTab === "feed" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
-                }`}
-              >
-                <MessageSquare className="w-5 h-5" />
-                <span className="text-caption font-bold">انجمن</span>
-              </button>
-
-              {/* 5. AI Assistant (دستیار هوشمند) */}
-              <button
-                onClick={() => setActiveTab("assistant")}
-                className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
-                  activeTab === "assistant" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
-                }`}
-              >
-                <Sparkles className="w-5 h-5 text-primary" />
-                <span className="text-caption font-bold">دستیار</span>
-              </button>
-
-              {/* 6. Profile (پروفایل من) */}
-              <button
-                onClick={() => {
-                  setProfileUser(currentUser!);
-                  setActiveTab("profile");
-                }}
-                className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
-                  activeTab === "profile" && profileUser.id === effectiveUser.id ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
-                }`}
-              >
-                <UserCircle className="w-5 h-5" />
-                <span className="text-caption font-bold">پروفایل</span>
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                onClick={() => setActiveTab("feed")}
-                className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
-                  activeTab === "feed" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
-                }`}
-              >
-                <MessageSquare className="w-5 h-5" />
-                <span className="text-caption font-bold">{currentUser?.role === "client" ? "سالن‌ها" : "انجمن زیبایی"}</span>
-              </button>
-
-              {(currentUser?.role !== "client" || currentUser?.isVip) && (
-                <button
-                  onClick={() => setActiveTab("hiring")}
-                  className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
-                    activeTab === "hiring" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
-                  }`}
-                >
-                  <Search className="w-5 h-5" />
-                  <span className="text-caption font-bold">استخدام</span>
-                </button>
-              )}
-
-              {currentUser?.role === "client" ? (
-                <button
-                  onClick={() => setActiveTab("community")}
-                  className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
-                    activeTab === "community" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
-                  }`}
-                >
-                  <MessageSquare className="w-5 h-5" />
-                  <span className="text-caption font-bold">انجمن</span>
-                </button>
-              ) : (
-                <button
-                  onClick={() => setActiveTab("leaderboard")}
-                  className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
-                    activeTab === "leaderboard" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
-                  }`}
-                >
-                  <Award className="w-5 h-5" />
-                  <span className="text-caption font-bold">برترین‌ها</span>
-                </button>
-              )}
-
-              <button
-                onClick={() => setActiveTab("assistant")}
-                className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
-                  activeTab === "assistant" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
-                }`}
-              >
-                <Sparkles className="w-5 h-5 text-primary" />
-                <span className="text-caption font-bold">دستیار</span>
-              </button>
-
-              {currentUser?.role !== "manager" && (currentUser?.role !== "client" || currentUser?.isLoyalClient || currentUser?.isVip) && (
-                <button
-                  onClick={() => setActiveTab("inbox")}
-                  className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all relative cursor-pointer ${
-                    activeTab === "inbox" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
-                  }`}
-                >
-                  <Inbox className="w-5 h-5" />
-                  <span className="text-caption font-bold">صندوق</span>
-                  {pendingCount > 0 && (
-                    <span className="absolute top-0.5 right-2 bg-rose-500 text-white text-caption w-4 h-4 rounded-full flex items-center justify-center font-bold">
-                      {toPersianDigits(pendingCount)}
-                    </span>
-                  )}
-                </button>
-              )}
-
-              {currentUser?.role !== "manager" && (
-                <button
-                  onClick={() => setActiveTab("discount")}
-                  className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all relative cursor-pointer ${
-                    activeTab === "discount" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
-                  }`}
-                >
-                  <Percent className="w-5 h-5" />
-                  <span className="text-caption font-bold">تخفیف</span>
-                </button>
-              )}
-
-              {currentUser?.role === "manager" && (
-                <button
-                  onClick={() => setActiveTab("staff")}
-                  className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all relative cursor-pointer ${
-                    activeTab === "staff" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
-                  }`}
-                >
-                  <Users className="w-5 h-5 text-primary" />
-                  <span className="text-caption font-bold">پرسنل</span>
-                </button>
-              )}
-
-              {currentUser?.role === "manager" && (
-                <button
-                  onClick={() => setActiveTab("finance")}
-                  className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all relative cursor-pointer ${
-                    activeTab === "finance" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
-                  }`}
-                >
-                  <DollarSign className="w-5 h-5 text-primary" />
-                  <span className="text-caption font-bold">بخش مالی</span>
-                </button>
-              )}
-
-              {currentUser?.role === "manager" && (
-                <button
-                  onClick={() => setActiveTab("crm")}
-                  className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all relative cursor-pointer ${
-                    activeTab === "crm" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
-                  }`}
-                >
-                  <HeartHandshake className="w-5 h-5 text-primary" />
-                  <span className="text-caption font-bold">مشتریان</span>
-                </button>
-              )}
-
-              <button
-                onClick={() => {
-                  if (isGuest) {
-                    setProfileUser(guestUser);
-                    setActiveTab("profile");
-                  } else {
-                    setProfileUser(currentUser!);
-                    setActiveTab("profile");
-                  }
-                }}
-                className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
-                  activeTab === "profile" && profileUser.id === effectiveUser.id ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
-                }`}
-              >
-                <UserCircle className="w-5 h-5" />
-                <span className="text-caption font-bold">پروفایل من</span>
-              </button>
-            </>
-          )}
-        </nav>
+      {!isGuest && currentUser && (
+        <BottomNav
+          role={currentUser.role as any}
+          activeTab={activeTab}
+          ownProfileActive={profileUser.id === effectiveUser.id}
+          inboxCount={pendingCount}
+          onNavigate={navigateTo}
+        />
       )}
 
       {/* ========================================================= */}
