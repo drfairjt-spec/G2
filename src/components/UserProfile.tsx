@@ -8,6 +8,7 @@ import FinanceDashboard from "./FinanceDashboard";
 import RequestsInbox from "./RequestsInbox";
 import { SalonProfileHub } from "./SalonProfileHub";
 import { serverAction } from "../utils/api";
+import BookingForm from "./BookingForm";
 
 const PRESET_POST_IMAGES = [
   "https://images.unsplash.com/photo-1562322140-8baeececf3df?q=80&w=600&auto=format&fit=crop",
@@ -77,6 +78,7 @@ interface UserProfileProps {
   onUpdateHiringOffers?: (offers: HiringOffer[]) => void;
   clientRequests?: ClientRequest[];
   onUpdateClientRequests?: (requests: ClientRequest[]) => void;
+  bookedSlots?: { targetId: string; preferredDate: string; preferredTime: string }[];
   leaveRequests?: LeaveRequest[];
   onUpdateLeaveRequests?: (requests: LeaveRequest[]) => void;
   jobApplications?: JobApplication[];
@@ -98,6 +100,7 @@ export default function UserProfile({
   onUpdateHiringOffers = () => {},
   clientRequests = [],
   onUpdateClientRequests = () => {},
+  bookedSlots = [],
   leaveRequests = [],
   onUpdateLeaveRequests = () => {},
   jobApplications = [],
@@ -105,8 +108,32 @@ export default function UserProfile({
   onSelectUser
 }: UserProfileProps) {
   const isOwnProfile = currentUser.id === profileUser.id;
-  const canEditProfile = isOwnProfile || (currentUser.role === "manager" && profileUser.role === "artist");
+  // A manager may edit only their own staff (same rule as the server).
+  const canEditProfile = isOwnProfile || (currentUser.role === "manager" && profileUser.managerId === currentUser.id);
   const [viewingPublicSalon, setViewingPublicSalon] = useState(false);
+  // Clients (and guests, who are asked to sign in) book an artist or a salon from its page.
+  const [isBooking, setIsBooking] = useState(false);
+  const canBook = !isOwnProfile && currentUser.role === "client";
+  const bookingModal = isBooking && (
+    <BookingForm
+      currentUser={currentUser}
+      target={profileUser}
+      clientRequests={clientRequests}
+      bookedSlots={bookedSlots}
+      onClose={() => setIsBooking(false)}
+    />
+  );
+  const bookButton = (label: string) => (
+    <button
+      type="button"
+      disabled={profileUser.acceptingRequests === false}
+      onClick={() => setIsBooking(true)}
+      className="bg-[#0284c7] hover:bg-[#0369a1] disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-black px-5 py-3 rounded-xl text-xs shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer w-full"
+    >
+      <Calendar className="w-4 h-4" />
+      <span>{profileUser.acceptingRequests === false ? "در حال حاضر نوبت نمی‌پذیرد" : label}</span>
+    </button>
+  );
 
   const handleImageBrowse = (e: React.ChangeEvent<HTMLInputElement>, callback: (base64: string) => void) => {
     const file = e.target.files?.[0];
@@ -471,6 +498,12 @@ export default function UserProfile({
             </button>
           </div>
         )}
+        {canBook && (
+          <div className="bg-white border border-slate-100 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p className="text-xs font-bold text-slate-600">برای رزرو مستقیم نوبت در این سالن، زمان و خدمت مورد نظر را انتخاب کنید.</p>
+            <div className="w-full sm:w-auto">{bookButton("رزرو نوبت در این سالن")}</div>
+          </div>
+        )}
         <SalonProfileHub
           salonManager={profileUser}
           allUsers={allUsers}
@@ -478,13 +511,15 @@ export default function UserProfile({
             if (onSelectUser) onSelectUser(artist);
           }}
         />
+        {bookingModal}
       </div>
     );
   }
 
   return (
     <div className="space-y-6 text-right" dir="rtl">
-      
+      {bookingModal}
+
       {/* Profile Cover & Header Banner */}
       <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
         <div className="h-44 bg-slate-100 relative">
@@ -628,6 +663,14 @@ export default function UserProfile({
                     </div>
                   </>
                 )}
+              </div>
+            )}
+
+            {/* Client viewing an artist: book an appointment */}
+            {canBook && profileUser.role === "artist" && (
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 self-stretch md:self-auto flex flex-col justify-center gap-2 min-w-[240px]">
+                <p className="text-[10px] text-slate-500 font-extrabold pb-1 border-b border-slate-200">رزرو آنلاین نوبت:</p>
+                {bookButton("رزرو نوبت با این آرتیست")}
               </div>
             )}
 

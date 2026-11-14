@@ -516,30 +516,47 @@ export default function RequestsInbox({
     );
   };
 
-  const handleUpdateClientRequestStatus = (requestId: string, newStatus: "accepted" | "declined") => {
-    const updated = clientRequests.map(r => {
-      if (r.id === requestId) {
-        return { ...r, status: newStatus };
-      }
-      return r;
-    });
-    onUpdateClientRequests(updated);
-    alert(`درخواست نوبت مراجع با موفقیت ${newStatus === "accepted" ? "پذیرفته" : "رد"} شد.`);
+  // Sent straight to the server: accepting also books the income into the
+  // salon ledger there, and a refusal (e.g. not your booking) is shown.
+  const handleUpdateClientRequestStatus = async (requestId: string, newStatus: "accepted" | "declined") => {
+    const request = clientRequests.find(r => r.id === requestId);
+    if (!request) return;
+    try {
+      await serverAction(`/api/client-requests/${encodeURIComponent(requestId)}`, { ...request, status: newStatus }, "PUT");
+    } catch (err) {
+      alert((err as Error).message);
+      return;
+    }
+    alert(
+      newStatus === "accepted"
+        ? `درخواست نوبت مراجع پذیرفته شد${request.price ? " و درآمد آن در دفتر مالی سالن ثبت گردید" : ""}.`
+        : "درخواست نوبت مراجع رد شد."
+    );
   };
 
-  const handleCancelClientRequest = (requestId: string, cancellation: CancellationDetails) => {
+  const handleCancelClientRequest = async (requestId: string, cancellation: CancellationDetails) => {
     const originalRequest = clientRequests.find(r => r.id === requestId);
     if (!originalRequest) return;
 
     const originalStatus = originalRequest.status;
 
-    const updated = clientRequests.map(r =>
-      r.id === requestId ? { ...r, status: "cancelled" as const, cancellation } : r
-    );
-    onUpdateClientRequests(updated);
+    try {
+      await serverAction(
+        `/api/client-requests/${encodeURIComponent(requestId)}`,
+        { ...originalRequest, status: "cancelled", cancellation },
+        "PUT"
+      );
+    } catch (err) {
+      alert((err as Error).message);
+      return;
+    }
+
+    // Only the provider (the artist, or their salon manager) may put the freed
+    // time on offer; the server refuses it from the client.
+    const isProvider = currentUser.id === originalRequest.targetId || managerStaffIds.has(originalRequest.targetId);
 
     // If the cancelled request was previously accepted, publish as a Discounted Slot
-    if (originalStatus === "accepted" && onAddDiscountedSlot) {
+    if (originalStatus === "accepted" && isProvider && onAddDiscountedSlot) {
       const originalPrice = originalRequest.price || 1200000; // default 1,200,000 Toman if undefined
       const discountPercent = 20; // 20% discount
       const discountedPrice = Math.round(originalPrice * (1 - discountPercent / 100));

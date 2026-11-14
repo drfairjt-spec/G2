@@ -14,6 +14,7 @@ import { authRouter } from './src/server/authRoutes';
 import { getSmsProvider } from './src/server/sms';
 import { crmRouter, getCrmSnapshot } from './src/server/crmRoutes';
 import { staffRouter, linkToSalon, contractFromOffer } from './src/server/staff';
+import { claimedSlotFor, assertBookable, syncBookingIncome } from './src/server/bookings';
 import {
   HttpError, viewUser, applyProfileEdit, visibleClientRequests, bookedSlots,
   bookingSide, assertBookingTransition, isManagerOf,
@@ -274,11 +275,21 @@ function writeClientRequest(id: string, b: any, actor: Actor) {
   } else {
     if (actor.id !== clientId) throw new HttpError(403, 'نوبت فقط توسط خود مشتری ثبت می‌شود');
     if (status !== 'pending') throw new HttpError(400, 'نوبت جدید باید در وضعیت «در انتظار» ثبت شود');
+    assertBookable(targetId, targetType, clientId, b);
   }
   const keepDetails = locked && locked.status !== 'pending';
 
   const serviceId = b.serviceId ?? b.service_id;
-  const serviceExists = serviceId ? db.prepare('SELECT 1 FROM services WHERE id = ?').get(serviceId) : null;
+  const service = serviceId ? db.prepare('SELECT id, price FROM services WHERE id = ?').get(serviceId) as any : null;
+  const serviceExists = Boolean(service);
+  // A new booking's price is never the client's to choose: it is the claimed
+  // discounted slot's price, else the chosen service's list price, else open
+  // (the provider sets it). Before, a client could book at any price.
+  let newPrice: number | null = price;
+  if (!existing) {
+    const slot = claimedSlotFor(clientId, targetId, nz(b.preferredDate ?? b.preferred_date), nz(b.preferredTime ?? b.preferred_time));
+    newPrice = slot ? slot.discounted_price : service?.price || null;
+  }
   const cancellation = b.cancellation ?? safeJson(b.cancellation_json, null);
   db.prepare(`
     INSERT INTO client_requests
@@ -295,21 +306,30 @@ function writeClientRequest(id: string, b: any, actor: Actor) {
     keepDetails ? locked.service_id : serviceExists ? serviceId : null,
     keepDetails ? locked.preferred_date : nz(b.preferredDate ?? b.preferred_date),
     keepDetails ? locked.preferred_time : nz(b.preferredTime ?? b.preferred_time),
-    keepDetails ? locked.note : nz(b.note), status, locked ? locked.price : price,
+    keepDetails ? locked.note : nz(b.note), status, locked ? locked.price : newPrice,
     cancellation ? JSON.stringify(cancellation) : null,
     JSON.stringify({ clientName: b.clientName, clientPhone: b.clientPhone, targetName: b.targetName }),
     nz(b.createdAt),
   );
 }
 
+// Write + income in one transaction, so a booking is never accepted without
+// its income (or vice versa).
+function saveClientRequest(id: string, body: any, actor: Actor) {
+  db.transaction(() => {
+    writeClientRequest(id, body, actor);
+    syncBookingIncome(id);
+  })();
+}
+
 app.post('/api/client-requests', (req, res) => {
   const id = randomUUID();
-  writeClientRequest(id, req.body || {}, requireActorOrThrow(req));
+  saveClientRequest(id, req.body || {}, requireActorOrThrow(req));
   res.status(201).json({ id });
 });
 
 app.put('/api/client-requests/:id', (req, res) => {
-  writeClientRequest(req.params.id, req.body || {}, requireActorOrThrow(req));
+  saveClientRequest(req.params.id, req.body || {}, requireActorOrThrow(req));
   res.json({ id: req.params.id });
 });
 

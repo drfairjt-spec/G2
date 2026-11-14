@@ -1,13 +1,11 @@
 import React, { useState } from "react";
-import { User, Skill, HiringOffer, ClientRequest, JobApplication } from "../types";
+import { User, Skill, HiringOffer, JobApplication } from "../types";
 import { Search, MapPin, Briefcase, Star, Filter, Send, Calendar, Clock, DollarSign, Sparkles, Check, ChevronDown, Award, Scale, Upload, FileText } from "lucide-react";
-import { toPersianDigits, formatToman, isShamsiWeekend, getCurrentJalaliDateString } from "../utils/shamsi";
+import { toPersianDigits, formatToman, getCurrentJalaliDateString } from "../utils/shamsi";
 import ArtistComparisonView from "./ArtistComparisonView";
-import PersianDatePicker from "./PersianDatePicker";
 import { serverAction } from "../utils/api";
 import { uploadFile } from "../utils/uploadFile";
 
-const TIME_SLOTS = ["09:00", "10:30", "12:00", "13:30", "15:00", "16:30", "18:00", "19:30"];
 
 interface HiringMarketplaceProps {
   currentUser: User;
@@ -15,10 +13,7 @@ interface HiringMarketplaceProps {
   onUpdateUsers: (users: User[]) => void;
   hiringOffers: HiringOffer[];
   onAddHiringOffer: (offer: HiringOffer) => void;
-  clientRequests: ClientRequest[];
-  onAddClientRequest: (request: ClientRequest) => void;
   /** Taken slots from /api/booked-slots; other clients' bookings are not sent to this browser. */
-  bookedSlots?: { targetId: string; preferredDate: string; preferredTime: string }[];
 }
 
 const CITIES = ["همه شهرهای ایران", "تهران", "اصفهان", "شیراز", "مشهد"];
@@ -29,9 +24,6 @@ export default function HiringMarketplace({
   onUpdateUsers,
   hiringOffers = [],
   onAddHiringOffer,
-  clientRequests = [],
-  onAddClientRequest,
-  bookedSlots = [],
 }: HiringMarketplaceProps) {
   // Filters
   const [searchTerm, setSearchTerm] = useState("");
@@ -49,11 +41,6 @@ export default function HiringMarketplace({
   const [offerMessage, setOfferMessage] = useState("");
   const [offerAmount, setOfferAmount] = useState("");
   
-  const [selectedTargetForClientRequest, setSelectedTargetForClientRequest] = useState<User | null>(null);
-  const [serviceType, setServiceType] = useState("");
-  const [preferredDate, setPreferredDate] = useState(() => getCurrentJalaliDateString());
-  const [preferredTime, setPreferredTime] = useState("09:00");
-  const [requestNote, setRequestNote] = useState("");
 
   // VIP Client Job Application states
   const [selectedSalonForJobApp, setSelectedSalonForJobApp] = useState<{ salon: User; openingTitle?: string } | null>(null);
@@ -214,37 +201,6 @@ export default function HiringMarketplace({
     setOfferAmount("");
     setSelectedArtistForOffer(null);
     alert(`پیشنهاد همکاری شما با موفقیت برای ${selectedArtistForOffer.name} ارسال شد.`);
-  };
-
-  const handleSendClientRequest = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (currentUser.id === "guest") {
-      alert("کاربر گرامی، برای ثبت نوبت و درخواست خدمات زیبایی ابتدا باید وارد حساب کاربری خود شوید یا ثبت‌نام کنید.");
-      return;
-    }
-    if (!selectedTargetForClientRequest) return;
-
-    const request: ClientRequest = {
-      id: "req-" + Math.random().toString(36).substr(2, 9),
-      clientId: currentUser.id,
-      clientName: currentUser.name,
-      clientPhone: currentUser.phone || "۰۹۱۲۰۰۰۰۰۰۰",
-      targetId: selectedTargetForClientRequest.id,
-      targetName: selectedTargetForClientRequest.role === "manager" ? (selectedTargetForClientRequest.salonName || selectedTargetForClientRequest.name) : selectedTargetForClientRequest.name,
-      targetType: selectedTargetForClientRequest.role === "manager" ? "salon" : "artist",
-      serviceType: serviceType,
-      preferredDate: preferredDate,
-      preferredTime: preferredTime,
-      note: requestNote,
-      status: "pending",
-      createdAt: getCurrentJalaliDateString()
-    };
-
-    onAddClientRequest(request);
-    setServiceType("");
-    setRequestNote("");
-    setSelectedTargetForClientRequest(null);
-    alert(`درخواست نوبت شما با موفقیت برای ${request.targetName} ارسال شد و در صندوق ورودی ایشان ثبت گردید.`);
   };
 
   if (currentUser.role === "client") {
@@ -909,177 +865,6 @@ export default function HiringMarketplace({
                   انصراف
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* --- MODAL 2: SEND CLIENT REQUEST (Client -> Artist/Salon) --- */}
-      {selectedTargetForClientRequest && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 md:p-8 space-y-5 border border-slate-100 shadow-2xl text-right my-8 max-h-[95vh] flex flex-col">
-            
-            {/* Modal Header */}
-            <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-              <img
-                src={selectedTargetForClientRequest.avatar}
-                alt={selectedTargetForClientRequest.name}
-                className="w-12 h-12 rounded-full object-cover border border-slate-200"
-              />
-              <div className="space-y-0.5">
-                <h3 className="text-sm font-black text-slate-900">رزرو نوبت خدمات زیبایی</h3>
-                <p className="text-[11px] text-slate-500">
-                  در حال ثبت درخواست نوبت برای <strong className="text-[#0284c7]">{selectedTargetForClientRequest.role === "manager" ? (selectedTargetForClientRequest.salonName || selectedTargetForClientRequest.name) : selectedTargetForClientRequest.name}</strong> ({selectedTargetForClientRequest.title})
-                </p>
-              </div>
-            </div>
-
-            <form onSubmit={handleSendClientRequest} className="flex-1 overflow-y-auto space-y-4 pr-1">
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
-                
-                {/* RIGHT COLUMN: CALENDAR & WEEKEND CHECK */}
-                <div className="space-y-3.5 bg-slate-50/60 border border-slate-200/50 p-4 rounded-2xl">
-                  <span className="block text-[11px] text-slate-500 font-black mb-1">۱. تاریخ حضور مورد نظر را روی تقویم انتخاب کنید:</span>
-                  
-                  {/* Interactive Shamsi Calendar Picker */}
-                  <PersianDatePicker
-                    value={preferredDate}
-                    onChange={(newDate) => setPreferredDate(newDate)}
-                  />
-
-                  {/* Weekend Check Badge */}
-                  {(() => {
-                    const parts = preferredDate.split("/");
-                    const isW = parts.length === 3 ? isShamsiWeekend(parseInt(parts[0]), parseInt(parts[1]), parseInt(parts[2])) : false;
-                    return isW ? (
-                      <div className="bg-amber-50 text-amber-800 border border-amber-200/60 text-[10px] font-bold p-3 rounded-xl leading-relaxed flex items-start gap-1.5 animate-fade-in">
-                        <span>⚠️</span>
-                        <span>توجه: روز انتخابی شما آخر هفته (پنج‌شنبه یا جمعه) است. تایید نهایی نوبت منوط به پذیرش آرتیست زیبایی خواهد بود.</span>
-                      </div>
-                    ) : (
-                      <div className="bg-[#0284c7]/5 text-[#0284c7] border border-[#0284c7]/15 text-[10px] font-bold p-3 rounded-xl leading-relaxed flex items-start gap-1.5">
-                        <span>📅</span>
-                        <span>نوبت شما برای روز غیرتعطیل ثبت می‌شود. شانس پذیرش سریع‌تر درخواست بیشتر است.</span>
-                      </div>
-                    );
-                  })()}
-                </div>
-
-                {/* LEFT COLUMN: SERVICE LINE, PRESETS, SLOTS & NOTES */}
-                <div className="space-y-4">
-                  
-                  {/* Service Input and Preset Pills */}
-                  <div className="space-y-2">
-                    <div>
-                      <label className="block text-[11px] text-slate-500 font-black mb-1">۲. خدمات زیبایی مورد نیاز:</label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="مثال: لایت عسلی، کاشت مژه، میکاپ ویژه"
-                        value={serviceType}
-                        onChange={(e) => setServiceType(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs text-slate-700 outline-none focus:ring-1 focus:ring-[#0284c7] focus:border-[#0284c7] transition-all font-bold"
-                      />
-                    </div>
-
-                    {/* Pre-fill pill options based on artist's real skills */}
-                    {selectedTargetForClientRequest.skills && selectedTargetForClientRequest.skills.length > 0 && (
-                      <div className="space-y-1.5">
-                        <span className="block text-[9px] text-slate-400 font-bold">تخصص‌های آرتیست (برای انتخاب سریع کلیک کنید):</span>
-                        <div className="flex flex-wrap gap-1">
-                          {selectedTargetForClientRequest.skills.map((skill, idx) => (
-                            <button
-                              key={idx}
-                              type="button"
-                              onClick={() => setServiceType(skill.name)}
-                              className="text-[9.5px] bg-white hover:bg-[#0284c7] hover:text-white border border-slate-200 text-slate-600 font-bold px-2 py-1 rounded-lg transition-all cursor-pointer shadow-2xs"
-                            >
-                              {skill.name}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Time Slot Selection Grid with Clash Prevention */}
-                  <div className="space-y-2">
-                    <label className="block text-[11px] text-slate-500 font-black mb-1">۳. ساعت حضور پیشنهادی را انتخاب کنید:</label>
-                    
-                    <div className="grid grid-cols-4 gap-2">
-                      {TIME_SLOTS.map((slot) => {
-                        const isSlotBooked =
-                          bookedSlots.some(
-                            b => b.targetId === selectedTargetForClientRequest.id &&
-                                 b.preferredDate === preferredDate &&
-                                 b.preferredTime === slot
-                          ) ||
-                          clientRequests.some(
-                            r => r.targetId === selectedTargetForClientRequest.id &&
-                                 r.preferredDate === preferredDate &&
-                                 r.preferredTime === slot &&
-                                 (r.status === "pending" || r.status === "accepted")
-                          );
-                        
-                        const isSelected = preferredTime === slot;
-
-                        return (
-                          <button
-                            key={slot}
-                            type="button"
-                            disabled={isSlotBooked}
-                            onClick={() => setPreferredTime(slot)}
-                            className={`py-2 px-1 rounded-xl text-xs font-bold transition-all text-center flex flex-col items-center justify-center cursor-pointer ${
-                              isSlotBooked
-                                ? "bg-rose-50 text-rose-400 border border-rose-100/70 cursor-not-allowed opacity-60 line-through"
-                                : isSelected
-                                ? "bg-[#0284c7] text-white shadow-md shadow-[#0284c7]/20 border border-[#0284c7]"
-                                : "bg-white border border-slate-200 text-slate-700 hover:border-[#0284c7] hover:bg-[#0284c7]/5"
-                            }`}
-                          >
-                            <span>{toPersianDigits(slot)}</span>
-                            {isSlotBooked && <span className="text-[7.5px] text-rose-500 font-black mt-0.5">رزرو شده</span>}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Detailed Notes text area */}
-                  <div>
-                    <label className="block text-[11px] text-slate-500 font-black mb-1">۴. توضیحات تکمیلی یا شرایط مو/ناخن:</label>
-                    <textarea
-                      placeholder="قد مو، سابقه رنگ تیره یا کراتین، حساسیت‌ها یا هر توضیحی که به هماهنگی بهتر آرتیست کمک می‌کند..."
-                      value={requestNote}
-                      onChange={(e) => setRequestNote(e.target.value)}
-                      rows={2}
-                      className="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs text-slate-700 outline-none focus:ring-1 focus:ring-[#0284c7] focus:border-[#0284c7] transition-all resize-none font-medium"
-                    />
-                  </div>
-
-                </div>
-
-              </div>
-
-              {/* Action Buttons Footer */}
-              <div className="flex gap-3 border-t border-slate-100 pt-4 mt-2">
-                <button
-                  type="submit"
-                  className="flex-1 bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-black py-3 rounded-xl shadow-md transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5"
-                >
-                  <Check className="w-4 h-4" />
-                  <span>ثبت نهایی درخواست نوبت</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedTargetForClientRequest(null)}
-                  className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold py-3 rounded-xl transition-all cursor-pointer active:scale-95"
-                >
-                  انصراف و بستن
-                </button>
-              </div>
-
             </form>
           </div>
         </div>

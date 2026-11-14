@@ -15,7 +15,7 @@ import MyEarnings from "./components/MyEarnings";
 import ArtistHomeFeed from "./components/ArtistHomeFeed";
 import { SalonDiscoveryView } from "./components/SalonDiscoveryView";
 import CRMDashboard from "./components/CRMDashboard";
-import { apiFetch, enqueue, safeSetItem, useServerSync, SERVER_CHANGED_EVENT } from "./utils/api";
+import { apiFetch, enqueue, safeSetItem, useServerSync, serverAction, SERVER_CHANGED_EVENT } from "./utils/api";
 import { 
   Sparkles, Users, Award, MessageSquare, Search, Inbox, UserCircle, 
   Briefcase, Star, Settings, RefreshCw, Bell, LogOut, MapPin, Check, LogIn,
@@ -1098,9 +1098,6 @@ export default function App() {
                   onUpdateUsers={handleUpdateUsersList}
                   hiringOffers={hiringOffers}
                   onAddHiringOffer={(newOffer) => setHiringOffers([newOffer, ...hiringOffers])}
-                  clientRequests={clientRequests}
-                  onAddClientRequest={(newReq) => setClientRequests([newReq, ...clientRequests])}
-                  bookedSlots={bookedSlots}
                 />
               )
             )}
@@ -1213,32 +1210,38 @@ export default function App() {
                   setActiveTab("profile");
                 }}
                 triggerToast={(msg) => alert(msg)}
-                onClaim={(slotId) => {
+                onClaim={async (slotId) => {
                   const targetSlot = discountedSlots.find(s => s.id === slotId);
                   if (!targetSlot) return;
-
-                  // Update slot status to claimed
-                  setDiscountedSlots(prev => prev.map(s => s.id === slotId ? { ...s, status: "claimed", claimedByClientId: effectiveUser.id } : s));
-
-                  // Create new request
-                  const newRequest: ClientRequest = {
-                    id: `req-discount-${Date.now()}`,
-                    clientId: effectiveUser.id,
-                    clientName: effectiveUser.name,
-                    clientPhone: effectiveUser.phone,
-                    targetId: targetSlot.artistId,
-                    targetName: targetSlot.artistName,
-                    targetType: "artist",
-                    serviceType: targetSlot.serviceType,
-                    preferredDate: targetSlot.date,
-                    preferredTime: targetSlot.time,
-                    note: "این نوبت از بخش خدمات تخفیف‌دار رزرو شده است.",
-                    status: "pending",
-                    createdAt: "1405/04/10",
-                    price: targetSlot.discountedPrice
-                  };
-
-                  setClientRequests(prev => [newRequest, ...prev]);
+                  if (isGuest) {
+                    alert("برای رزرو نوبت تخفیف‌دار ابتدا وارد حساب کاربری خود شوید.");
+                    return;
+                  }
+                  // A slot may come from a salon booking, so the target's role decides the type.
+                  const slotOwner = allUsers.find(u => u.id === targetSlot.artistId);
+                  // Claim first (the server refuses a second claim), then book; the
+                  // server prices the booking from the claimed slot.
+                  try {
+                    await serverAction(`/api/discounted-slots/${encodeURIComponent(slotId)}`, {
+                      ...targetSlot, status: "claimed", claimedByClientId: effectiveUser.id
+                    }, "PUT");
+                    await serverAction("/api/client-requests", {
+                      clientId: effectiveUser.id,
+                      clientName: effectiveUser.name,
+                      clientPhone: effectiveUser.phone,
+                      targetId: targetSlot.artistId,
+                      targetName: targetSlot.artistName,
+                      targetType: slotOwner?.role === "manager" ? "salon" : "artist",
+                      serviceType: targetSlot.serviceType,
+                      preferredDate: targetSlot.date,
+                      preferredTime: targetSlot.time,
+                      note: "این نوبت از بخش خدمات تخفیف‌دار رزرو شده است.",
+                      status: "pending"
+                    });
+                  } catch (err) {
+                    alert((err as Error).message);
+                    return;
+                  }
                   alert("درخواست رزرو نوبت تخفیف‌دار با موفقیت ثبت شد و برای تایید به متخصص مربوطه ارسال گردید.");
                 }}
               />
@@ -1265,6 +1268,7 @@ export default function App() {
                   hiringOffers={hiringOffers}
                   onUpdateHiringOffers={setHiringOffers}
                   clientRequests={clientRequests}
+                  bookedSlots={bookedSlots}
                   onUpdateClientRequests={setClientRequests}
                   leaveRequests={leaveRequests}
                   onUpdateLeaveRequests={setLeaveRequests}
