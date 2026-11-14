@@ -96,19 +96,19 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
               {salonManager.contactAllowed !== false && salonManager.phone && (
                 <div className="flex items-center gap-2.5">
                   <Phone className="w-4 h-4 text-primary shrink-0" />
-                  <span className="dir-ltr font-mono">{salonManager.phone}</span>
+                  <bdi dir="ltr">{salonManager.phone}</bdi>
                 </div>
               )}
               {salonManager.socialLinks?.instagram && (
                 <div className="flex items-center gap-2.5">
                   <Instagram className="w-4 h-4 text-pink-600 shrink-0" />
-                  <span className="dir-ltr font-mono">{salonManager.socialLinks.instagram}</span>
+                  <bdi dir="ltr">{salonManager.socialLinks.instagram}</bdi>
                 </div>
               )}
               {salonManager.socialLinks?.website && (
                 <div className="flex items-center gap-2.5">
                   <Globe className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span className="dir-ltr font-mono">{salonManager.socialLinks.website}</span>
+                  <bdi dir="ltr">{salonManager.socialLinks.website}</bdi>
                 </div>
               )}
             </div>
@@ -132,7 +132,7 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
             ]).map((item, idx) => (
               <div key={idx} className="flex items-center justify-between pt-2.5 text-xs font-bold">
                 <span className="text-gray-700">{item.day}</span>
-                <span className="text-primary bg-primary/10 px-3 py-1 rounded-lg font-mono">
+                <span className="text-primary bg-primary/10 px-3 py-1 rounded-lg">
                   {item.hours}
                 </span>
               </div>

@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { DialogShell } from "./ui/Modal";
 import { User, Transaction, TransactionCategory, TransactionDirection } from "../types";
-import { jalaliToGregorian, toPersianDigits, formatToman } from "../utils/shamsi";
+import { jalaliToGregorian, toPersianDigits, formatToman, formatCompact } from "../utils/shamsi";
 import { calculateEmployeeBalance, EmployeeBalanceSummary } from "../utils/employeeBalance";
 import AddTransactionForm from "./AddTransactionForm";
 import { 
@@ -358,7 +358,7 @@ export default function FinanceDashboard({
                     stroke="#cbd5e1"
                   />
                   <YAxis 
-                    tickFormatter={(val) => toPersianDigits(val >= 1000000 ? `${(val / 1000000).toFixed(1)}M` : val.toLocaleString())}
+                    tickFormatter={(val) => formatCompact(val)}
                     tick={{ fontSize: 10, fill: "#64748b", fontWeight: "bold" }}
                     stroke="#cbd5e1"
                   />
@@ -428,7 +428,7 @@ export default function FinanceDashboard({
                   <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f1f5f9" />
                   <XAxis 
                     type="number" 
-                    tickFormatter={(val) => toPersianDigits(val >= 1000000 ? `${(val / 1000000).toFixed(1)}M` : val.toLocaleString())}
+                    tickFormatter={(val) => formatCompact(val)}
                     tick={{ fontSize: 9, fill: "#64748b" }}
                     stroke="#cbd5e1"
                   />
@@ -459,7 +459,7 @@ export default function FinanceDashboard({
               {incomeBreakdownData.map((item) => (
                 <div key={item.name} className="bg-slate-50 p-2 rounded-xl border border-slate-100">
                   <span className="text-slate-500 font-bold block truncate">{item.name}</span>
-                  <span className="text-primary font-black">{toPersianDigits(item.value.toLocaleString())} ت</span>
+                  <span className="text-primary font-black">{formatToman(item.value)}</span>
                 </div>
               ))}
             </div>
@@ -584,7 +584,7 @@ export default function FinanceDashboard({
                       {/* Generated Income */}
                       <td className="py-3.5 text-center font-bold text-slate-700">
                         {item.totalGeneratedIncome > 0 
-                          ? toPersianDigits(item.totalGeneratedIncome.toLocaleString()) + " ت" 
+                          ? formatToman(item.totalGeneratedIncome) 
                           : "۰"
                         }
                       </td>
@@ -592,7 +592,7 @@ export default function FinanceDashboard({
                       {/* Paid Out */}
                       <td className="py-3.5 text-center font-bold text-slate-700">
                         {item.totalPaidOut > 0 
-                          ? toPersianDigits(item.totalPaidOut.toLocaleString()) + " ت" 
+                          ? formatToman(item.totalPaidOut) 
                           : "۰"
                         }
                       </td>

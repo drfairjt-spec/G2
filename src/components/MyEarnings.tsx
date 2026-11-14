@@ -80,7 +80,7 @@ export default function MyEarnings({
           <div className="text-right">
             <span className="text-xs text-slate-400 font-bold block mb-1">کل کارکرد من (خدمات)</span>
             <span className="text-xs font-bold text-slate-800">
-              {toPersianDigits(balanceSummary.totalGeneratedIncome.toLocaleString())} تومان
+              {formatToman(balanceSummary.totalGeneratedIncome)}
             </span>
           </div>
         </div>
@@ -93,7 +93,7 @@ export default function MyEarnings({
           <div className="text-right">
             <span className="text-xs text-slate-400 font-bold block mb-1">دریافتی کل (حقوق و مساعده)</span>
             <span className="text-xs font-bold text-slate-800">
-              {toPersianDigits(balanceSummary.totalPaidOut.toLocaleString())} تومان
+              {formatToman(balanceSummary.totalPaidOut)}
             </span>
           </div>
         </div>
@@ -161,7 +161,7 @@ export default function MyEarnings({
                             </span>
                           </td>
                           <td className={`p-3 text-left font-black whitespace-nowrap ${isIncome ? 'text-emerald-700' : 'text-slate-800'}`}>
-                            {toPersianDigits(t.amount.toLocaleString())} ت
+                            {formatToman(t.amount)}
                           </td>
                         </tr>
                       );

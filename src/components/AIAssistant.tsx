@@ -241,7 +241,7 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
                 )}
                 
                 {/* Time Indicator */}
-                <p className={`text-caption mt-2 ${isUser ? "text-white/60 text-left" : "text-slate-400 text-right"} font-mono font-bold`}>
+                <p className={`text-caption mt-2 ${isUser ? "text-white/60 text-left" : "text-slate-400 text-right"} font-bold`}>
                   {msg.timestamp.toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" })}
                 </p>
               </div>

@@ -1209,7 +1209,7 @@ export default function StaffManagement({
                     placeholder="https://meet.google.com/abc-defg-hij"
                     value={newCourseMeetUrl}
                     onChange={(e) => setNewCourseMeetUrl(e.target.value)}
-                    className="w-full text-xs text-slate-800 bg-white border border-blue-200 rounded-xl p-3 focus:outline-none focus:border-primary transition-all font-mono"
+                    className="w-full text-xs text-slate-800 bg-white border border-blue-200 rounded-xl p-3 focus:outline-none focus:border-primary transition-all"
                   />
                 </div>
               )}

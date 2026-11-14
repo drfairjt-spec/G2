@@ -193,7 +193,7 @@ export default function ArtistComparisonChart({
                 <text
                   x={cx + 3}
                   y={cy - r + 3}
-                  className="fill-slate-300 font-mono text-caption font-semibold"
+                  className="fill-slate-300 text-caption font-semibold"
                 >
                   {level}
                 </text>

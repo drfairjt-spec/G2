@@ -85,7 +85,7 @@ export default function ArtistSkillRadar({
                 <div key={sIdx} className="space-y-1 bg-white p-2 rounded-lg border border-slate-200">
                   <div className="flex justify-between items-center text-xs">
                     <span className="text-slate-600 font-bold">{skill.name}</span>
-                    <span className="font-mono text-primary font-extrabold">{toPersianDigits(skill.level !== undefined ? skill.level : 80)}٪</span>
+                    <span className="text-primary font-extrabold">{toPersianDigits(skill.level !== undefined ? skill.level : 80)}٪</span>
                   </div>
                   <input
                     type="range"
@@ -176,7 +176,7 @@ export default function ArtistSkillRadar({
                         <span className="text-slate-600 font-bold truncate max-w-[120px]" title={skill.name}>
                           {skill.name}
                         </span>
-                        <span className="font-mono text-indigo-600 font-extrabold bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-100">
+                        <span className="text-indigo-600 font-extrabold bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-100">
                           {toPersianDigits(currentLvl)}٪
                         </span>
                       </div>

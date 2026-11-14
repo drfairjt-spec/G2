@@ -1466,7 +1466,7 @@ export default function UserProfile({
                               <img src={rev.reviewerAvatar} alt={rev.reviewerName} className="w-8 h-8 rounded-full object-cover border border-slate-200" />
                               <div>
                                 <h4 className="text-xs font-bold text-slate-800">{rev.reviewerName}</h4>
-                                <p className="text-caption text-slate-400 font-bold">{rev.date}</p>
+                                <p className="text-caption text-slate-400 font-bold">{toPersianDigits(rev.date)}</p>
                               </div>
                             </div>
 
@@ -1832,7 +1832,7 @@ export default function UserProfile({
                 <Phone className="w-4 h-4 text-slate-400 shrink-0" />
                 <div>
                   <span className="text-slate-400 block text-caption font-bold">شماره تلفن تماس:</span>
-                  <span className="font-bold font-mono" dir="ltr">{profileUser.phone || "ثبت نشده"}</span>
+                  <span className="font-bold" dir="ltr">{profileUser.phone || "ثبت نشده"}</span>
                 </div>
               </div>
 
@@ -2036,7 +2036,7 @@ export default function UserProfile({
                       required
                       value={editPhone}
                       onChange={(e) => setEditPhone(e.target.value)}
-                      className="w-full text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 outline-none focus:border-primary font-mono font-bold"
+                      className="w-full text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 outline-none focus:border-primary font-bold"
                       dir="ltr"
                     />
                   </div>

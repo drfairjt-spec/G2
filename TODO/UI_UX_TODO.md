@@ -17,7 +17,7 @@ Status key: [ ] open, [x] done, [~] partly done (see note).
 - [~] 9. (tokens, primitives, shades done; adoption ongoing) Design tokens and shared primitives (Button, Card, Badge, Tabs); fix invalid Tailwind shades (`slate-150`, `rose-150`, ...)
 - [~] 10. (olive removed) One colour story (remove olive accents; amber only for VIP and ratings, emerald only for success and money)
 - [x] 11. One light calendar component (weekday headers, only Friday in red, today ring, disabled past days); the inbox calendar opens on the current month and has a legend
-- [ ] 12. Persian digits and currency everywhere through one formatter; no `font-mono` on Persian text; phones and URLs in `<bdi dir="ltr">`
+- [x] 12. Persian digits and currency everywhere through one formatter; no `font-mono` on Persian text; phones and URLs in `<bdi dir="ltr">`
 - [ ] 13. Hide content irrelevant to the role (hiring badges for clients, résumé widgets on client profiles, VIP card code names)
 - [x] 14. Work screens use the full width (sidebar only on feed and discovery); one container width for header, nav and main
 - [x] 15. Inbox: status filter chips, expired bookings without actions, reject behind a confirm, short tab labels

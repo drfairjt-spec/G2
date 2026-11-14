@@ -664,11 +664,11 @@ export default function App() {
                         <div className="border-t border-dashed border-slate-100 my-2 pt-2 space-y-1.5">
                           <div className="flex justify-between items-center text-caption font-bold">
                             <span className="text-slate-400">کل کارکرد من:</span>
-                            <span className="text-slate-700">{toPersianDigits(artistBalance.totalGeneratedIncome.toLocaleString())} ت</span>
+                            <span className="text-slate-700">{formatToman(artistBalance.totalGeneratedIncome)}</span>
                           </div>
                           <div className="flex justify-between items-center text-caption font-bold">
                             <span className="text-slate-400">دریافتی کل:</span>
-                            <span className="text-slate-700">{toPersianDigits(artistBalance.totalPaidOut.toLocaleString())} ت</span>
+                            <span className="text-slate-700">{formatToman(artistBalance.totalPaidOut)}</span>
                           </div>
                           <div className="flex justify-between items-center text-caption font-bold">
                             <span className="text-slate-400">مانده معین من:</span>

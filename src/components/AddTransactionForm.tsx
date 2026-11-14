@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { DialogShell } from "./ui/Modal";
 import { User, Transaction, TransactionDirection, TransactionCategory } from "../types";
-import { PERSIAN_MONTHS, getCurrentJalaliDateString, toPersianDigits } from "../utils/shamsi";
+import { PERSIAN_MONTHS, getCurrentJalaliDateString, toPersianDigits, formatNumber, toEnglishDigits } from "../utils/shamsi";
 import { X, Calendar, DollarSign, User as UserIcon, FileText, Check } from "lucide-react";
 import { toast } from "./ui/feedback";
 
@@ -40,7 +40,7 @@ export default function AddTransactionForm({ artists, salonId, onClose, onSubmit
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     // Keep only numeric digits
-    const cleanVal = e.target.value.replace(/[^\d]/g, "");
+    const cleanVal = toEnglishDigits(e.target.value).replace(/[^\d]/g, "");
     setAmount(cleanVal);
   };
 
@@ -157,10 +157,12 @@ export default function AddTransactionForm({ artists, salonId, onClose, onSubmit
               <div className="relative">
                 <input
                   type="text"
+                  inputMode="numeric"
+                  aria-label="مبلغ تراکنش (تومان)"
                   required
-                  value={amount ? parseInt(amount, 10).toLocaleString() : ""}
+                  value={amount ? formatNumber(parseInt(amount, 10)) : ""}
                   onChange={handleAmountChange}
-                  placeholder="مثال: ۱,۲۰۰,۰۰۰"
+                  placeholder="مثال: ۱٬۲۰۰٬۰۰۰"
                   className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-left font-bold"
                 />
                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-bold pointer-events-none">

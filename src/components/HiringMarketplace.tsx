@@ -533,7 +533,7 @@ export default function HiringMarketplace({
             }`}
           >
             <Scale className="w-4 h-4" />
-            میز مقایسه جانبی (D3 Graph)
+            مقایسه آرتیست‌ها
           </button>
         </div>
       )}

@@ -206,9 +206,27 @@ export function toEnglishDigits(str: string): string {
   });
 }
 
-// Format currency to Toman with Persian digits
+/** The one number formatter: Persian digits and thousands separators. */
+export function formatNumber(n: number | null | undefined): string {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return "۰";
+  return toPersianDigits(Math.round(v).toLocaleString("en-US")).replace(/,/g, "٬");
+}
+
+/** Toman amount: "۱٬۲۵۰٬۰۰۰ تومان". */
 export function formatToman(priceInToman: number): string {
-  return toPersianDigits(priceInToman.toLocaleString()) + " تومان";
+  return formatNumber(priceInToman) + " تومان";
+}
+
+/** Short amount for chart axes and tight spaces: "۱٫۵ میلیون", "۸۵۰ هزار". */
+export function formatCompact(n: number): string {
+  const v = Math.abs(Number(n) || 0);
+  const sign = n < 0 ? "−" : "";
+  const fmt = (x: number) => toPersianDigits(String(Math.round(x * 10) / 10)).replace(".", "٫");
+  if (v >= 1_000_000_000) return `${sign}${fmt(v / 1_000_000_000)} میلیارد`;
+  if (v >= 1_000_000) return `${sign}${fmt(v / 1_000_000)} میلیون`;
+  if (v >= 1_000) return `${sign}${fmt(v / 1_000)} هزار`;
+  return sign + formatNumber(v);
 }
 
 /**

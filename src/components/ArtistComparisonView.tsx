@@ -113,7 +113,7 @@ export default function ArtistComparisonView({
           </div>
 
           {/* Icon Divider */}
-          <span className="text-slate-300 font-mono text-xs">VS</span>
+          <span className="text-slate-300 text-xs">VS</span>
 
           {/* Artist B selector */}
           <div className="flex items-center gap-1">
