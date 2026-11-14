@@ -3,6 +3,7 @@ import { User, Service } from "../types";
 import { Search, MapPin, Star, Sparkles, Clock, ChevronLeft, Filter, Users, Briefcase, Award } from "lucide-react";
 import { seedServices } from "../data";
 import { toPersianDigits } from "../utils/shamsi";
+import { EmptyState } from "./ui/primitives";
 
 interface SalonDiscoveryViewProps {
   currentUser: User;
@@ -27,6 +28,8 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("همه خدمات");
+  const [city, setCity] = useState("");
+  const [sort, setSort] = useState<"rating" | "team" | "name">("rating");
 
   // Get all salon managers
   const salons = useMemo(() => {
@@ -93,244 +96,164 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
     });
   }, [salons, artists, searchQuery, selectedCategory]);
 
+  const cities = useMemo(
+    () => Array.from(new Set(salons.map(s => s.city).filter(Boolean) as string[])).sort((a, b) => a.localeCompare(b, "fa")),
+    [salons]
+  );
+  const shownSalons = useMemo(() => {
+    const list = city ? filteredSalons.filter(s => s.city === city) : filteredSalons;
+    const team = (s: User) => artists.filter(a => a.managerId === s.id).length;
+    return [...list].sort((a, b) =>
+      sort === "rating" ? (b.rating || 0) - (a.rating || 0)
+        : sort === "team" ? team(b) - team(a)
+          : (a.salonName || a.name).localeCompare(b.salonName || b.name, "fa")
+    );
+  }, [filteredSalons, city, sort, artists]);
+  const resetFilters = () => { setSearchQuery(""); setSelectedCategory("همه خدمات"); setCity(""); };
+
   return (
-    <div className="w-full max-w-6xl mx-auto px-0 sm:px-4 py-4 sm:py-8 space-y-6 sm:space-y-10 font-sans text-gray-800">
-      {/* Hero Section & Search Bar */}
-      <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white p-5 sm:p-9 md:p-11 shadow-xl border border-slate-800/80">
-        <div className="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 rounded-full bg-primary/15 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-64 h-64 rounded-full bg-emerald-500/5 blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 max-w-2xl mx-auto text-center space-y-4 sm:space-y-5">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 backdrop-blur-md border border-white/10 text-xs sm:text-xs font-semibold text-slate-200">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span>کشف هوشمند برترین سالن‌ها و آرتیست‌های زیبایی ایران</span>
-          </div>
-
-          <h1 className="text-lg sm:text-2xl md:text-3xl font-black tracking-tight leading-tight">
-            رزرو آنلاین و رزومه زنده <span className="text-[#38bdf8] bg-gradient-to-r from-sky-400 to-emerald-400 bg-clip-text text-transparent">مراکز زیبایی لوکس کشور</span>
-          </h1>
-          <p className="text-xs sm:text-xs md:text-sm text-slate-300 font-medium leading-relaxed max-w-lg mx-auto">
-            آسان‌ترین راه برای جستجوی تخصصی، مشاهده نمونه کارها و رزرو مستقیم خدمات از برترین سالن‌ها و پرسنل کارآزموده.
-          </p>
-
-          {/* Search Box */}
-          <div className="relative mt-2">
-            <div className="flex items-center bg-white rounded-xl sm:rounded-2xl shadow-lg p-2 sm:p-2.5 border border-slate-200 focus-within:ring-3 focus-within:ring-primary/20 transition-all">
-              <Search className="w-4 h-4 text-slate-400 mr-2.5 shrink-0" />
-              <input
-                type="text"
-                placeholder="نام سالن، آرتیست یا تخصص (مثال: کراتین، بالیاژ، کاشت ناخن)..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-transparent text-slate-900 text-xs sm:text-xs md:text-sm font-semibold px-1.5 py-1.5 focus:outline-none placeholder:text-slate-400"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery("")}
-                  className="text-xs sm:text-xs text-slate-400 hover:text-slate-600 px-1.5 font-bold transition-colors cursor-pointer shrink-0"
-                >
-                  پاک کردن
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Quick Examples */}
-          <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
-            <span className="text-caption sm:text-xs text-slate-400 font-medium">جستجوهای داغ:</span>
-            {["بالیاژ", "فیشیال پوست", "کاشت ناخن", "خانه زیبایی لجند", "میکاپ عروس"].map((tag) => (
-              <button
-                key={tag}
-                onClick={() => setSearchQuery(tag)}
-                className="text-caption sm:text-xs font-bold px-2.5 py-0.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 transition-all cursor-pointer border border-white/5"
-              >
-                {tag}
-              </button>
-            ))}
-          </div>
+    <div className="w-full space-y-5">
+      {/* Compact hero: one line of value, then search */}
+      <section className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-6 space-y-3">
+        <div className="space-y-1">
+          <h1 className="text-lg sm:text-xl font-bold text-slate-900">سالن و آرتیست زیبایی پیدا کنید و آنلاین نوبت بگیرید</h1>
+          <p className="text-sm text-slate-500">نمونه‌کار ببینید، خدمت را انتخاب کنید و زمان آزاد را رزرو کنید.</p>
         </div>
-      </div>
-
-      {/* Category Filter Chips */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-            <Filter className="w-4 h-4 text-primary" />
-            <span>دسته‌بندی خدمات سالن‌ها</span>
-          </h2>
-          <span className="text-xs font-bold text-gray-500">
-            {toPersianDigits(filteredSalons.length)} مرکز فعال پیدا شد
-          </span>
+        <div className="relative">
+          <Search className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden />
+          <input
+            type="search"
+            aria-label="جستجوی سالن، آرتیست یا خدمت"
+            placeholder="نام سالن، آرتیست یا خدمت (مثلاً بالیاژ)"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full h-12 rounded-xl border border-slate-300 bg-white pr-10 pl-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+          />
         </div>
+      </section>
 
-        <div className="flex items-center gap-2.5 overflow-x-auto pb-2 no-scrollbar">
+      {/* Filters */}
+      <section className="space-y-3" aria-label="فیلترها">
+        <div role="group" aria-label="دسته خدمات" className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
           {CATEGORIES.map((cat) => {
             const active = selectedCategory === cat;
             return (
               <button
                 key={cat}
+                type="button"
+                aria-pressed={active}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-2 ${
-                  active
-                    ? "bg-primary text-white shadow-md shadow-primary/20 scale-[1.02]"
-                    : "bg-gray-100 hover:bg-gray-200/80 text-gray-700 border border-gray-200/60"
+                className={`shrink-0 h-10 px-4 rounded-full text-sm whitespace-nowrap cursor-pointer border transition-colors ${
+                  active ? "bg-primary text-white border-primary font-bold" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
                 }`}
               >
-                <span>{cat}</span>
+                {cat}
               </button>
             );
           })}
         </div>
-      </div>
-
-      {/* Salons Grid */}
-      {filteredSalons.length === 0 ? (
-        <div className="bg-gray-50 border border-gray-200 rounded-3xl p-12 text-center space-y-4 max-w-md mx-auto">
-          <div className="w-16 h-16 rounded-2xl bg-gray-200/60 flex items-center justify-center mx-auto text-gray-400">
-            <Search className="w-8 h-8" />
-          </div>
-          <h3 className="text-base font-bold text-gray-800">هیچ سالنی با این مشخصات یافت نشد</h3>
-          <p className="text-xs text-gray-500 leading-relaxed">
-            لطفاً کلمات کلیدی دیگری را امتحان کنید یا دسته‌بندی را روی حالت «همه خدمات» قرار دهید.
-          </p>
-          <button
-            onClick={() => {
-              setSearchQuery("");
-              setSelectedCategory("همه خدمات");
-            }}
-            className="px-5 py-2.5 bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl transition-all shadow-sm cursor-pointer"
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="شهر"
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+            className="h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-700 cursor-pointer"
           >
-            مشاهده تمام سالن‌ها
-          </button>
+            <option value="">همه شهرها</option>
+            {cities.map(c => <option key={c} value={c}>{c}</option>)}
+          </select>
+          <select
+            aria-label="مرتب‌سازی"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as typeof sort)}
+            className="h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-700 cursor-pointer"
+          >
+            <option value="rating">بیشترین امتیاز</option>
+            <option value="team">بزرگ‌ترین تیم</option>
+            <option value="name">نام سالن</option>
+          </select>
+          <span className="text-sm text-slate-500 mr-auto" aria-live="polite">{toPersianDigits(shownSalons.length)} سالن</span>
+        </div>
+      </section>
+
+      {shownSalons.length === 0 ? (
+        <div className="bg-white border border-slate-200 rounded-2xl">
+          <EmptyState
+            icon={Search}
+            title="سالنی با این مشخصات پیدا نشد"
+            hint="عبارت دیگری را جستجو کنید یا فیلترها را بردارید."
+            action={<button type="button" onClick={resetFilters} className="h-10 px-4 rounded-xl bg-primary text-white text-sm font-bold cursor-pointer">نمایش همه سالن‌ها</button>}
+          />
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-          {filteredSalons.map((salon) => {
-            // Find artists for this salon
+        <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+          {shownSalons.map((salon) => {
             const salonArtists = artists.filter(a => a.managerId === salon.id);
-
-            // Independent salon rating
-            const salonRating = salon.rating || 4.85;
-            const reviewsCount = salon.reviews?.length || 12;
-
+            const reviewsCount = salon.reviews?.length || 0;
+            const categories = Array.from(new Set(salonArtists.flatMap(a => a.skills?.map(s => s.category) || []))).slice(0, 3);
+            const name = salon.salonName || salon.name;
             return (
-              <div
-                key={salon.id}
-                onClick={() => onSelectSalon(salon)}
-                className="group bg-white rounded-3xl border border-gray-200/80 hover:border-primary/40 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col justify-between cursor-pointer"
-              >
-                <div>
-                  {/* Cover Banner */}
-                  <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-gray-100">
-                    <img loading="lazy" decoding="async"
-                      src={salon.coverImage}
-                      alt={salon.salonName || salon.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-
-                    {/* Hiring Badge Requirement 5 */}
+              <li key={salon.id}>
+                <button
+                  type="button"
+                  onClick={() => onSelectSalon(salon)}
+                  className="group w-full text-right bg-white rounded-2xl border border-slate-200 hover:border-primary/40 hover:shadow-md transition-all overflow-hidden cursor-pointer"
+                >
+                  <div className="relative h-36 sm:h-40 bg-slate-100">
+                    <img loading="lazy" decoding="async" src={salon.coverImage} alt="" className="w-full h-full object-cover" />
                     {salon.openForHiring && (currentUser.role === "artist" || currentUser.role === "manager") && (
-                      <div className="absolute top-4 right-4 z-10 flex items-center gap-1.5 bg-emerald-500/90 backdrop-blur-md text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-lg border border-emerald-400/40 animate-pulse">
-                        <span className="w-2 h-2 rounded-full bg-white animate-ping" />
-                        <span>در حال جذب نیرو</span>
-                      </div>
+                      <span className="absolute top-3 right-3 bg-emerald-600 text-white text-caption font-bold px-2.5 py-1 rounded-full">در حال جذب نیرو</span>
                     )}
-
-                    {/* Independent Salon Rating Requirement 4 */}
-                    <div className="absolute top-4 left-4 z-10 flex items-center gap-1.5 bg-black/60 backdrop-blur-md text-white px-3 py-1.5 rounded-full text-xs font-bold border border-white/10 shadow-md">
-                      <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
-                      <span>{toPersianDigits(salonRating)}</span>
-                      <span className="text-xs text-gray-300">({toPersianDigits(reviewsCount)} نظر سالن)</span>
-                    </div>
-
-                    {/* Avatar Logo & Salon Name */}
-                    <div className="absolute bottom-4 right-4 left-4 flex items-end gap-3.5 z-10">
-                      <img loading="lazy" decoding="async"
-                        src={salon.avatar}
-                        alt="Salon Logo"
-                        className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 border-white shadow-xl object-cover bg-white shrink-0"
-                      />
-                      <div className="text-white overflow-hidden pb-1">
-                        <h3 className="text-base sm:text-lg font-black tracking-tight leading-snug truncate">
-                          {salon.salonName || salon.name}
-                        </h3>
-                        <p className="text-xs text-gray-200 font-medium flex items-center gap-1.5 mt-0.5 truncate">
-                          <MapPin className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                          <span>{salon.salonLocation || salon.city || "تهران"}</span>
+                  </div>
+                  <div className="p-4 space-y-3">
+                    <div className="flex items-start gap-3">
+                      <img loading="lazy" decoding="async" src={salon.avatar} alt="" className="relative w-12 h-12 -mt-10 rounded-xl border-2 border-white shadow object-cover bg-white shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-base font-bold text-slate-900 truncate">{name}</h3>
+                        <p className="text-sm text-slate-500 flex items-center gap-1 truncate">
+                          <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden />
+                          <span className="truncate">{salon.salonLocation || salon.city || "—"}</span>
                         </p>
                       </div>
-                    </div>
-                  </div>
-
-                  {/* Body Content */}
-                  <div className="p-5 sm:p-6 space-y-4">
-                    <p className="text-xs sm:text-sm text-gray-600 font-normal leading-relaxed line-clamp-2">
-                      {salon.salonDescription || salon.bio || "ارائه خدمات تخصصی زیبایی با مجرب‌ترین کادر آرایشی و محیطی لوکس."}
-                    </p>
-
-                    {/* Team Preview Highlights */}
-                    <div className="pt-2 border-t border-gray-100">
-                      <div className="flex items-center justify-between text-xs text-gray-500 mb-2.5 font-bold">
-                        <span className="flex items-center gap-1.5 text-gray-700">
-                          <Users className="w-4 h-4 text-primary" />
-                          <span>تیم آرتیست‌های سالن ({toPersianDigits(salonArtists.length)} نفر)</span>
+                      {salon.rating ? (
+                        <span className="shrink-0 flex items-center gap-1 text-sm font-bold text-slate-800" aria-label={`امتیاز ${toPersianDigits(salon.rating)}`}>
+                          <Star className="w-4 h-4 text-amber-400 fill-amber-400" aria-hidden />
+                          {toPersianDigits(salon.rating)}
+                          {reviewsCount > 0 && <span className="text-caption text-slate-500 font-normal">({toPersianDigits(reviewsCount)})</span>}
                         </span>
+                      ) : null}
+                    </div>
+                    {categories.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {categories.map(cat => (
+                          <span key={cat} className="bg-slate-100 text-slate-700 text-xs px-2 py-1 rounded-lg">{cat}</span>
+                        ))}
                       </div>
-
-                      {salonArtists.length > 0 ? (
-                        <div className="flex items-center gap-2 overflow-hidden">
-                          <div className="flex -space-x-2 space-x-reverse overflow-hidden">
-                            {salonArtists.slice(0, 4).map((artist) => (
-                              <img loading="lazy" decoding="async"
-                                key={artist.id}
-                                src={artist.avatar}
-                                alt={artist.name}
-                                title={artist.name}
-                                className="inline-block h-8 w-8 rounded-full ring-2 ring-white object-cover shadow-sm"
-                              />
-                            ))}
-                          </div>
-                          <div className="flex flex-wrap gap-1.5 overflow-hidden">
-                            {Array.from(new Set(salonArtists.flatMap(a => a.skills?.map(s => s.category) || [a.title || "تخصصی"]))).slice(0, 3).map((cat, idx) => (
-                              <span
-                                key={idx}
-                                className="bg-gray-100 text-gray-700 text-xs font-bold px-2 py-1 rounded-lg"
-                              >
-                                {cat}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="text-xs text-gray-400 italic">در حال تکمیل کادر تخصصی سالن...</p>
-                      )}
+                    )}
+                    <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+                      <span className="flex items-center gap-2 text-sm text-slate-600">
+                        {salonArtists.length > 0 ? (
+                          <>
+                            <span className="flex -space-x-2 space-x-reverse">
+                              {salonArtists.slice(0, 3).map(a => (
+                                <img loading="lazy" decoding="async" key={a.id} src={a.avatar} alt="" className="w-7 h-7 rounded-full ring-2 ring-white object-cover" />
+                              ))}
+                            </span>
+                            {toPersianDigits(salonArtists.length)} آرتیست
+                          </>
+                        ) : "تیم در حال تکمیل"}
+                      </span>
+                      <span className="flex items-center gap-1 text-sm font-bold text-primary">
+                        مشاهده و رزرو
+                        <ChevronLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" aria-hidden />
+                      </span>
                     </div>
                   </div>
-                </div>
-
-                {/* Footer / CTA - STRICTLY ONLY ONE ACTION BUTTON Requirement 1 */}
-                <div className="px-5 sm:px-6 py-4 bg-gray-50/80 border-t border-gray-100 flex items-center justify-between">
-                  <span className="text-xs text-gray-500 font-semibold flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-gray-400" />
-                    <span>پذیرش آنلاین فعال</span>
-                  </span>
-
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onSelectSalon(salon);
-                    }}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-primary group-hover:bg-primary-hover text-white text-xs font-bold rounded-xl shadow-md transition-all cursor-pointer"
-                  >
-                    <span>مشاهده پروفایل سالن</span>
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </div>
   );

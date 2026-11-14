@@ -598,33 +598,6 @@ export default function App() {
 
       <main className="flex-1 max-w-7xl w-full min-w-0 mx-auto px-4 lg:px-6 pt-6 pb-28 lg:pb-12">
         
-        {/* Beautiful Promo/Advertising Hero Banner for Guest Users on the Feed Tab */}
-        {activeTab === "feed" && isGuest && (
-          <div className="mb-4 sm:mb-5 relative overflow-hidden bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950/40 border border-slate-800/80 rounded-xl sm:rounded-2xl p-3.5 sm:p-5 text-white shadow-md flex items-center justify-between gap-4 animate-fade-in">
-            {/* Background absolute decor circles */}
-            <div className="absolute top-0 right-0 w-36 h-36 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
-            <div className="absolute bottom-0 left-0 w-48 h-48 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none" />
-            
-            <div className="space-y-1.5 relative z-10 w-full text-right" dir="rtl">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-primary/20 text-sky-300 border border-primary/30 rounded-full text-caption font-bold tracking-wider">
-                  <Sparkles className="w-2.5 h-2.5 text-amber-400" />
-                  جامعه فوق‌تخصصی لجندین
-                </span>
-                <span className="text-caption text-slate-400 font-medium hidden sm:inline">• اولین پلتفرم یکپارچه صنعت زیبایی ایران</span>
-              </div>
-              
-              <h2 className="text-xs sm:text-xs md:text-sm font-bold text-white leading-tight">
-                آینده شغلی خود در صنعت زیبایی را با <span className="text-emerald-400">لجندین</span> رقم بزنید!
-              </h2>
-              
-              <p className="text-caption sm:text-xs md:text-xs text-slate-300 leading-relaxed font-medium">
-                بزرگترین پلتفرم آرتیست‌ها و سالن‌های زیبایی کشور. رزومه هوشمند آنلاین بسازید، نمونه‌کارهای خود را متمایز کنید و به آسانی قراردادهای همکاری منعقد کنید.
-              </p>
-            </div>
-          </div>
-        )}
-
         <div className={showSidebar ? "grid lg:grid-cols-4 gap-6" : ""}>
           
           {/* SIDEBAR: Personal Card info (Desktop Only) */}
@@ -638,9 +611,9 @@ export default function App() {
                 </div>
                 <div className="space-y-1">
                   <h3 className="text-xs font-bold text-slate-800">خوش آمدید به لجندین</h3>
-                  <p className="text-caption text-primary font-bold leading-normal">شبکه اشتراک رزومه و استخدام آرتیست‌های زیبایی</p>
+                  <p className="text-caption text-primary font-bold leading-normal">رزرو آنلاین سالن و آرتیست زیبایی</p>
                 </div>
-                <p className="text-xs text-slate-500 font-bold leading-relaxed">برای ثبت پیشنهادهای کاریابی، ثبت نوبت و انتشار رزومه شخصی به ما بپیوندید.</p>
+                <p className="text-xs text-slate-500 leading-relaxed">برای رزرو نوبت و پیگیری آن وارد شوید یا حساب بسازید.</p>
                 <button
                   onClick={() => setIsAuthModalOpen(true)}
                   className="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-md transition-all cursor-pointer active:scale-95"
@@ -767,7 +740,7 @@ export default function App() {
 
             {/* Quick Community Stats Widget */}
             <div className="bg-white border border-slate-200/80 rounded-2xl p-4.5 shadow-xs space-y-3.5">
-              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">جامعه آماری بازار کار</h4>
+              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">لجندین در یک نگاه</h4>
               
               <div className="space-y-2.5 text-xs text-slate-600 font-bold">
                 <div className="flex justify-between">
@@ -804,7 +777,7 @@ export default function App() {
                   colleagueMessages={colleagueMessages}
                   onChangeTab={setActiveTab}
                 />
-              ) : currentUser?.role === "client" ? (
+              ) : currentUser?.role === "client" || isGuest ? (
                 <SalonDiscoveryView
                   currentUser={effectiveUser}
                   allUsers={allUsers}
