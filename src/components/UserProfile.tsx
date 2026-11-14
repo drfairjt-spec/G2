@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { DialogShell } from "./ui/Modal";
 import { User, Skill, PortfolioItem, Review, Post, Comment, UserRole, Transaction, HiringOffer, ClientRequest, LeaveRequest, JobApplication, DiscountedSlot, ColleagueMessage } from "../types";
-import { Award, Star, CheckCircle2, ShieldCheck, Sparkles, Plus, Image, Trash2, Calendar, Phone, Mail, ToggleLeft, ToggleRight, MapPin, Briefcase, MessageSquare, Heart, Send, Tag, AlertCircle, DollarSign, Inbox, Settings, Upload, Pencil, Search } from "lucide-react";
+import { ChevronRight, Award, Star, CheckCircle2, ShieldCheck, Sparkles, Plus, Image, Trash2, Calendar, Phone, Mail, ToggleLeft, ToggleRight, MapPin, Briefcase, MessageSquare, Heart, Send, Tag, AlertCircle, DollarSign, Inbox, Settings, Upload, Pencil, Search } from "lucide-react";
 import { toPersianDigits, formatToman, getCurrentJalaliDateString, formatRelativeTime } from "../utils/shamsi";
 import ArtistSkillMatrix from "./ArtistSkillMatrix";
 import ArtistSkillRadar from "./ArtistSkillRadar";
@@ -138,6 +138,28 @@ export default function UserProfile({
     >
       <Calendar className="w-4 h-4" />
       <span>{profileUser.acceptingRequests === false ? "در حال حاضر نوبت نمی‌پذیرد" : label}</span>
+    </button>
+  );
+
+  // On phones the book button stays reachable above the bottom bar.
+  const stickyBook = canBook && (profileUser.role === "artist" || profileUser.role === "manager") && (
+    <>
+    {/* spacer so the last content isn't hidden behind the bar */}
+    <div className="lg:hidden h-16" aria-hidden />
+    <div className="lg:hidden fixed inset-x-0 z-30 px-4 pb-2 pt-2 bg-gradient-to-t from-[#F7F5F0] via-[#F7F5F0]/90 to-transparent" style={{ bottom: "calc(4.25rem + env(safe-area-inset-bottom))" }}>
+      {bookButton(profileUser.role === "manager" ? "رزرو نوبت در این سالن" : "رزرو نوبت با این آرتیست")}
+    </div>
+    </>
+  );
+  // Someone else's page: a way back (browser history, else the salon list).
+  const backLink = !isOwnProfile && (
+    <button
+      type="button"
+      onClick={() => (window.history.length > 1 ? window.history.back() : (window.location.hash = "#/feed"))}
+      className="inline-flex items-center gap-1.5 h-10 px-3 -mr-2 rounded-xl text-sm text-slate-600 hover:bg-white hover:text-slate-900 cursor-pointer"
+    >
+      <ChevronRight className="w-4 h-4" aria-hidden />
+      {currentUser.role === "client" || currentUser.id === "guest" ? "بازگشت به سالن‌ها" : "بازگشت"}
     </button>
   );
 
@@ -493,6 +515,7 @@ export default function UserProfile({
   if (profileUser.role === "manager" && (!isOwnProfile || viewingPublicSalon)) {
     return (
       <div className="space-y-4 text-right" dir="rtl">
+        {backLink}
         {isOwnProfile && viewingPublicSalon && (
           <div className="bg-amber-50 border border-amber-200 text-amber-800 p-3.5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-bold shadow-sm">
             <span>شما در حال مشاهده پیش‌نمایش صفحه عمومی سالن خود (آنطور که مشتریان می‌بینند) هستید.</span>
@@ -519,12 +542,14 @@ export default function UserProfile({
           }}
         />
         {bookingModal}
+        {stickyBook}
       </div>
     );
   }
 
   return (
     <div className="space-y-6 text-right" dir="rtl">
+      {backLink}
       {bookingModal}
 
       {/* Profile Cover & Header Banner */}
@@ -2134,6 +2159,7 @@ export default function UserProfile({
         </DialogShell>
       )}
 
+      {stickyBook}
     </div>
   );
 }

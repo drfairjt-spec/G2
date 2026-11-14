@@ -31,6 +31,19 @@ const MyEarnings = lazy(() => import("./components/MyEarnings"));
 const ArtistHomeFeed = lazy(() => import("./components/ArtistHomeFeed"));
 const CRMDashboard = lazy(() => import("./components/CRMDashboard"));
 
+const TABS: TabId[] = ["feed", "hiring", "leaderboard", "inbox", "profile", "assistant", "discount", "finance", "staff", "community", "crm"];
+
+/** "#/profile/u123" -> { tab: "profile", profileId: "u123" }; unknown -> null. */
+function parseRoute(hash: string): { tab: TabId; profileId?: string } | null {
+  const [tab, id] = hash.replace(/^#\/?/, "").split("/");
+  if (!TABS.includes(tab as TabId)) return null;
+  return { tab: tab as TabId, profileId: tab === "profile" && id ? decodeURIComponent(id) : undefined };
+}
+
+function routeHash(tab: TabId, profileId: string) {
+  return tab === "profile" ? `#/profile/${encodeURIComponent(profileId)}` : `#/${tab}`;
+}
+
 function safeLoadArray<T>(key: string, fallback: T[]): T[] {
   try {
     const saved = localStorage.getItem(key);
@@ -106,6 +119,9 @@ export default function App() {
 
   // Track the user whose profile is currently being inspected in the profile tab
   const [profileUser, setProfileUser] = useState<User>(() => {
+    const routed = parseRoute(window.location.hash);
+    const routedUser = routed?.profileId && allUsers.find(u => u.id === routed.profileId);
+    if (routedUser) return routedUser;
     const savedUserId = localStorage.getItem("legendin_logged_in_user_id");
     if (savedUserId) {
       const found = allUsers.find(u => u.id === savedUserId);
@@ -115,7 +131,29 @@ export default function App() {
   });
 
   // Navigation tab
-  const [activeTab, setActiveTab] = useState<TabId>(() => (currentUser ? defaultTabFor(currentUser.role) : "feed"));
+  const [activeTab, setActiveTab] = useState<TabId>(
+    () => parseRoute(window.location.hash)?.tab ?? (currentUser ? defaultTabFor(currentUser.role) : "feed")
+  );
+
+  // URL hash routing (#/inbox, #/profile/<id>): refresh keeps the screen and
+  // the browser back button walks back through screens.
+  useEffect(() => {
+    const want = routeHash(activeTab, profileUser.id);
+    if (window.location.hash !== want) window.location.hash = want;
+  }, [activeTab, profileUser.id]);
+  useEffect(() => {
+    const onHash = () => {
+      const r = parseRoute(window.location.hash);
+      if (!r) return;
+      if (r.profileId) {
+        const u = allUsers.find(x => x.id === r.profileId);
+        if (u) setProfileUser(u);
+      }
+      setActiveTab(r.tab);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, [allUsers]);
 
   // In-memory posts state
   const [posts, setPosts] = useState<Post[]>(() => safeLoadArray("legendin_posts", seedPosts));

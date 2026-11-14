@@ -27,7 +27,7 @@ Status key: [ ] open, [x] done, [~] partly done (see note).
 
 ## P3
 - [ ] 19. Artist profile: read-only by default with an edit toggle; one radar chart; chips that wrap
-- [ ] 20. Browsing flow: back to salons, URL hash routing so refresh and back work, sticky book button on mobile
+- [x] 20. Browsing flow: back to salons, URL hash routing so refresh and back work, sticky book button on mobile
 - [ ] 21. Discovery page: smaller hero, city filter and sort, cleaner cards
 - [x] 22. Community feed: comments collapsed until opened, labelled send button
 - [ ] 23. Auth modal: one header, one scroll area, clear sign-up path, numeric keyboards, demo logins only in development
