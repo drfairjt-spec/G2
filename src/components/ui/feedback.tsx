@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CheckCircle2, AlertCircle, Info, X, AlertTriangle } from "lucide-react";
+import { useDialogBehaviour } from "./Modal";
 
 /**
  * In-app feedback: toasts and a confirm dialog, replacing the browser's
@@ -95,21 +96,8 @@ function ConfirmView({ p }: { p: PendingConfirm }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const titleId = "confirm-dialog-title";
 
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
-    (p.input ? inputRef.current : confirmRef.current)?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeConfirm(p.input ? null : false);
-    };
-    document.addEventListener("keydown", onKey);
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = overflow;
-      previous?.focus?.();
-    };
-  }, [p]);
+  const formRef = useRef<HTMLFormElement>(null);
+  useDialogBehaviour(true, formRef, () => closeConfirm(p.input ? null : false));
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -119,12 +107,14 @@ function ConfirmView({ p }: { p: PendingConfirm }) {
   return (
     <div className="fixed inset-0 z-[120] bg-slate-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4" onMouseDown={e => { if (e.target === e.currentTarget) closeConfirm(p.input ? null : false); }}>
       <form
+        ref={formRef}
+        tabIndex={-1}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onSubmit={submit}
         dir="rtl"
-        className="bg-white w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl shadow-xl p-5 space-y-4 text-right animate-toast-in pb-safe"
+        className="bg-white w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl shadow-xl p-5 space-y-4 text-right animate-toast-in pb-safe outline-none"
       >
         <div className="flex items-start gap-3">
           <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${p.danger ? "bg-rose-50 text-rose-600" : "bg-primary-soft text-primary"}`}>
@@ -140,6 +130,7 @@ function ConfirmView({ p }: { p: PendingConfirm }) {
             <span className="text-xs font-medium text-slate-700">{p.input.label}</span>
             <input
               ref={inputRef}
+              data-autofocus
               value={value}
               onChange={e => setValue(e.target.value)}
               inputMode={p.input.inputMode}
@@ -151,6 +142,7 @@ function ConfirmView({ p }: { p: PendingConfirm }) {
         <div className="flex gap-2">
           <button
             ref={confirmRef}
+            {...(p.input ? {} : { "data-autofocus": true })}
             type="submit"
             className={`flex-1 h-11 rounded-xl text-sm font-bold text-white transition-colors ${p.danger ? "bg-rose-600 hover:bg-rose-700" : "bg-primary hover:bg-primary-hover"}`}
           >

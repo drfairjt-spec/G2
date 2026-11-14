@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { DialogShell } from "./ui/Modal";
 import {
   HeartHandshake, Users, TrendingUp, AlertTriangle, Repeat, Wallet, CalendarClock, Cake,
   RefreshCw, X, Send, Copy, Check, Phone, MessageSquare, StickyNote, Gift, Tag, Plus, Megaphone,
@@ -455,7 +456,7 @@ function CustomerDrawer({ clientId, onClose, onChanged }: { clientId: string; on
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-sm flex justify-start" onClick={onClose}>
+    <DialogShell onClose={onClose} label="پرونده مشتری" className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-sm flex justify-start">
       <div
         className="bg-[#F7F5F0] w-full max-w-xl h-full overflow-y-auto shadow-2xl animate-fade-in"
         dir="rtl"
@@ -682,7 +683,7 @@ function CustomerDrawer({ clientId, onClose, onChanged }: { clientId: string; on
           </div>
         )}
       </div>
-    </div>
+    </DialogShell>
   );
 }
 
@@ -743,7 +744,7 @@ function CampaignModal({ segments, counts, onClose, onSent }: { segments: Segmen
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
+    <DialogShell onClose={onClose} label="جزئیات مشتری" className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl p-5 space-y-4 animate-fade-in" dir="rtl" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-black text-slate-900 flex items-center gap-1.5"><Megaphone className="w-4 h-4 text-primary" /> کمپین هدفمند بر اساس بخش مشتری</h3>
@@ -785,6 +786,6 @@ function CampaignModal({ segments, counts, onClose, onSent }: { segments: Segmen
           <Send className="w-4 h-4" /> ارسال کمپین
         </button>
       </div>
-    </div>
+    </DialogShell>
   );
 }

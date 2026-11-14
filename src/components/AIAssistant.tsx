@@ -301,6 +301,7 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
       >
         <button
           type="submit"
+          aria-label="ارسال پیام"
           disabled={!input.trim() || isLoading}
           className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
             input.trim() && !isLoading

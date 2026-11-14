@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { DialogShell } from "./ui/Modal";
 import { User, Skill, PortfolioItem, Review, Post, Comment, UserRole, Transaction, HiringOffer, ClientRequest, LeaveRequest, JobApplication, DiscountedSlot, ColleagueMessage } from "../types";
 import { Award, Star, CheckCircle2, ShieldCheck, Sparkles, Plus, Image, Trash2, Calendar, Phone, Mail, ToggleLeft, ToggleRight, MapPin, Briefcase, MessageSquare, Heart, Send, Tag, AlertCircle, DollarSign, Inbox, Settings, Upload, Pencil, Search } from "lucide-react";
 import { toPersianDigits, formatToman, getCurrentJalaliDateString, formatRelativeTime } from "../utils/shamsi";
@@ -616,8 +617,12 @@ export default function UserProfile({
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-slate-600">پذیرش درخواست نوبت مشتری:</span>
                   <button 
+                    type="button"
+                    role="switch"
+                    aria-checked={!!profileUser.acceptingRequests}
+                    aria-label="پذیرش درخواست نوبت مشتری"
                     onClick={() => toggleAvailability("acceptingRequests")}
-                    className="text-slate-700 focus:outline-none"
+                    className="text-slate-700 rounded-lg"
                   >
                     {profileUser.acceptingRequests ? (
                       <ToggleRight className="w-8 h-8 text-primary shrink-0" />
@@ -631,8 +636,12 @@ export default function UserProfile({
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-slate-600">آماده به کار برای سالن‌ها:</span>
                     <button 
+                      type="button"
+                      role="switch"
+                      aria-checked={!!profileUser.openForHiring}
+                      aria-label="آماده به کار برای سالن‌ها"
                       onClick={() => toggleAvailability("openForHiring")}
-                      className="text-slate-700 focus:outline-none"
+                      className="text-slate-700 rounded-lg"
                     >
                       {profileUser.openForHiring ? (
                         <ToggleRight className="w-8 h-8 text-primary shrink-0" />
@@ -648,8 +657,12 @@ export default function UserProfile({
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-slate-600">در حال استخدام پرسنل:</span>
                       <button 
+                        type="button"
+                        role="switch"
+                        aria-checked={!!profileUser.openForHiring}
+                        aria-label="در حال استخدام پرسنل"
                         onClick={() => toggleAvailability("openForHiring")}
-                        className="text-slate-700 focus:outline-none"
+                        className="text-slate-700 rounded-lg"
                       >
                         {profileUser.openForHiring ? (
                           <ToggleRight className="w-8 h-8 text-primary shrink-0" />
@@ -1854,7 +1867,7 @@ export default function UserProfile({
 
       {/* Full Edit Profile Modal */}
       {isEditingProfile && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+        <DialogShell onClose={() => setIsEditingProfile(false)} label="ویرایش پروفایل" className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 flex flex-col">
             
             {/* Header */}
@@ -2129,12 +2142,12 @@ export default function UserProfile({
             </form>
 
           </div>
-        </div>
+        </DialogShell>
       )}
 
       {/* Lightbox for uploaded certificates */}
       {selectedDocUrlForLightbox && (
-        <div className="fixed inset-0 z-[100] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setSelectedDocUrlForLightbox(null)}>
+        <DialogShell onClose={() => setSelectedDocUrlForLightbox(null)} label="نمایش مدرک" className="fixed inset-0 z-[100] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
           <div className="relative max-w-4xl w-full flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
             <button
               onClick={() => setSelectedDocUrlForLightbox(null)}
@@ -2148,7 +2161,7 @@ export default function UserProfile({
               className="max-h-[80vh] object-contain rounded-2xl shadow-2xl border border-white/15"
             />
           </div>
-        </div>
+        </DialogShell>
       )}
 
     </div>

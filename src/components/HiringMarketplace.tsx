@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { DialogShell } from "./ui/Modal";
 import { User, Skill, HiringOffer, JobApplication } from "../types";
 import { Search, MapPin, Briefcase, Star, Filter, Send, Calendar, Clock, DollarSign, Sparkles, Check, ChevronDown, Award, Scale, Upload, FileText } from "lucide-react";
 import { toPersianDigits, formatToman, getCurrentJalaliDateString } from "../utils/shamsi";
@@ -369,7 +370,7 @@ export default function HiringMarketplace({
 
         {/* Modal for Job Application */}
         {selectedSalonForJobApp && (
-          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <DialogShell onClose={() => setSelectedSalonForJobApp(null)} label="درخواست همکاری" className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
             <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-5 border border-slate-100 shadow-2xl text-right animate-fade-in">
               <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
                 <img
@@ -501,7 +502,7 @@ export default function HiringMarketplace({
                 </div>
               </form>
             </div>
-          </div>
+          </DialogShell>
         )}
       </div>
     );
@@ -810,7 +811,7 @@ export default function HiringMarketplace({
 
       {/* --- MODAL 1: SEND HIRING OFFER (Manager -> Artist) --- */}
       {selectedArtistForOffer && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <DialogShell onClose={() => setSelectedArtistForOffer(null)} label="ارسال پیشنهاد همکاری" className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 border border-slate-100 shadow-xl text-right">
             <h3 className="text-sm font-bold text-slate-900">ارسال پیشنهاد استخدام و جذب نیرو</h3>
             <p className="text-xs text-slate-500">
@@ -868,7 +869,7 @@ export default function HiringMarketplace({
               </div>
             </form>
           </div>
-        </div>
+        </DialogShell>
       )}
 
     </div>

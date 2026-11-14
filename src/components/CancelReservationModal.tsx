@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { DialogShell } from "./ui/Modal";
 import { X, AlertTriangle, HelpCircle, CheckSquare, Square } from "lucide-react";
 import { ClientRequest, CancellationReasonCategory, CancellationDetails } from "../types";
 import { calculateCancellationFee } from "../utils/cancellationPolicy";
@@ -53,7 +54,7 @@ export default function CancelReservationModal({
     !acknowledged;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <DialogShell onClose={onClose} label="لغو نوبت" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
       <div 
         className="bg-white border border-slate-100 rounded-3xl p-6 w-full max-w-md shadow-2xl relative animate-fade-in text-right"
         dir="rtl"
@@ -211,6 +212,6 @@ export default function CancelReservationModal({
           </button>
         </div>
       </div>
-    </div>
+    </DialogShell>
   );
 }

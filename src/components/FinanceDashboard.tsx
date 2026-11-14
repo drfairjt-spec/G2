@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { DialogShell } from "./ui/Modal";
 import { User, Transaction, TransactionCategory, TransactionDirection } from "../types";
 import { jalaliToGregorian, toPersianDigits, formatToman } from "../utils/shamsi";
 import { calculateEmployeeBalance, EmployeeBalanceSummary } from "../utils/employeeBalance";
@@ -647,7 +648,7 @@ export default function FinanceDashboard({
 
       {/* Drill-down Employee Ledger Modal */}
       {detailStaff && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 font-sans" dir="rtl">
+        <DialogShell onClose={() => setDetailStaff(null)} label="دفتر حساب پرسنل" className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 font-sans">
           <div className="bg-white rounded-3xl w-full max-w-2xl border border-slate-100 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             
             {/* Modal Header */}
@@ -754,7 +755,7 @@ export default function FinanceDashboard({
             </div>
 
           </div>
-        </div>
+        </DialogShell>
       )}
 
     </div>

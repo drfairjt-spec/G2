@@ -16,24 +16,22 @@ interface ModalProps {
   footer?: React.ReactNode;
 }
 
-const SIZES = { sm: "sm:max-w-md", md: "sm:max-w-lg", lg: "sm:max-w-2xl", xl: "sm:max-w-4xl" };
-
 /**
- * Accessible dialog: rendered in a portal with role="dialog", a labelled
- * title, Escape and backdrop close, focus moved in and restored on close, a
- * simple focus trap and body scroll lock. A bottom sheet on phones.
+ * Dialog behaviour shared by Modal and DialogShell: focus moved in and
+ * restored on close, Escape closes, Tab stays inside, body scroll locked.
  */
-export default function Modal({ open = true, onClose, title, description, leading, size = "md", children, footer }: ModalProps) {
-  const panelRef = useRef<HTMLDivElement>(null);
-  const titleId = useId();
-  const descId = useId();
+/** Open dialogs, newest last: only the top one reacts to keys. */
+const dialogStack: object[] = [];
+
+export function useDialogBehaviour(open: boolean, panelRef: React.RefObject<HTMLElement | null>, onClose: () => void) {
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
-
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
     const panel = panelRef.current;
+    const token = {};
+    dialogStack.push(token);
     const focusables = () =>
       Array.from(panel?.querySelectorAll<HTMLElement>(
         'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -41,6 +39,7 @@ export default function Modal({ open = true, onClose, title, description, leadin
     (focusables().find(el => el.dataset.autofocus !== undefined) ?? panel)?.focus();
 
     const onKey = (e: KeyboardEvent) => {
+      if (dialogStack[dialogStack.length - 1] !== token) return;
       if (e.key === "Escape") {
         e.stopPropagation();
         onCloseRef.current();
@@ -58,10 +57,58 @@ export default function Modal({ open = true, onClose, title, description, leadin
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
+      dialogStack.splice(dialogStack.indexOf(token), 1);
       document.body.style.overflow = overflow;
       previous?.focus?.();
     };
   }, [open]);
+}
+
+/**
+ * Accessible wrapper for older overlays that keep their own panel markup:
+ * pass the overlay's classes; children are the panel. Gives role="dialog",
+ * Escape, backdrop close, focus trap and scroll lock.
+ */
+export function DialogShell({ onClose, label, className, children, closeOnBackdrop = true }: {
+  onClose: () => void;
+  /** Accessible name when the panel has no obvious heading. */
+  label: string;
+  className: string;
+  children: React.ReactNode;
+  closeOnBackdrop?: boolean;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useDialogBehaviour(true, ref, onClose);
+  return createPortal(
+    <div
+      ref={ref}
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
+      tabIndex={-1}
+      dir="rtl"
+      className={`${className} outline-none overflow-y-auto`}
+      onMouseDown={e => { if (closeOnBackdrop && e.target === e.currentTarget) onClose(); }}
+    >
+      {children}
+    </div>,
+    document.body,
+  );
+}
+
+const SIZES = { sm: "sm:max-w-md", md: "sm:max-w-lg", lg: "sm:max-w-2xl", xl: "sm:max-w-4xl" };
+
+/**
+ * Accessible dialog: rendered in a portal with role="dialog", a labelled
+ * title, Escape and backdrop close, focus moved in and restored on close, a
+ * simple focus trap and body scroll lock. A bottom sheet on phones.
+ */
+export default function Modal({ open = true, onClose, title, description, leading, size = "md", children, footer }: ModalProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const descId = useId();
+
+  useDialogBehaviour(open, panelRef, onClose);
 
   if (!open) return null;
   return createPortal(

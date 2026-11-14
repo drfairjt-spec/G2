@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { DialogShell } from "./ui/Modal";
 import { User, Transaction, LeaveRequest, ClientRequest, Service, StaffContract } from "../types";
 import { toPersianDigits, formatToman, getCurrentJalaliDateString } from "../utils/shamsi";
 import { calculateEmployeeBalance } from "../utils/employeeBalance";
@@ -1486,7 +1487,7 @@ export default function StaffManagement({
 
       {/* 4. MODAL: Payment / Settlement Transaction */}
       {paymentStaff && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <DialogShell onClose={() => setPaymentStaff(null)} label="پرداخت و تسویه" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-100 overflow-hidden text-right" dir="rtl">
             <div className="bg-gradient-to-l from-emerald-600 to-emerald-700 p-4 text-white flex items-center justify-between">
               <h3 className="text-sm font-black flex items-center gap-2">
@@ -1548,12 +1549,12 @@ export default function StaffManagement({
               </div>
             </form>
           </div>
-        </div>
+        </DialogShell>
       )}
 
       {/* 5. MODAL: Direct Leave Recording */}
       {leaveStaff && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <DialogShell onClose={() => setLeaveStaff(null)} label="ثبت مرخصی" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-100 overflow-hidden text-right" dir="rtl">
             <div className="bg-gradient-to-l from-slate-700 to-slate-800 p-4 text-white flex items-center justify-between">
               <h3 className="text-sm font-black flex items-center gap-2">
@@ -1625,12 +1626,12 @@ export default function StaffManagement({
               </div>
             </form>
           </div>
-        </div>
+        </DialogShell>
       )}
 
       {/* 6. MODAL: Edit Assigned Services */}
       {serviceStaff && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <DialogShell onClose={() => setServiceStaff(null)} label="خدمات پرسنل" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-100 overflow-hidden text-right" dir="rtl">
             <div className="bg-gradient-to-l from-primary to-primary-hover p-4 text-white flex items-center justify-between">
               <h3 className="text-sm font-black flex items-center gap-2">
@@ -1695,12 +1696,12 @@ export default function StaffManagement({
               </div>
             </form>
           </div>
-        </div>
+        </DialogShell>
       )}
 
       {/* 5. AUDIT LIGHTBOX MODAL */}
       {auditLightboxUrl && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in" dir="rtl">
+        <DialogShell onClose={() => setAuditLightboxUrl(null)} label="نمایش تصویر" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
           <div className="relative bg-white/5 rounded-2xl max-w-4xl w-full p-2 border border-white/10 flex flex-col items-center">
             <button
               onClick={() => setAuditLightboxUrl(null)}
@@ -1715,7 +1716,7 @@ export default function StaffManagement({
               className="max-h-[85vh] max-w-full rounded-xl object-contain shadow-2xl"
             />
           </div>
-        </div>
+        </DialogShell>
       )}
 
     </div>

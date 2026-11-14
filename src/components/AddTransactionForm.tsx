@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { DialogShell } from "./ui/Modal";
 import { User, Transaction, TransactionDirection, TransactionCategory } from "../types";
 import { PERSIAN_MONTHS, getCurrentJalaliDateString, toPersianDigits } from "../utils/shamsi";
 import { X, Calendar, DollarSign, User as UserIcon, FileText, Check } from "lucide-react";
@@ -98,7 +99,7 @@ export default function AddTransactionForm({ artists, salonId, onClose, onSubmit
   const activeCategories = direction === "income" ? incomeCategories : costCategories;
 
   return (
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 font-sans" dir="rtl">
+    <DialogShell onClose={onClose} label="ثبت تراکنش" className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 font-sans">
       <div className="bg-white rounded-3xl w-full max-w-lg border border-slate-100 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         
         {/* Header */}
@@ -307,6 +308,6 @@ export default function AddTransactionForm({ artists, salonId, onClose, onSubmit
 
         </form>
       </div>
-    </div>
+    </DialogShell>
   );
 }

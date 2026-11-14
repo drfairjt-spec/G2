@@ -11,7 +11,7 @@ Status key: [ ] open, [x] done, [~] partly done (see note).
 - [x] 5. Inline form validation and bound labels (BookingForm first; past days disabled in the date picker)
 - [x] 6. Type scale: nothing under 11px; lighter weights for body text
 - [~] 7. (tagline done; README, favicon/meta pending) Rebrand leftovers ("Aura" title, template README, job-network tagline shown to clients); self-host Vazirmatn; favicon and meta tags
-- [ ] 8. Keyboard and focus: visible focus ring, one accessible Modal (Escape, focus trap, scroll lock), aria-labels on icon-only buttons
+- [x] 8. Keyboard and focus: visible focus ring, one accessible Modal (Escape, focus trap, scroll lock), aria-labels on icon-only buttons
 
 ## P2
 - [~] 9. (tokens, primitives, shades done; adoption ongoing) Design tokens and shared primitives (Button, Card, Badge, Tabs); fix invalid Tailwind shades (`slate-150`, `rose-150`, ...)
@@ -29,7 +29,7 @@ Status key: [ ] open, [x] done, [~] partly done (see note).
 - [ ] 19. Artist profile: read-only by default with an edit toggle; one radar chart; chips that wrap
 - [ ] 20. Browsing flow: back to salons, URL hash routing so refresh and back work, sticky book button on mobile
 - [ ] 21. Discovery page: smaller hero, city filter and sort, cleaner cards
-- [ ] 22. Community feed: comments collapsed until opened, labelled send button
+- [x] 22. Community feed: comments collapsed until opened, labelled send button
 - [ ] 23. Auth modal: one header, one scroll area, clear sign-up path, numeric keyboards, demo logins only in development
 - [x] 24. Header: logout in an avatar menu with a confirm; reset-database button only in development
 

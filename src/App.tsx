@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { DialogShell } from "./components/ui/Modal";
 import { User, Post, HiringOffer, ClientRequest, LeaveRequest, JobApplication, Transaction, DiscountedSlot, ColleagueMessage } from "./types";
 import { seedUsers, seedPosts } from "./data";
 import CommunityFeed from "./components/CommunityFeed";
@@ -23,7 +24,7 @@ import {
 } from "lucide-react";
 import { toPersianDigits, formatToman } from "./utils/shamsi";
 import { calculateEmployeeBalance } from "./utils/employeeBalance";
-import { FeedbackHost, toast } from "./components/ui/feedback";
+import { FeedbackHost, toast, confirmDialog } from "./components/ui/feedback";
 import { DesktopNav, BottomNav, defaultTabFor, type TabId } from "./components/AppNav";
 import { AccountMenu } from "./components/AccountMenu";
 
@@ -417,59 +418,34 @@ export default function App() {
     setActiveTab(getDefaultTabForRole(loggedInUser.role));
   };
 
-  // State for beautiful, iframe-safe custom confirmation modal
-  const [appConfirm, setAppConfirm] = useState<{
-    isOpen: boolean;
-    title: string;
-    message: string;
-    onConfirm: () => void;
-    confirmText?: string;
-    cancelText?: string;
-    isDanger?: boolean;
-  } | null>(null);
 
-  const handleLogout = () => {
-    setAppConfirm({
-      isOpen: true,
-      title: "خروج از حساب کاربری",
-      message: "آیا برای خروج از حساب کاربری خود در لجندین مطمئن هستید؟",
-      onConfirm: () => {
-        // End the server session (httpOnly cookie) as well as the local cache.
-        apiFetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
-        localStorage.removeItem("legendin_logged_in_user_id");
-        setCurrentUser(null);
-        setAppConfirm(null);
-      },
-      confirmText: "خروج از حساب",
-      cancelText: "انصراف",
-      isDanger: true
+  const handleLogout = async () => {
+    const ok = await confirmDialog({
+      title: "خروج از حساب",
+      message: "از حساب کاربری خود خارج می‌شوید؟",
+      confirmLabel: "خروج",
+      danger: true,
     });
+    if (!ok) return;
+    // End the server session (httpOnly cookie) as well as the local cache.
+    apiFetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
+    localStorage.removeItem("legendin_logged_in_user_id");
+    setCurrentUser(null);
   };
 
   // RESET ALL SIMULATION DATA TO ORIGINAL SEED STATES
-  const handleResetData = () => {
-    setAppConfirm({
-      isOpen: true,
-      title: "بازنشانی اطلاعات برنامه",
-      message: "آیا تمایل دارید تمام وضعیت‌ها و فعالیت‌های ذخیره شده را پاک کرده و برنامه را به حالت اولیه بازگردانید؟ این کار اطلاعات محلی شما را بازنشانی می‌کند.",
-      onConfirm: () => {
-        apiFetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
-        localStorage.removeItem("legendin_users");
-        localStorage.removeItem("legendin_logged_in_user_id");
-        localStorage.removeItem("legendin_posts");
-        localStorage.removeItem("legendin_offers");
-        localStorage.removeItem("legendin_client_requests");
-        localStorage.removeItem("legendin_transactions");
-        localStorage.removeItem("legendin_leave_requests");
-        localStorage.removeItem("legendin_job_applications");
-        localStorage.removeItem("legendin_discounted_slots");
-        localStorage.removeItem("legendin_colleague_messages");
-        window.location.reload();
-      },
-      confirmText: "بله، پاکسازی کامل",
-      cancelText: "انصراف",
-      isDanger: true
+  const handleResetData = async () => {
+    const ok = await confirmDialog({
+      title: "بازنشانی داده‌های نمونه",
+      message: "همه داده‌های ذخیره‌شده در این مرورگر پاک و برنامه دوباره بارگذاری می‌شود.",
+      confirmLabel: "بازنشانی",
+      danger: true,
     });
+    if (!ok) return;
+    apiFetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
+    ["users", "logged_in_user_id", "posts", "offers", "client_requests", "transactions", "leave_requests", "job_applications", "discounted_slots", "colleague_messages"]
+      .forEach(k => localStorage.removeItem(`legendin_${k}`));
+    window.location.reload();
   };
 
   // 1. HEADER & GUEST REDIRECTS FOR GUEST USER STATE - RENDER RESPONSIVE INTERFACE DIRECTLY
@@ -1073,7 +1049,7 @@ export default function App() {
       {/* BEAUTIFUL AUTHENTICATION MODAL (Popup AuthPage) */}
       {/* ========================================================= */}
       {isAuthModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-xs animate-fade-in text-right" dir="rtl">
+        <DialogShell onClose={() => setIsAuthModalOpen(false)} label="ورود و عضویت" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-xs animate-fade-in text-right">
           <div className="relative bg-white rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl border border-slate-100 max-h-[92vh] flex flex-col">
             
             {/* Modal Header */}
@@ -1118,46 +1094,11 @@ export default function App() {
             </div>
 
           </div>
-        </div>
+        </DialogShell>
       )}
 
       {/* Beautiful, iframe-safe Custom App Confirmation Modal */}
       <FeedbackHost />
-      {appConfirm && appConfirm.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-xs animate-fade-in text-right" dir="rtl">
-          <div className="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl border border-slate-100 p-6 space-y-5 animate-scale-up">
-            <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${appConfirm.isDanger ? 'bg-rose-50 text-rose-600' : 'bg-primary/10 text-primary'}`}>
-                <AlertTriangle className="w-5 h-5" />
-              </div>
-              <h3 className="text-xs font-bold text-slate-800">{appConfirm.title}</h3>
-            </div>
-            
-            <p className="text-xs text-slate-600 leading-relaxed font-medium">
-              {appConfirm.message}
-            </p>
-
-            <div className="flex gap-3 pt-2">
-              <button
-                onClick={appConfirm.onConfirm}
-                className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm active:scale-95 ${
-                  appConfirm.isDanger 
-                    ? 'bg-rose-600 hover:bg-rose-700 text-white' 
-                    : 'bg-primary hover:bg-primary-hover text-white'
-                }`}
-              >
-                {appConfirm.confirmText || "تایید"}
-              </button>
-              <button
-                onClick={() => setAppConfirm(null)}
-                className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 rounded-xl transition-all cursor-pointer active:scale-95"
-              >
-                {appConfirm.cancelText || "انصراف"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
     </div>
   );

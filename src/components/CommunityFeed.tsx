@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { DialogShell } from "./ui/Modal";
 import { Post, Comment, User, UserRole, ColleagueMessage } from "../types";
 import { MessageSquare, Heart, Send, Tag, Image, Sparkles, AlertCircle, Compass, Scissors, Layers, MapPin, Briefcase, Award, ShieldCheck, Star, Users, Phone, Calendar, ArrowLeft, Mail, Upload } from "lucide-react";
 import { toPersianDigits, getCurrentJalaliDateString, formatRelativeTime } from "../utils/shamsi";
@@ -534,15 +535,16 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                         }`}
                       >
                         <MessageSquare className="w-4 h-4" />
-                        <span>{isExpanded ? "بستن دیدگاه‌ها" : "دیدگاه‌ها"}</span>
+                        <span>{isExpanded ? "بستن دیدگاه‌ها" : post.comments.length > 0 ? `دیدگاه‌ها (${toPersianDigits(post.comments.length)})` : "دیدگاه بنویسید"}</span>
                       </button>
                     </div>
 
-                    {/* Threaded Comments Section */}
+                    {/* Threaded Comments Section: collapsed until opened */}
+                    {isExpanded && (
                     <div className="bg-slate-50/50 rounded-xl p-3.5 space-y-4 border border-slate-100/50">
                       {post.comments.length > 0 ? (
                         <div className="space-y-3.5">
-                          {(isExpanded ? post.comments : post.comments.slice(0, 1)).map((comment) => {
+                          {post.comments.map((comment) => {
                             const cBadge = getRoleBadge(comment.authorRole);
                             const isCommentLikedByMe = comment.likedBy.includes(currentUser.id);
 
@@ -599,21 +601,6 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                               </div>
                             );
                           })}
-
-                          {post.comments.length > 1 && (
-                            <button
-                              type="button"
-                              onClick={() => toggleComments(post.id)}
-                              className="w-full text-center py-2 text-xs font-bold text-primary hover:text-primary-hover bg-white border border-slate-100 rounded-xl transition-all hover:bg-slate-50 cursor-pointer flex items-center justify-center gap-1.5 mt-2 shadow-3xs"
-                            >
-                              <MessageSquare className="w-3.5 h-3.5" />
-                              {isExpanded ? (
-                                "بستن دیدگاه‌های اضافی"
-                              ) : (
-                                `مشاهده تمام دیدگاه‌ها (نمایش ${toPersianDigits(post.comments.length - 1)} دیدگاه دیگر)`
-                              )}
-                            </button>
-                          )}
                         </div>
                       ) : (
                         <p className="text-xs text-slate-400 text-center font-bold">اولین نفری باشید که دیدگاهی ثبت می‌کند...</p>
@@ -626,6 +613,8 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                       >
                         <input
                           type="text"
+                          aria-label="متن دیدگاه"
+                          autoFocus
                           value={commentInputs[post.id] || ""}
                           onChange={(e) => setCommentInputs({ ...commentInputs, [post.id]: e.target.value })}
                           placeholder="دیدگاه خود را بنویسید..."
@@ -634,12 +623,14 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                         <button
                           type="submit"
                           disabled={!(commentInputs[post.id] || "").trim()}
-                          className="p-2 bg-primary hover:bg-primary-hover disabled:opacity-50 text-white rounded-xl transition-all shadow-sm shrink-0 cursor-pointer"
+                          className="h-10 px-3.5 bg-primary hover:bg-primary-hover disabled:opacity-50 text-white text-xs font-bold rounded-xl transition-colors shrink-0 cursor-pointer flex items-center gap-1.5"
                         >
-                          <Send className="w-3.5 h-3.5 transform -rotate-45" />
+                          <Send className="w-4 h-4" aria-hidden />
+                          ارسال
                         </button>
                       </form>
                     </div>
+                    )}
 
                   </div>
                 );
@@ -969,7 +960,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
 
       {/* Compose Colleague Message Modal */}
       {activeMessageRecipient && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <DialogShell onClose={() => setActiveMessageRecipient(null)} label="ارسال پیام به همکار" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-100 overflow-hidden text-right" dir="rtl">
             <div className="bg-gradient-to-l from-primary to-primary-hover p-4 text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -1038,7 +1029,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
               </div>
             </form>
           </div>
-        </div>
+        </DialogShell>
       )}
 
     </div>
