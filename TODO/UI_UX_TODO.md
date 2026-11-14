@@ -4,7 +4,7 @@ Source: frontend audit of 2026-11-14 (desktop 1280px and mobile 390px, as guest,
 Status key: [ ] open, [x] done, [~] partly done (see note).
 
 ## P1 — do first
-- [ ] 1. Fix horizontal overflow on mobile (client home 752px wide in a 390px viewport; finance 443px; `.no-scrollbar` used but never defined)
+- [x] 1. Fix horizontal overflow on mobile (client home 752px wide in a 390px viewport; finance 443px; `.no-scrollbar` used but never defined)
 - [x] 2. Every role can reach its bookings: manager inbox in the mobile nav; non-VIP clients get "نوبت‌های من" (messaging stays VIP); pending-requests row in the sidebar is clickable
 - [x] 3. Navigation: one config per role, at most 5 primary items plus "بیشتر", no English in labels, separate icons for home and forum, 11px labels, 48px touch targets, safe-area padding, manager lands on their business
 - [x] 4. Replace 72 `alert()`, 2 `confirm()` and 1 `prompt()` with toasts and one confirm dialog

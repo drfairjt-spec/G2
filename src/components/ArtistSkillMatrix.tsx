@@ -133,7 +133,7 @@ export default function ArtistSkillMatrix({ currentUser, artists = [], selectedA
         </div>
       </div>
 
-      <div className="grid md:grid-cols-12 gap-5 items-center">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
         {/* Radar Chart Panel */}
         <div className="md:col-span-7 flex justify-center items-center h-64 relative select-none">
           <ResponsiveContainer width="100%" height="100%">

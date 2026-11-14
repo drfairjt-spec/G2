@@ -70,7 +70,7 @@ export default function MyEarnings({
       </div>
 
       {/* KPI Cards */}
-      <div className="grid sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         
         {/* Card 1: Monthly Generated Income */}
         <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-3xs flex items-center gap-4">
@@ -112,7 +112,7 @@ export default function MyEarnings({
       </div>
 
       {/* Contract & Ledger Area */}
-      <div className="grid lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Ledger: Personal transaction list */}
         <div className="lg:col-span-2 bg-white border border-slate-200/80 rounded-2xl p-5 shadow-3xs space-y-4">

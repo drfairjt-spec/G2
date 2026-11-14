@@ -707,72 +707,45 @@ export default function RequestsInbox({
       {/* VIEW FOR SALON MANAGER */}
       {currentUser.role === "manager" && (
         <div className="space-y-6">
-          {/* Manager Tabs */}
-          <div className="flex border border-slate-200 bg-white p-1.5 rounded-2xl gap-1.5 shadow-2xs">
-            <button
-              onClick={() => setActiveManagerTab("bookings")}
-              className={`flex-1 text-center py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                activeManagerTab === "bookings"
-                  ? "bg-primary text-white shadow-xs font-bold"
-                  : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
-              }`}
-            >
-              <Calendar className="w-4 h-4" />
-              <span>نوبت‌های مراجعین ({toPersianDigits(managerIncomingRequests.length)})</span>
-            </button>
-            <button
-              onClick={() => setActiveManagerTab("hiring")}
-              className={`flex-1 text-center py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                activeManagerTab === "hiring"
-                  ? "bg-primary text-white shadow-xs font-bold"
-                  : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
-              }`}
-            >
-              <ArrowUpRight className="w-4 h-4" />
-              <span>پیشنهادهای استخدام سالن ({toPersianDigits(managerOutgoingOffers.length)})</span>
-            </button>
-            <button
-              onClick={() => setActiveManagerTab("applications")}
-              className={`flex-1 text-center py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                activeManagerTab === "applications"
-                  ? "bg-primary text-white shadow-xs font-bold"
-                  : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
-              }`}
-            >
-              <UserCheck className="w-4 h-4" />
-              <span>درخواست‌های همکاری آرتیست‌ها ({toPersianDigits(managerJobApplications.length)})</span>
-            </button>
-            <button
-              onClick={() => setActiveManagerTab("leaves")}
-              className={`flex-1 text-center py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                activeManagerTab === "leaves"
-                  ? "bg-primary text-white shadow-xs font-bold"
-                  : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
-              }`}
-            >
-              <CalendarRange className="w-4 h-4" />
-              <span>مرخصی پرسنل ({toPersianDigits(leaveRequests.length)})</span>
-            </button>
-            <button
-              onClick={() => setActiveManagerTab("colleague_messages")}
-              className={`flex-1 text-center py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                activeManagerTab === "colleague_messages"
-                  ? "bg-primary text-white shadow-xs font-bold"
-                  : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
-              }`}
-            >
-              <Mail className="w-4 h-4" />
-              <span>
-                {currentUser?.email === "fair.blizz@gmail.com"
-                  ? `پایش مکاتبات سالن‌ها (${toPersianDigits(colleagueMessages.length)})`
-                  : `مکاتبات بین‌سالنی (${toPersianDigits(colleagueMessages.filter(m => m.senderId === currentUser.id || m.receiverId === currentUser.id).length)})`}
-              </span>
-            </button>
+          {/* Manager Tabs: short labels, scrolls sideways on phones instead of overflowing */}
+          <div role="tablist" aria-label="بخش‌های صندوق" className="flex border border-slate-200 bg-white p-1.5 rounded-2xl gap-1.5 shadow-2xs overflow-x-auto no-scrollbar">
+            {([
+              { id: "bookings", label: "نوبت‌ها", icon: Calendar, n: managerIncomingRequests.length },
+              { id: "hiring", label: "پیشنهاد استخدام", icon: ArrowUpRight, n: managerOutgoingOffers.length },
+              { id: "applications", label: "درخواست همکاری", icon: UserCheck, n: managerJobApplications.length },
+              { id: "leaves", label: "مرخصی", icon: CalendarRange, n: leaveRequests.length },
+              {
+                id: "colleague_messages",
+                label: currentUser?.email === "fair.blizz@gmail.com" ? "پایش مکاتبات" : "مکاتبات",
+                icon: Mail,
+                n: currentUser?.email === "fair.blizz@gmail.com"
+                  ? colleagueMessages.length
+                  : colleagueMessages.filter(m => m.senderId === currentUser.id || m.receiverId === currentUser.id).length,
+              },
+            ] as const).map(t => (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={activeManagerTab === t.id}
+                onClick={() => setActiveManagerTab(t.id)}
+                className={`flex-1 shrink-0 whitespace-nowrap text-center h-11 px-3 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+                  activeManagerTab === t.id
+                    ? "bg-primary text-white shadow-xs"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                }`}
+              >
+                <t.icon className="w-4 h-4" />
+                <span>{t.label}</span>
+                <span className={`min-w-5 h-5 px-1 rounded-full text-caption flex items-center justify-center ${activeManagerTab === t.id ? "bg-white/20" : "bg-slate-100 text-slate-600"}`}>
+                  {toPersianDigits(t.n)}
+                </span>
+              </button>
+            ))}
           </div>
 
-          {/* Tab 1: Bookings (Grid of calendar and list) */}
           {activeManagerTab === "bookings" && (
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
                   <h3 className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
@@ -878,7 +851,7 @@ export default function RequestsInbox({
                 پیشنهادهای استخدامی ارسالی شما به آرتیست‌ها ({toPersianDigits(managerOutgoingOffers.length)})
               </h3>
 
-              <div className="grid md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {managerOutgoingOffers.length > 0 ? (
                   managerOutgoingOffers.map((offer) => (
                     <div key={offer.id} className="bg-white border border-slate-100 rounded-2xl p-4.5 shadow-2xs space-y-3">
@@ -910,7 +883,7 @@ export default function RequestsInbox({
                 درخواست‌های پیوستن همکاران زیبایی به سالن شما ({toPersianDigits(managerJobApplications.length)})
               </h3>
 
-              <div className="grid md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {managerJobApplications.length > 0 ? (
                   managerJobApplications.map((app) => {
                     const applicantUser = allUsers.find(u => u.id === app.applicantId);
@@ -1055,7 +1028,7 @@ export default function RequestsInbox({
                 درخواست‌های ثبت مرخصی و تعطیلات کادر سالن ({toPersianDigits(leaveRequests.length)})
               </h3>
 
-              <div className="grid md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {leaveRequests.length > 0 ? (
                   leaveRequests.map((lr) => {
                     const staff = allUsers.find(u => u.id === lr.staffId);
@@ -1334,7 +1307,7 @@ export default function RequestsInbox({
 
       {/* VIEW FOR ARTISTS */}
       {currentUser.role === "artist" && (
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Incoming: Recruiter Hiring Offers */}
           <div className="space-y-4">
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
@@ -1485,7 +1458,7 @@ export default function RequestsInbox({
             درخواست‌های نوبت ارسالی شما به متخصصین زیبایی و سالن‌ها ({toPersianDigits(clientOutgoingRequests.length)})
           </h3>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {clientOutgoingRequests.length > 0 ? (
               clientOutgoingRequests.map((req) => (
                 <div key={req.id} className="bg-white border border-slate-100 rounded-2xl p-4.5 shadow-sm space-y-3.5 flex flex-col justify-between">

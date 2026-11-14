@@ -826,7 +826,7 @@ export default function UserProfile({
       )}
 
       {/* Grid Layout - Details & Profile Strength */}
-      <div className={`grid lg:grid-cols-3 gap-6 ${(profileTab === "finance" || profileTab === "inbox") ? "hidden" : ""}`}>
+      <div className={`grid grid-cols-1 lg:grid-cols-3 gap-6 ${(profileTab ==="finance" || profileTab === "inbox") ? "hidden" : ""}`}>
         
         {/* RIGHT COLUMN: Profile details, Bio, Skills */}
         <div className="lg:col-span-2 space-y-6">
@@ -917,7 +917,7 @@ export default function UserProfile({
 
                   <div className="space-y-3">
                     <p className="text-xs font-bold text-slate-700">دسترسی‌های خودکار مرتبط با اشتراک VIP در کل برنامه:</p>
-                    <div className="grid sm:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div className={`p-3.5 rounded-xl border flex flex-col gap-1.5 ${
                         profileUser.isVip ? "bg-amber-50/60 border-amber-200 text-slate-900" : "bg-slate-50 border-slate-200 text-slate-500"
                       }`}>
@@ -1151,7 +1151,7 @@ export default function UserProfile({
                   {/* Add Portfolio Form */}
                   {canEditProfile && showAddPortfolio && (
                     <form onSubmit={handleAddPortfolioItem} className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
-                      <div className="grid sm:grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label className="block text-xs text-slate-400 font-bold mb-1">عنوان اثر:</label>
                           <input
@@ -1206,7 +1206,7 @@ export default function UserProfile({
                   )}
 
                   {/* Photo grid */}
-                  <div className="grid sm:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {profileUser.portfolio && profileUser.portfolio.length > 0 ? (
                       profileUser.portfolio.map((item) => (
                         <div 
@@ -1265,7 +1265,7 @@ export default function UserProfile({
                   {/* Standard Text Certifications */}
                   <div className="space-y-3">
                     <h4 className="text-xs font-bold text-slate-500">لیست گواهینامه‌ها و سوابق:</h4>
-                    <ul className="grid sm:grid-cols-2 gap-2">
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {profileUser.certifications && profileUser.certifications.length > 0 ? (
                         profileUser.certifications.map((cert, idx) => (
                           <li 
@@ -1319,7 +1319,7 @@ export default function UserProfile({
                         <Upload className="w-4 h-4 text-indigo-600" />
                         آپلود فایل تصویری گواهینامه برای تایید پلتفرم
                       </h4>
-                      <div className="grid sm:grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="space-y-1">
                           <label className="block text-xs text-indigo-950 font-bold">عنوان گواهینامه آموزشی:</label>
                           <input
@@ -1369,7 +1369,7 @@ export default function UserProfile({
                     <h4 className="text-xs font-bold text-slate-500">مدارک و گواهینامه‌های تصویری (احراز صلاحیت):</h4>
                     
                     {profileUser.uploadedCertificates && profileUser.uploadedCertificates.length > 0 ? (
-                      <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
                         {profileUser.uploadedCertificates.map((doc) => (
                           <div 
                             key={doc.id} 

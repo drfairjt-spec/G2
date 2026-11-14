@@ -83,7 +83,7 @@ export default function Leaderboard({ allUsers = [], onSelectArtist, onChangeTab
       </div>
 
       {/* Gamification Badges Explainer */}
-      <div className="grid sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="bg-white border border-indigo-100 rounded-xl p-3 space-y-1.5 text-right">
           <div className="flex items-center gap-1.5 text-indigo-700">
             <CheckCircle className="w-3.5 h-3.5" />

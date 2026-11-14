@@ -102,7 +102,7 @@ export default function ArtistSkillRadar({
           )}
         </div>
       ) : (
-        <div className="grid md:grid-cols-12 gap-5 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
           
           {/* Radar Chart Visualizer */}
           <div className="md:col-span-7 flex justify-center items-center h-64 relative select-none">

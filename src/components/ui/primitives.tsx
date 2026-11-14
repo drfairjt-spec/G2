@@ -90,7 +90,7 @@ export function ScreenSkeleton() {
   return (
     <div className="space-y-4" role="status" aria-label="در حال بارگذاری">
       <Skeleton className="h-28" />
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Skeleton className="h-40" />
         <Skeleton className="h-40" />
       </div>

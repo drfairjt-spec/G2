@@ -653,7 +653,7 @@ export default function HiringMarketplace({
       </div>
 
       {/* Artists Directory Grid */}
-      <div className="grid md:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {rankedArtists.length > 0 ? (
           rankedArtists.map((artist, index) => {
             const badges = getArtistBadges(artist);
