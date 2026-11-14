@@ -26,7 +26,7 @@ Status key: [ ] open, [x] done, [~] partly done (see note).
 - [x] 18. Staff, finance and discount card polish (action overflow menu, chart axes in RTL, discount card shows artist and salon)
 
 ## P3
-- [ ] 19. Artist profile: read-only by default with an edit toggle; one radar chart; chips that wrap
+- [x] 19. Artist profile: read-only by default with an edit toggle; one radar chart; chips that wrap
 - [x] 20. Browsing flow: back to salons, URL hash routing so refresh and back work, sticky book button on mobile
 - [x] 21. Discovery page: smaller hero, city filter and sort, cleaner cards
 - [x] 22. Community feed: comments collapsed until opened, labelled send button

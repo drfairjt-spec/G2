@@ -1,9 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { DialogShell } from "./ui/Modal";
 import { User, Skill, PortfolioItem, Review, Post, Comment, UserRole, Transaction, HiringOffer, ClientRequest, LeaveRequest, JobApplication, DiscountedSlot, ColleagueMessage } from "../types";
-import { ChevronRight, Award, Star, CheckCircle2, ShieldCheck, Sparkles, Plus, Image, Trash2, Calendar, Phone, Mail, ToggleLeft, ToggleRight, MapPin, Briefcase, MessageSquare, Heart, Send, Tag, AlertCircle, DollarSign, Inbox, Settings, Upload, Pencil, Search } from "lucide-react";
+import { Check, ChevronRight, Award, Star, CheckCircle2, ShieldCheck, Sparkles, Plus, Image, Trash2, Calendar, Phone, Mail, ToggleLeft, ToggleRight, MapPin, Briefcase, MessageSquare, Heart, Send, Tag, AlertCircle, DollarSign, Inbox, Settings, Upload, Pencil, Search } from "lucide-react";
 import { toPersianDigits, formatToman, getCurrentJalaliDateString, formatRelativeTime } from "../utils/shamsi";
-import ArtistSkillMatrix from "./ArtistSkillMatrix";
 import ArtistSkillRadar from "./ArtistSkillRadar";
 import FinanceDashboard from "./FinanceDashboard";
 import RequestsInbox from "./RequestsInbox";
@@ -115,7 +114,10 @@ export default function UserProfile({
   // Only the account itself edits its profile (bio, skills, portfolio, ...).
   // A manager changes their staff's contract, services and certificates from
   // the staff screen; the server would silently drop anything else.
-  const canEditProfile = isOwnProfile;
+  // Own profile opens read-only; editing controls appear after "ویرایش".
+  const [editMode, setEditMode] = useState(false);
+  useEffect(() => setEditMode(false), [profileUser.id]);
+  const canEditProfile = isOwnProfile && editMode;
   const [viewingPublicSalon, setViewingPublicSalon] = useState(false);
   // Clients (and guests, who are asked to sign in) book an artist or a salon from its page.
   const [isBooking, setIsBooking] = useState(false);
@@ -560,11 +562,17 @@ export default function UserProfile({
             alt="Cover"
             className="w-full h-full object-cover opacity-85"
           />
-          {canEditProfile && (
-            <div className="absolute top-3.5 left-3.5 pointer-events-none">
-              <span className="pointer-events-auto bg-slate-900/70 text-white text-xs font-bold px-3 py-1.5 rounded-full backdrop-blur-xs shadow-xs">
-                {isOwnProfile ? "پروفایل کاربری اختصاصی شما" : "پنل مدیریت مشخصات همکار"}
-              </span>
+          {isOwnProfile && (
+            <div className="absolute top-3 left-3">
+              <button
+                type="button"
+                aria-pressed={editMode}
+                onClick={() => setEditMode(m => !m)}
+                className={`h-10 px-4 rounded-xl text-sm font-bold shadow-sm flex items-center gap-1.5 cursor-pointer ${editMode ? "bg-primary text-white" : "bg-white/95 text-slate-800 hover:bg-white"}`}
+              >
+                {editMode ? <Check className="w-4 h-4" aria-hidden /> : <Pencil className="w-4 h-4" aria-hidden />}
+                {editMode ? "پایان ویرایش" : "ویرایش پروفایل"}
+              </button>
             </div>
           )}
         </div>
@@ -636,7 +644,7 @@ export default function UserProfile({
             </div>
 
             {/* Quick Toggle Settings for Profile */}
-            {canEditProfile && profileUser.role !== "client" && (
+            {isOwnProfile && profileUser.role !== "client" && (
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 text-xs font-bold self-stretch md:self-auto min-w-[200px]">
                 <p className="text-xs text-slate-400 pb-1.5 border-b border-slate-200">تنظیمات در دسترس پلتفرم:</p>
                 
@@ -1050,15 +1058,6 @@ export default function UserProfile({
                     </div>
                   )}
                 </div>
-              )}
-
-              {/* Technical Radar Chart Matrix for Artists */}
-              {profileUser.role === "artist" && (
-                <ArtistSkillMatrix
-                  currentUser={currentUser}
-                  artists={(allUsers || []).filter(u => u.role === "artist")}
-                  selectedArtistId={profileUser.id}
-                />
               )}
 
               {/* Specialities / Skills */}
@@ -1761,7 +1760,7 @@ export default function UserProfile({
         <div className="space-y-6">
           
           {/* Strength meter checklist (résumé: not for clients) */}
-          {canEditProfile && profileUser.role !== "client" && (
+          {isOwnProfile && profileUser.role !== "client" && (
             <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
               <div className="flex items-center gap-1.5">
                 <Sparkles className="w-5 h-5 text-amber-500" />
