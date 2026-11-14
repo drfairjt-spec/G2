@@ -187,7 +187,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
         </div>
       ) : (
         <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-          {shownSalons.map((salon) => {
+          {shownSalons.map((salon, index) => {
             const salonArtists = artists.filter(a => a.managerId === salon.id);
             const reviewsCount = salon.reviews?.length || 0;
             const categories = Array.from(new Set(salonArtists.flatMap(a => a.skills?.map(s => s.category) || []))).slice(0, 3);
@@ -200,7 +200,15 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
                   className="group w-full text-right bg-white rounded-2xl border border-slate-200 hover:border-primary/40 hover:shadow-md transition-all overflow-hidden cursor-pointer"
                 >
                   <div className="relative h-36 sm:h-40 bg-slate-100">
-                    <img loading="lazy" decoding="async" src={salon.coverImage} alt="" className="w-full h-full object-cover" />
+                    {/* The first covers are above the fold (LCP): load them eagerly. */}
+                    <img
+                      loading={index < 2 ? "eager" : "lazy"}
+                      fetchPriority={index < 2 ? "high" : "auto"}
+                      decoding="async"
+                      src={salon.coverImage}
+                      alt=""
+                      className="w-full h-full object-cover"
+                    />
                     {salon.openForHiring && (currentUser.role === "artist" || currentUser.role === "manager") && (
                       <span className="absolute top-3 right-3 bg-emerald-600 text-white text-caption font-bold px-2.5 py-1 rounded-full">در حال جذب نیرو</span>
                     )}
