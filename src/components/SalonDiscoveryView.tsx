@@ -43,10 +43,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
 
     return salons.filter(salon => {
       // Find artists belonging to this salon
-      const salonArtists = artists.filter(a =>
-        a.managerId === salon.id ||
-        (salon.salonName && a.salonName && (a.salonName.includes(salon.salonName) || salon.salonName.includes(a.salonName)))
-      );
+      const salonArtists = artists.filter(a => a.managerId === salon.id);
 
       // Check category filter
       if (selectedCategory !== "همه خدمات") {
@@ -209,10 +206,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
           {filteredSalons.map((salon) => {
             // Find artists for this salon
-            const salonArtists = artists.filter(a =>
-              a.managerId === salon.id ||
-              (salon.salonName && a.salonName && (a.salonName.includes(salon.salonName) || salon.salonName.includes(a.salonName)))
-            );
+            const salonArtists = artists.filter(a => a.managerId === salon.id);
 
             // Independent salon rating
             const salonRating = salon.rating || 4.85;

@@ -4,6 +4,8 @@ import { Search, MapPin, Briefcase, Star, Filter, Send, Calendar, Clock, DollarS
 import { toPersianDigits, formatToman, isShamsiWeekend, getCurrentJalaliDateString } from "../utils/shamsi";
 import ArtistComparisonView from "./ArtistComparisonView";
 import PersianDatePicker from "./PersianDatePicker";
+import { serverAction } from "../utils/api";
+import { uploadFile } from "../utils/uploadFile";
 
 const TIME_SLOTS = ["09:00", "10:30", "12:00", "13:30", "15:00", "16:30", "18:00", "19:30"];
 
@@ -17,7 +19,6 @@ interface HiringMarketplaceProps {
   onAddClientRequest: (request: ClientRequest) => void;
   /** Taken slots from /api/booked-slots; other clients' bookings are not sent to this browser. */
   bookedSlots?: { targetId: string; preferredDate: string; preferredTime: string }[];
-  onAddJobApplication?: (application: JobApplication) => void;
 }
 
 const CITIES = ["همه شهرهای ایران", "تهران", "اصفهان", "شیراز", "مشهد"];
@@ -31,7 +32,6 @@ export default function HiringMarketplace({
   clientRequests = [],
   onAddClientRequest,
   bookedSlots = [],
-  onAddJobApplication
 }: HiringMarketplaceProps) {
   // Filters
   const [searchTerm, setSearchTerm] = useState("");
@@ -60,42 +60,51 @@ export default function HiringMarketplace({
   const [jobAppPhone, setJobAppPhone] = useState(currentUser.phone || "");
   const [jobAppResume, setJobAppResume] = useState("");
   const [jobAppMessage, setJobAppMessage] = useState("");
-  const [jobAppFile, setJobAppFile] = useState<{ name: string; url: string; size?: string } | null>(null);
+  const [jobAppFile, setJobAppFile] = useState<{ name: string; file: File; size?: string } | null>(null);
+  const [isSendingJobApp, setIsSendingJobApp] = useState(false);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
 
   const handleFileSelect = (file?: File) => {
     if (!file) return;
-    const url = URL.createObjectURL(file);
+    if (!["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      alert("فقط فایل PDF یا تصویر (JPG، PNG، WEBP) قابل ارسال است.");
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      alert("حجم فایل رزومه باید کمتر از ۸ مگابایت باشد.");
+      return;
+    }
     const sizeMb = (file.size / (1024 * 1024)).toFixed(2) + " MB";
-    setJobAppFile({ name: file.name, url, size: sizeMb });
+    setJobAppFile({ name: file.name, file, size: sizeMb });
   };
 
-  const handleSendJobApplication = (e: React.FormEvent) => {
+  const handleSendJobApplication = async (e: React.FormEvent) => {
     e.preventDefault();
     if (currentUser.id === "guest") {
       alert("کاربر گرامی، برای ارسال درخواست استخدام ابتدا باید وارد حساب کاربری خود شوید یا ثبت‌نام کنید.");
       return;
     }
-    if (!selectedSalonForJobApp) return;
+    if (!selectedSalonForJobApp || isSendingJobApp) return;
 
-    const newApp: JobApplication = {
-      id: "app-" + Math.random().toString(36).substr(2, 9),
-      applicantId: currentUser.id,
-      applicantName: currentUser.name,
-      applicantPhone: jobAppPhone,
-      positionTitle: selectedSalonForJobApp.openingTitle || "متقاضی همکاری در سالن",
-      resumeSummary: jobAppResume,
-      resumeFileUrl: jobAppFile?.url,
-      resumeFileName: jobAppFile?.name,
-      resumeFileSize: jobAppFile?.size,
-      salonId: selectedSalonForJobApp.salon.id,
-      message: jobAppMessage,
-      status: "pending",
-      createdAt: getCurrentJalaliDateString()
-    };
-
-    if (onAddJobApplication) {
-      onAddJobApplication(newApp);
+    setIsSendingJobApp(true);
+    try {
+      const resumeFileUrl = jobAppFile ? await uploadFile(jobAppFile.file, "resumes") : undefined;
+      const newApp: Partial<JobApplication> = {
+        applicantPhone: jobAppPhone,
+        positionTitle: selectedSalonForJobApp.openingTitle || "متقاضی همکاری در سالن",
+        resumeSummary: jobAppResume,
+        resumeFileUrl,
+        resumeFileName: jobAppFile?.name,
+        resumeFileSize: jobAppFile?.size,
+        salonId: selectedSalonForJobApp.salon.id,
+        message: jobAppMessage,
+      };
+      await serverAction("/api/job-applications", newApp);
+    } catch (err) {
+      alert((err as Error).message || "ارسال درخواست همکاری ناموفق بود.");
+      return;
+    } finally {
+      setIsSendingJobApp(false);
     }
     alert(`درخواست همکاری شما با موفقیت برای مدیریت ${selectedSalonForJobApp.salon.salonName || selectedSalonForJobApp.salon.name} ارسال شد.`);
     setSelectedSalonForJobApp(null);
@@ -463,7 +472,7 @@ export default function HiringMarketplace({
                     <input
                       type="file"
                       id="resume-upload-input"
-                      accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip"
+                      accept=".pdf,.jpg,.jpeg,.png,.webp"
                       className="hidden"
                       onChange={(e) => {
                         const file = e.target.files?.[0];
@@ -520,9 +529,10 @@ export default function HiringMarketplace({
                 <div className="flex gap-3 pt-2">
                   <button
                     type="submit"
-                    className="flex-1 bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-black py-3 rounded-xl transition-all cursor-pointer shadow-md"
+                    disabled={isSendingJobApp}
+                    className="flex-1 bg-[#0284c7] hover:bg-[#0369a1] disabled:opacity-60 text-white text-xs font-black py-3 rounded-xl transition-all cursor-pointer shadow-md"
                   >
-                    ارسال رسمی درخواست استخدام
+                    {isSendingJobApp ? "در حال ارسال..." : "ارسال رسمی درخواست استخدام"}
                   </button>
                   <button
                     type="button"

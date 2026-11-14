@@ -7,6 +7,7 @@ import ArtistSkillRadar from "./ArtistSkillRadar";
 import FinanceDashboard from "./FinanceDashboard";
 import RequestsInbox from "./RequestsInbox";
 import { SalonProfileHub } from "./SalonProfileHub";
+import { serverAction } from "../utils/api";
 
 const PRESET_POST_IMAGES = [
   "https://images.unsplash.com/photo-1562322140-8baeececf3df?q=80&w=600&auto=format&fit=crop",
@@ -79,7 +80,6 @@ interface UserProfileProps {
   leaveRequests?: LeaveRequest[];
   onUpdateLeaveRequests?: (requests: LeaveRequest[]) => void;
   jobApplications?: JobApplication[];
-  onUpdateJobApplications?: (apps: JobApplication[]) => void;
   onAddDiscountedSlot?: (newSlot: DiscountedSlot) => void;
   onSelectUser?: (user: User) => void;
 }
@@ -101,7 +101,6 @@ export default function UserProfile({
   leaveRequests = [],
   onUpdateLeaveRequests = () => {},
   jobApplications = [],
-  onUpdateJobApplications = () => {},
   onAddDiscountedSlot = () => {},
   onSelectUser
 }: UserProfileProps) {
@@ -771,7 +770,6 @@ export default function UserProfile({
           leaveRequests={leaveRequests}
           onUpdateLeaveRequests={onUpdateLeaveRequests}
           jobApplications={jobApplications}
-          onUpdateJobApplications={onUpdateJobApplications}
           allUsers={allUsers}
           onUpdateUsersList={onUpdateUsersList}
           onAddDiscountedSlot={onAddDiscountedSlot}
@@ -927,14 +925,14 @@ export default function UserProfile({
               )}
 
               {/* Contract & Staff Management Section (Visible to Salon Manager viewing an Artist's profile) */}
-              {currentUser.role === "manager" && profileUser.role === "artist" && (
+              {currentUser.role === "manager" && (profileUser.role === "artist" || profileUser.role === "service-staff") && (
                 <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
                   <div className="flex items-center gap-2 border-b border-slate-150 pb-2">
                     <ShieldCheck className="w-5 h-5 text-[#0284c7]" />
                     <h3 className="text-xs font-black text-slate-800">پنل مدیریت رسمی پرسنلی (ویژه کارفرما)</h3>
                   </div>
 
-                  {profileUser.contract ? (
+                  {profileUser.contract && profileUser.managerId === currentUser.id ? (
                     <div className="bg-emerald-50/50 border border-emerald-200 p-4 rounded-xl space-y-3">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-black text-emerald-800">وضعیت پرسنلی: استخدام فعال مجموعه</span>
@@ -955,10 +953,16 @@ export default function UserProfile({
                             <span className="text-[11px] font-black text-rose-800">آیا از قطع همکاری و لغو رسمی قرارداد اطمینان دارید؟</span>
                             <div className="flex gap-2 justify-end">
                               <button
-                                onClick={() => {
-                                  const updatedUser = { ...profileUser, contract: undefined };
-                                  updateUserAcrossState(updatedUser);
-                                  setIsTerminatingContract(false);
+                                onClick={async () => {
+                                  try {
+                                    await serverAction(`/api/staff/${encodeURIComponent(profileUser.id)}/terminate`);
+                                  } catch (err) {
+                                    alert((err as Error).message);
+                                    return;
+                                  } finally {
+                                    setIsTerminatingContract(false);
+                                  }
+                                  alert(`همکاری با (${profileUser.name}) پایان یافت.`);
                                 }}
                                 className="bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-black px-3 py-1.5 rounded-lg cursor-pointer"
                               >

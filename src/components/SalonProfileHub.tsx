@@ -19,14 +19,7 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
 }) => {
   // Find all artists belonging to this salon
   const salonArtists = useMemo(() => {
-    return allUsers.filter(u => {
-      if (u.role !== "artist") return false;
-      if (u.managerId === salonManager.id) return true;
-      if (salonManager.salonName && u.salonName && (u.salonName.includes(salonManager.salonName) || salonManager.salonName.includes(u.salonName))) {
-        return true;
-      }
-      return false;
-    });
+    return allUsers.filter(u => u.role === "artist" && u.managerId === salonManager.id);
   }, [allUsers, salonManager]);
 
   // Independent salon rating Requirement 4

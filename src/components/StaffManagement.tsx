@@ -3,6 +3,7 @@ import { User, Transaction, LeaveRequest, ClientRequest, Service, StaffContract 
 import { toPersianDigits, formatToman, getCurrentJalaliDateString } from "../utils/shamsi";
 import { calculateEmployeeBalance } from "../utils/employeeBalance";
 import { seedServices } from "../data";
+import { serverAction } from "../utils/api";
 import { 
   Users, UserPlus, Briefcase, DollarSign, Calendar, ShieldAlert,
   Check, X, FileText, Settings, Sparkles, Phone, Mail, Award, Eye,
@@ -39,6 +40,7 @@ export default function StaffManagement({
   // Form State for creating new staff
   const [newStaffName, setNewStaffName] = useState("");
   const [newStaffPhone, setNewStaffPhone] = useState("");
+  const [isAddingStaff, setIsAddingStaff] = useState(false);
   const [newStaffEmail, setNewStaffEmail] = useState("");
   const [newStaffTitle, setNewStaffTitle] = useState("");
   const [newStaffBio, setNewStaffBio] = useState("");
@@ -294,19 +296,14 @@ export default function StaffManagement({
     return seedServices.filter(s => s.parentServiceId !== undefined);
   }, []);
 
-  // Filter staff belonging to this manager's salon
+  // Staff of this salon: managerId is the one definition (same as the server,
+  // Finance and CRM). Matching by salon name or "has a contract" used to pull
+  // in other salons' artists.
   const salonStaff = useMemo(() => {
-    const managerSalonName = currentUser.salonName || "خانه زیبایی لجند";
-    return (allUsers || []).filter(u => {
-      // Must be an artist or service-staff
-      const isStaffRole = u.role === "artist" || u.role === "service-staff";
-      if (!isStaffRole) return false;
-
-      // Associate if salonName matches, or they have a contract with this salon
-      const isMine = u.salonName === managerSalonName || u.salonName?.includes(managerSalonName) || u.contract !== undefined;
-      return isMine;
-    });
-  }, [allUsers, currentUser.salonName]);
+    return (allUsers || []).filter(
+      u => (u.role === "artist" || u.role === "service-staff") && u.managerId === currentUser.id
+    );
+  }, [allUsers, currentUser.id]);
 
   const pendingCertificatesCount = useMemo(() => {
     return salonStaff.reduce((acc, user) => {
@@ -346,18 +343,19 @@ export default function StaffManagement({
     return { total, fixed, commission, rental, topEarner };
   }, [salonStaff, transactions]);
 
-  // Handle adding new artist/staff
-  const handleAddStaff = (e: React.FormEvent) => {
+  // Handle adding new artist/staff. The server creates the account (linked to
+  // this salon); the person later signs in with this phone number by SMS code.
+  const handleAddStaff = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isAddingStaff) return;
     if (!newStaffName.trim() || !newStaffPhone.trim() || !newStaffTitle.trim()) {
       alert("لطفاً اطلاعات اجباری (نام، شماره تماس و تخصص) را وارد کنید.");
       return;
     }
 
-    // Create a mock contract object
     const newContract: StaffContract = {
       contractType,
-      startDate: "1405/04/01",
+      startDate: getCurrentJalaliDateString(),
       amount: contractAmount.trim() || (contractType === "درصدی" ? "۴۰٪" : "۱۰,۰۰۰,۰۰۰ تومان")
     };
 
@@ -370,26 +368,28 @@ export default function StaffManagement({
     ];
     const avatar = randomAvatars[Math.floor(Math.random() * randomAvatars.length)];
 
-    const newStaffUser: User = {
-      id: "staff-" + Math.random().toString(36).substring(2, 9),
-      name: newStaffName,
-      phone: newStaffPhone,
-      email: newStaffEmail || `${newStaffName.replace(/\s+/g, "").toLowerCase()}@legendin.ir`,
-      role: newStaffRole,
-      avatar,
-      title: newStaffTitle,
-      city: currentUser.city || "تهران",
-      bio: newStaffBio || `همکار متخصص و مجرب در لاین زیبایی ${newStaffTitle}`,
-      yearsOfExperience: Number(newStaffExp),
-      salonName: currentUser.salonName || "خانه زیبایی لجند",
-      openForHiring: false,
-      acceptingRequests: true,
-      assignedServiceIds: selectedServices,
-      contract: newContract
-    };
+    setIsAddingStaff(true);
+    try {
+      await serverAction("/api/staff", {
+        name: newStaffName.trim(),
+        phone: newStaffPhone.trim(),
+        email: newStaffEmail.trim() || undefined,
+        role: newStaffRole,
+        avatar,
+        title: newStaffTitle.trim(),
+        bio: newStaffBio.trim() || `همکار متخصص و مجرب در لاین زیبایی ${newStaffTitle.trim()}`,
+        yearsOfExperience: Number(newStaffExp),
+        assignedServiceIds: selectedServices,
+        contract: newContract
+      });
+    } catch (err) {
+      alert((err as Error).message);
+      return;
+    } finally {
+      setIsAddingStaff(false);
+    }
 
-    onUpdateUsers([newStaffUser, ...allUsers]);
-
+    const addedName = newStaffName;
     // Reset Form Fields
     setNewStaffName("");
     setNewStaffPhone("");
@@ -403,7 +403,7 @@ export default function StaffManagement({
     setSelectedServices([]);
     setShowAddForm(false);
 
-    alert(`پرسنل جدید (${newStaffName}) با موفقیت تعریف شد و قرارداد همکاری ثبت گردید! ✨`);
+    alert(`پرسنل جدید (${addedName}) با موفقیت تعریف شد و قرارداد همکاری ثبت گردید! ✨ او می‌تواند با همین شماره موبایل وارد لجندین شود.`);
   };
 
   // Handle payouts / settlements
@@ -478,23 +478,17 @@ export default function StaffManagement({
   };
 
   // Handle termination of collaboration
-  const handleTerminateContract = (staff: User) => {
-    if (confirm(`آیا از پایان دادن به قرارداد همکاری با (${staff.name}) و لغو دسترسی‌های سالنی وی اطمینان دارید؟`)) {
-      const updatedUsers = allUsers.map(u => {
-        if (u.id === staff.id) {
-          // Remove contract and association
-          const { contract, salonName, ...rest } = u;
-          return {
-            ...rest,
-            role: "artist" as const, // keep as default artist without salon
-            openForHiring: true // open back up to the market
-          };
-        }
-        return u;
-      });
-      onUpdateUsers(updatedUsers);
-      alert(`قرارداد همکاری با (${staff.name}) خاتمه یافت و پرونده پرسنلی وی آرشیو شد.`);
+  // The server clears managerId and the contract, which also ends their
+  // access to this salon's ledger and bookings.
+  const handleTerminateContract = async (staff: User) => {
+    if (!confirm(`آیا از پایان دادن به قرارداد همکاری با (${staff.name}) و لغو دسترسی‌های سالنی وی اطمینان دارید؟`)) return;
+    try {
+      await serverAction(`/api/staff/${encodeURIComponent(staff.id)}/terminate`);
+    } catch (err) {
+      alert((err as Error).message);
+      return;
     }
+    alert(`قرارداد همکاری با (${staff.name}) خاتمه یافت و پرونده پرسنلی وی آرشیو شد.`);
   };
 
   // Toggle bookable service checklist
@@ -781,10 +775,11 @@ export default function StaffManagement({
 
           <button
             type="submit"
-            className="w-full bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-black py-3 rounded-xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
+            disabled={isAddingStaff}
+            className="w-full bg-[#0284c7] hover:bg-[#0369a1] disabled:opacity-60 text-white text-xs font-black py-3 rounded-xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <UserPlus className="w-4 h-4" />
-            تایید نهایی و استخدام پرسنل زیبایی
+            {isAddingStaff ? "در حال ثبت..." : "تایید نهایی و استخدام پرسنل زیبایی"}
           </button>
         </form>
       )}

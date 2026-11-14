@@ -3,6 +3,7 @@ import { User, HiringOffer, ClientRequest, LeaveRequest, JobApplication, StaffCo
 import { Inbox, ArrowUpRight, ArrowDownLeft, Check, X, Clock, HelpCircle, Phone, Calendar, UserCheck, DollarSign, ChevronRight, ChevronLeft, CalendarDays, FileText, CalendarRange, Mail, Send, Eye, Lock } from "lucide-react";
 import { toPersianDigits, PERSIAN_MONTHS, jalaliToGregorian, isShamsiWeekend, formatToman, getCurrentJalaliDateString } from "../utils/shamsi";
 import CancelReservationModal from "./CancelReservationModal";
+import { serverAction } from "../utils/api";
 
 interface RequestsInboxProps {
   currentUser: User;
@@ -15,7 +16,6 @@ interface RequestsInboxProps {
   leaveRequests?: LeaveRequest[];
   onUpdateLeaveRequests?: (requests: LeaveRequest[]) => void;
   jobApplications?: JobApplication[];
-  onUpdateJobApplications?: (apps: JobApplication[]) => void;
   allUsers?: User[];
   onUpdateUsersList?: (users: User[]) => void;
   onAddDiscountedSlot?: (newSlot: DiscountedSlot) => void;
@@ -430,7 +430,6 @@ export default function RequestsInbox({
   leaveRequests = [],
   onUpdateLeaveRequests,
   jobApplications = [],
-  onUpdateJobApplications,
   allUsers = [],
   onUpdateUsersList,
   onAddDiscountedSlot,
@@ -483,9 +482,12 @@ export default function RequestsInbox({
 
   // FILTER DATA PER ROLE
   // --- Salon Manager ---
+  // Staff of this salon: everyone whose managerId is this manager (the one definition used everywhere).
+  const managerStaffIds = new Set((allUsers || []).filter(u => u.managerId === currentUser.id).map(u => u.id));
   const managerIncomingRequests = (clientRequests || []).filter(
-    r => r.targetType === "salon" && (r.targetId === currentUser.id || r.targetId === "m1" || r.targetId === "m2" || r.targetId === "m3" || r.targetId === "m4" || r.targetId === "m5")
+    r => r.targetId === currentUser.id || managerStaffIds.has(r.targetId)
   );
+  const managerJobApplications = (jobApplications || []).filter(a => a.salonId === currentUser.id);
   const managerOutgoingOffers = (hiringOffers || []).filter(o => o.managerId === currentUser.id);
 
   // --- Artist ---
@@ -496,15 +498,22 @@ export default function RequestsInbox({
   const clientOutgoingRequests = (clientRequests || []).filter(r => r.clientId === currentUser.id);
 
   // ACTION HANDLERS
-  const handleUpdateOfferStatus = (offerId: string, newStatus: "accepted" | "declined") => {
-    const updated = hiringOffers.map(o => {
-      if (o.id === offerId) {
-        return { ...o, status: newStatus };
-      }
-      return o;
-    });
-    onUpdateHiringOffers(updated);
-    alert(`پیشنهاد همکاری با موفقیت ${newStatus === "accepted" ? "پذیرفته" : "رد"} شد.`);
+  // Sent straight to the server (not through the sync): accepting makes the
+  // artist staff of that salon, which can fail (e.g. still at another salon).
+  const handleUpdateOfferStatus = async (offerId: string, newStatus: "accepted" | "declined") => {
+    const offer = hiringOffers.find(o => o.id === offerId);
+    if (!offer) return;
+    try {
+      await serverAction(`/api/hiring-offers/${encodeURIComponent(offerId)}`, { ...offer, status: newStatus }, "PUT");
+    } catch (err) {
+      alert((err as Error).message);
+      return;
+    }
+    alert(
+      newStatus === "accepted"
+        ? `پیشنهاد همکاری پذیرفته شد و شما از این پس عضو ${offer.salonName || "سالن"} هستید.`
+        : "پیشنهاد همکاری رد شد."
+    );
   };
 
   const handleUpdateClientRequestStatus = (requestId: string, newStatus: "accepted" | "declined") => {
@@ -567,7 +576,9 @@ export default function RequestsInbox({
     );
   };
 
-  const handleConfirmHire = (app: JobApplication) => {
+  // Hiring links the applicant to this salon (managerId) and stores the
+  // contract on the server in one step; the inbox then reloads from the server.
+  const handleConfirmHire = async (app: JobApplication) => {
     if (!contractAmount.trim()) {
       alert("لطفا جزئیات یا رقم قرارداد را مشخص کنید.");
       return;
@@ -576,38 +587,26 @@ export default function RequestsInbox({
     const contract: StaffContract = {
       contractType,
       startDate: getCurrentJalaliDateString(),
-      amount: contractAmount,
+      amount: contractAmount.trim(),
       guaranteeType,
     };
 
-    // Promote in allUsers list
-    const applicant = allUsers.find(u => u.id === app.applicantId);
-    if (applicant) {
-      const updatedApplicant: User = {
-        ...applicant,
-        role: "artist",
-        contract
-      };
-      if (onUpdateUsersList) {
-        const updatedList = allUsers.map(u => u.id === applicant.id ? updatedApplicant : u);
-        onUpdateUsersList(updatedList);
-      }
+    try {
+      await serverAction(`/api/job-applications/${encodeURIComponent(app.id)}/accept`, { contract });
+    } catch (err) {
+      alert((err as Error).message);
+      return;
     }
-
-    // Update job application status
-    if (onUpdateJobApplications) {
-      const updatedApps = jobApplications.map(ja => ja.id === app.id ? { ...ja, status: "accepted" as const } : ja);
-      onUpdateJobApplications(updatedApps);
-    }
-
     setSigningAppId(null);
-    alert(`تبریک! آرتیست گرامی ${app.applicantName} با موفقیت استخدام شد و قرارداد وی فعال گردید.`);
+    alert(`تبریک! ${app.applicantName} با موفقیت استخدام شد و قرارداد وی فعال گردید.`);
   };
 
-  const handleDeclineApplication = (appId: string) => {
-    if (onUpdateJobApplications) {
-      const updatedApps = jobApplications.map(ja => ja.id === appId ? { ...ja, status: "declined" as const } : ja);
-      onUpdateJobApplications(updatedApps);
+  const handleDeclineApplication = async (appId: string) => {
+    try {
+      await serverAction(`/api/job-applications/${encodeURIComponent(appId)}/decline`);
+    } catch (err) {
+      alert((err as Error).message);
+      return;
     }
     setDeclineConfirmId(null);
   };
@@ -704,7 +703,7 @@ export default function RequestsInbox({
               }`}
             >
               <UserCheck className="w-4 h-4" />
-              <span>درخواست‌های همکاری آرتیست‌ها ({toPersianDigits(jobApplications.length)})</span>
+              <span>درخواست‌های همکاری آرتیست‌ها ({toPersianDigits(managerJobApplications.length)})</span>
             </button>
             <button
               onClick={() => setActiveManagerTab("leaves")}
@@ -871,12 +870,12 @@ export default function RequestsInbox({
             <div className="space-y-4">
               <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
                 <UserCheck className="w-4 h-4 text-[#0284c7]" />
-                درخواست‌های پیوستن همکاران زیبایی به سالن شما ({toPersianDigits(jobApplications.length)})
+                درخواست‌های پیوستن همکاران زیبایی به سالن شما ({toPersianDigits(managerJobApplications.length)})
               </h3>
 
               <div className="grid md:grid-cols-2 gap-4">
-                {jobApplications.length > 0 ? (
-                  jobApplications.map((app) => {
+                {managerJobApplications.length > 0 ? (
+                  managerJobApplications.map((app) => {
                     const applicantUser = allUsers.find(u => u.id === app.applicantId);
                     return (
                       <div key={app.id} className="bg-white border border-slate-100 rounded-2xl p-4.5 shadow-2xs space-y-3">

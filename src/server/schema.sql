@@ -108,6 +108,7 @@ CREATE TABLE IF NOT EXISTS job_applications (
   salon_id TEXT NOT NULL REFERENCES users(id),
   message TEXT,
   status TEXT NOT NULL CHECK(status IN ('pending','accepted','declined')),
+  extra_json TEXT, -- positionTitle, applicantPhone, resume summary and file
   created_at TEXT DEFAULT (datetime('now'))
 );
 
@@ -188,6 +189,8 @@ CREATE INDEX IF NOT EXISTS idx_transactions_salon ON transactions(salon_id);
 CREATE INDEX IF NOT EXISTS idx_requests_client ON client_requests(client_id);
 CREATE INDEX IF NOT EXISTS idx_requests_target ON client_requests(target_id);
 CREATE INDEX IF NOT EXISTS idx_posts_author ON posts(author_id);
+CREATE INDEX IF NOT EXISTS idx_job_applications_salon ON job_applications(salon_id);
+CREATE INDEX IF NOT EXISTS idx_job_applications_applicant ON job_applications(applicant_id);
 
 -- ---------------------------------------------------------------------------
 -- CRM (customer relationship management) — every table is salon-scoped.

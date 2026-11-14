@@ -59,27 +59,23 @@ export function viewUser<T extends UserLike>(user: T, viewer: Actor | null): Par
  */
 const SYSTEM_FIELDS = new Set(['id', 'phone', 'role', 'isVip', 'rating', 'reviews']);
 
-/** Fields only the salon manager sets, never the account itself. */
+/**
+ * Fields only the salon manager sets, never the account itself. managerId is
+ * listed so the account cannot set it, but no profile edit changes it at all:
+ * joining and leaving a salon go through the staff endpoints (src/server/staff.ts).
+ */
 const MANAGER_FIELDS = new Set(['managerId', 'contract', 'isVerified', 'isLoyalClient', 'loyalToStaffIds']);
 
 /** What a manager may change on their own staff. */
-const STAFF_FIELDS_FOR_MANAGER = ['managerId', 'contract', 'isVerified', 'uploadedCertificates', 'assignedServiceIds', 'workingHoursSchedule'];
+const STAFF_FIELDS_FOR_MANAGER = ['contract', 'isVerified', 'uploadedCertificates', 'assignedServiceIds', 'workingHoursSchedule'];
 /** What a manager may change on a client (loyalty marks). */
 const CLIENT_FIELDS_FOR_MANAGER = ['isLoyalClient', 'loyalToStaffIds'];
-/** What a manager may set on an artist who accepted their hiring offer. */
-const HIRE_FIELDS_FOR_MANAGER = ['managerId', 'contract', 'assignedServiceIds'];
 
 /** An error with an HTTP status; the central error handler in server.ts sends it as JSON. */
 export class HttpError extends Error {
   constructor(public status: number, message: string) {
     super(message);
   }
-}
-
-function hasAcceptedOffer(managerId: string, artistId: string): boolean {
-  return Boolean(
-    db.prepare("SELECT 1 FROM hiring_offers WHERE manager_id = ? AND artist_id = ? AND status = 'accepted'").get(managerId, artistId),
-  );
 }
 
 /** Copies `keys` from incoming onto out; a key missing from incoming is cleared (JSON drops undefined). */
@@ -96,6 +92,10 @@ function take(out: UserLike, incoming: UserLike, keys: Iterable<string>) {
  * user could set their own managerId (joining any salon's ledger), isVip,
  * isVerified, rating or contract, and a manager could take over any artist
  * by writing their own id into that artist's managerId.
+ *
+ * managerId is never taken from a profile edit: a full-profile PUT from a
+ * browser tab with stale state would otherwise silently drop someone from
+ * their salon (or re-add them after termination).
  */
 export function applyProfileEdit(stored: UserLike, incoming: UserLike, actor: Actor): UserLike {
   const out: UserLike = { ...stored };
@@ -103,8 +103,6 @@ export function applyProfileEdit(stored: UserLike, incoming: UserLike, actor: Ac
   if (actor.id === stored.id) {
     const keys = new Set([...Object.keys(stored), ...Object.keys(incoming)]);
     take(out, incoming, [...keys].filter(k => !SYSTEM_FIELDS.has(k) && !MANAGER_FIELDS.has(k) && k !== 'uploadedCertificates'));
-    // Staff may leave their salon, but only a manager links them to one.
-    if (incoming.managerId == null) delete out.managerId;
     // Certificates may be added or removed, but approval is the manager's call.
     if (Array.isArray(incoming.uploadedCertificates)) {
       const before = new Map<string, any>((stored.uploadedCertificates || []).map((c: any) => [c.id, c]));
@@ -121,12 +119,9 @@ export function applyProfileEdit(stored: UserLike, incoming: UserLike, actor: Ac
   let fields: string[];
   if (stored.managerId === actor.id) fields = STAFF_FIELDS_FOR_MANAGER;
   else if (stored.role === 'client') fields = CLIENT_FIELDS_FOR_MANAGER;
-  else if (stored.role === 'artist' && !stored.managerId && hasAcceptedOffer(actor.id, stored.id)) fields = HIRE_FIELDS_FOR_MANAGER;
   else throw new HttpError(403, 'اجازه ویرایش این کاربر را ندارید');
 
   take(out, incoming, fields);
-  // A manager can link someone to their own salon or release them, never assign them elsewhere.
-  if (out.managerId !== undefined && out.managerId !== actor.id) throw new HttpError(403, 'فقط می‌توانید پرسنل سالن خودتان را تعیین کنید');
   return out;
 }
 
@@ -136,10 +131,7 @@ export function applyProfileEdit(stored: UserLike, incoming: UserLike, actor: Ac
  */
 export function visibleClientRequests(actor: Actor): any[] {
   if (actor.role === 'manager') {
-    const staffIds = (db.prepare('SELECT id, profile_json FROM users').all() as any[])
-      .filter(u => safeJson<any>(u.profile_json, {}).managerId === actor.id)
-      .map(u => u.id as string);
-    const ids = [actor.id, ...staffIds];
+    const ids = [actor.id, ...staffIdsOf(actor.id)];
     const marks = ids.map(() => '?').join(',');
     return db
       .prepare(`SELECT * FROM client_requests WHERE client_id = ? OR target_id IN (${marks})`)
@@ -165,10 +157,20 @@ export function bookedSlots(): { targetId: string; preferredDate: string; prefer
 // Relationships and status rules
 // ---------------------------------------------------------------------------
 
+// Staff membership has exactly one definition: the user's managerId equals the
+// salon manager's id. Finance, CRM, bookings and the staff screen all use it.
+
 /** True when `managerId` manages the salon that `userId` works in. */
 export function isManagerOf(managerId: string, userId: string): boolean {
   const row = db.prepare("SELECT role, profile_json FROM users WHERE id = ?").get(userId) as any;
   return Boolean(row) && safeJson<any>(row.profile_json, {}).managerId === managerId;
+}
+
+/** Ids of everyone who works in `managerId`'s salon. */
+export function staffIdsOf(managerId: string): string[] {
+  return (db.prepare('SELECT id, profile_json FROM users').all() as any[])
+    .filter(u => u.id !== managerId && safeJson<any>(u.profile_json, {}).managerId === managerId)
+    .map(u => u.id as string);
 }
 
 /**

@@ -78,7 +78,7 @@ test('users cannot set their own managerId, VIP, verification, rating or contrac
   for (const k of ['managerId', 'isVip', 'isVerified', 'rating', 'contract']) assert.equal(out[k], undefined, k);
 });
 
-test('staff may leave their salon; new certificates start pending and approvals stick', () => {
+test('a profile edit never changes managerId; new certificates start pending and approvals stick', () => {
   const stored = loadUser('aA')!;
   const out = access.applyProfileEdit(stored, {
     ...stored,
@@ -88,7 +88,7 @@ test('staff may leave their salon; new certificates start pending and approvals 
       { id: 'c2', title: 'y', documentUrl: '/u/y.pdf', status: 'approved' },
     ],
   }, aA);
-  assert.equal(out.managerId, undefined);
+  assert.equal(out.managerId, 'mA', 'leaving goes through POST /api/staff/:id/terminate');
   assert.deepEqual(out.uploadedCertificates.map((c: any) => c.status), ['approved', 'pending']);
   assert.equal(out.contract.amount, '40%', 'contract is the manager\'s to change');
 });
@@ -102,18 +102,18 @@ test('a manager edits only allowed fields, and keeps private fields they were no
   assert.equal(out.phone, '0914');
 });
 
-test('a manager cannot take over an artist without an accepted offer', async () => {
+test('a manager cannot take over an artist through a profile edit, even with an accepted offer', async () => {
   const { db } = await import('./db');
   const stored = loadUser('aFree')!;
   assert.throws(() => access.applyProfileEdit(stored, { ...stored, managerId: 'mA' }, mA), { status: 403 });
   db.prepare(`INSERT INTO hiring_offers (id, manager_id, artist_id, status) VALUES ('o1', 'mA', 'aFree', 'accepted')`).run();
-  assert.equal(access.applyProfileEdit(stored, { ...stored, managerId: 'mA' }, mA).managerId, 'mA');
-  assert.throws(() => access.applyProfileEdit(stored, { ...stored, managerId: 'mA' }, mB), { status: 403 });
+  assert.throws(() => access.applyProfileEdit(stored, { ...stored, managerId: 'mA' }, mA), { status: 403 });
 });
 
-test("a manager cannot assign their staff to another salon or edit another salon's staff", () => {
+test("a manager cannot move or release their staff by profile edit, or edit another salon's staff", () => {
   const stored = loadUser('aA')!;
-  assert.throws(() => access.applyProfileEdit(stored, { ...stored, managerId: 'mB' }, mA), { status: 403 });
+  assert.equal(access.applyProfileEdit(stored, { ...stored, managerId: 'mB' }, mA).managerId, 'mA');
+  assert.equal(access.applyProfileEdit(stored, { ...stored, managerId: undefined }, mA).managerId, 'mA');
   assert.throws(() => access.applyProfileEdit(stored, stored, mB), { status: 403 });
   assert.throws(() => access.applyProfileEdit(stored, stored, cA), { status: 403 });
 });

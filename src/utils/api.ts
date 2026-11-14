@@ -21,6 +21,23 @@ export async function apiJson<T>(url: string, init: RequestInit = {}): Promise<T
   return data as T;
 }
 
+/** Fired after a server action so App.tsx reloads its data from the server. */
+export const SERVER_CHANGED_EVENT = "legendin:server-changed";
+
+/**
+ * Calls an endpoint that changes server state the client cannot (or must not)
+ * change itself, such as hiring or ending a contract, then reloads all data.
+ * The reload re-baselines useServerSync, so the result is not echoed back.
+ * Throws with the server's message on failure, so callers can show it.
+ */
+export async function serverAction<T = unknown>(url: string, body?: unknown, method = "POST"): Promise<T> {
+  const data = await enqueue(() =>
+    apiJson<T>(url, { method, body: body === undefined ? undefined : JSON.stringify(body) })
+  );
+  window.dispatchEvent(new Event(SERVER_CHANGED_EVENT));
+  return data;
+}
+
 /** localStorage.setItem that never throws (quota exceeded with base64 images used to crash the app). */
 export function safeSetItem(key: string, value: string) {
   try {

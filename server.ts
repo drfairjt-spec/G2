@@ -13,6 +13,7 @@ import { resolveActor, requireActor, Actor, isOtpDevMode, devOtpCode } from './s
 import { authRouter } from './src/server/authRoutes';
 import { getSmsProvider } from './src/server/sms';
 import { crmRouter, getCrmSnapshot } from './src/server/crmRoutes';
+import { staffRouter, linkToSalon, contractFromOffer } from './src/server/staff';
 import {
   HttpError, viewUser, applyProfileEdit, visibleClientRequests, bookedSlots,
   bookingSide, assertBookingTransition, isManagerOf,
@@ -58,7 +59,7 @@ app.use((_req, res, next) => {
 // Uploads
 // ---------------------------------------------------------------------------
 const UPLOAD_ROOT = process.env.UPLOAD_ROOT || path.join(process.cwd(), 'uploads');
-const UPLOAD_CATEGORIES = ['avatars', 'covers', 'portfolio', 'posts', 'receipts', 'contracts'];
+const UPLOAD_CATEGORIES = ['avatars', 'covers', 'portfolio', 'posts', 'receipts', 'contracts', 'resumes'];
 // The extension is derived from the (allow-listed) MIME type, never from the
 // client-supplied filename: previously "x.html" sent as image/png was stored
 // as .html and served from our origin (stored XSS).
@@ -127,6 +128,9 @@ function userIndex(): Map<string, any> {
 // Auth (phone OTP + session cookie)
 // ---------------------------------------------------------------------------
 app.use(authRouter);
+
+// Staff membership (add, hire from an application, terminate) and job applications.
+app.use(staffRouter);
 
 // ---------------------------------------------------------------------------
 // Users
@@ -363,12 +367,18 @@ function writeHiringOffer(id: string, b: any, actor: Actor) {
   } else {
     throw new HttpError(403, 'اجازه دسترسی به این پیشنهاد را ندارید');
   }
-  db.prepare(`
-    INSERT INTO hiring_offers (id, manager_id, artist_id, salon_name, message, offer_amount, status, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, COALESCE(?, datetime('now')))
-    ON CONFLICT(id) DO UPDATE SET message = excluded.message, offer_amount = excluded.offer_amount, status = excluded.status
-  `).run(id, existing?.manager_id ?? managerId, existing?.artist_id ?? artistId, nz(b.salonName ?? b.salon_name),
-    message, offerAmount, status, nz(b.createdAt));
+  // Accepting an offer is what makes the artist staff of that salon; both
+  // happen together or not at all (e.g. an artist still at another salon).
+  const accepting = existing && existing.status === 'pending' && status === 'accepted';
+  db.transaction(() => {
+    db.prepare(`
+      INSERT INTO hiring_offers (id, manager_id, artist_id, salon_name, message, offer_amount, status, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, COALESCE(?, datetime('now')))
+      ON CONFLICT(id) DO UPDATE SET message = excluded.message, offer_amount = excluded.offer_amount, status = excluded.status
+    `).run(id, existing?.manager_id ?? managerId, existing?.artist_id ?? artistId, nz(b.salonName ?? b.salon_name),
+      message, offerAmount, status, nz(b.createdAt));
+    if (accepting) linkToSalon(existing.artist_id, existing.manager_id, contractFromOffer(existing.offer_amount));
+  })();
 }
 
 app.post('/api/hiring-offers', (req, res) => {

@@ -15,7 +15,7 @@ import MyEarnings from "./components/MyEarnings";
 import ArtistHomeFeed from "./components/ArtistHomeFeed";
 import { SalonDiscoveryView } from "./components/SalonDiscoveryView";
 import CRMDashboard from "./components/CRMDashboard";
-import { apiFetch, enqueue, safeSetItem, useServerSync } from "./utils/api";
+import { apiFetch, enqueue, safeSetItem, useServerSync, SERVER_CHANGED_EVENT } from "./utils/api";
 import { 
   Sparkles, Users, Award, MessageSquare, Search, Inbox, UserCircle, 
   Briefcase, Star, Settings, RefreshCw, Bell, LogOut, MapPin, Check, LogIn,
@@ -162,10 +162,9 @@ export default function App() {
     { id: "lr2", staffId: "a1", startDate: "1405/04/25", endDate: "1405/04/28", requiresApproval: true, status: "pending", note: "درمان دندان‌پزشکی" }
   ]));
 
-  // In-memory job applications state (Artists wishing to join a salon)
-  const [jobApplications, setJobApplications] = useState<JobApplication[]>(() => safeLoadArray("legendin_job_applications", [
-    { id: "ja1", applicantId: "a2", applicantName: "رها شایان", salonId: "salon-1", message: "سلام، من مربی بین‌المللی فیشیال پوست هستم و تمایل دارم لاین پوست سالن شما رو به صورت درصدی راه بندازم.", status: "pending", createdAt: "1405/04/10" }
-  ]));
+  // Job applications (artists asking to join a salon). Server-owned: created,
+  // accepted and declined only through /api/job-applications, never synced.
+  const [jobApplications, setJobApplications] = useState<JobApplication[]>([]);
 
   // In-memory discounted slots for vacant slot recovery (Cancellations)
   // Taken booking slots (no client details), for the booking form's clash check.
@@ -231,15 +230,23 @@ export default function App() {
   useServerSync(discountedSlots, syncGeneration, { endpoint: "/api/discounted-slots" });
   useServerSync(leaveRequests, syncGeneration, { endpoint: "/api/leave-requests", method: "POST" });
 
+  // Bumped after a server action (hire, terminate, ...) to reload everything.
+  const [reloadKey, setReloadKey] = useState(0);
+  useEffect(() => {
+    const onChanged = () => setReloadKey(k => k + 1);
+    window.addEventListener(SERVER_CHANGED_EVENT, onChanged);
+    return () => window.removeEventListener(SERVER_CHANGED_EVENT, onChanged);
+  }, []);
+
   // LOAD DATA FROM THE SERVER (re-runs on login/logout because the ledger is
-  // scoped to the signed-in salon).
+  // scoped to the signed-in salon, and after server actions).
   const currentUserId = currentUser?.id ?? null;
   useEffect(() => {
     let cancelled = false;
     async function loadSqlData() {
       try {
         const getJson = (url: string) => apiFetch(url).then(r => (r.ok ? r.json() : null));
-        const [usersRes, postsRes, offersRes, reqsRes, txsRes, leavesRes, slotsRes, bookedRes] = await enqueue(() =>
+        const [usersRes, postsRes, offersRes, reqsRes, txsRes, leavesRes, slotsRes, bookedRes, appsRes] = await enqueue(() =>
           Promise.all([
             getJson("/api/users"),
             getJson("/api/posts"),
@@ -248,7 +255,8 @@ export default function App() {
             getJson("/api/transactions"),
             getJson("/api/leave-requests"),
             getJson("/api/discounted-slots"),
-            getJson("/api/booked-slots")
+            getJson("/api/booked-slots"),
+            getJson("/api/job-applications")
           ])
         );
         if (cancelled) return;
@@ -260,6 +268,7 @@ export default function App() {
         if (Array.isArray(leavesRes)) setLeaveRequests(leavesRes);
         if (Array.isArray(slotsRes)) setDiscountedSlots(slotsRes);
         if (Array.isArray(bookedRes)) setBookedSlots(bookedRes);
+        if (Array.isArray(appsRes)) setJobApplications(appsRes);
         setSyncGeneration(g => g + 1);
       } catch (err) {
         console.error("Failed to load SQL database data:", err);
@@ -269,7 +278,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [currentUserId]);
+  }, [currentUserId, reloadKey]);
 
   // PERSIST STATE TO LOCALSTORAGE
   useEffect(() => {
@@ -299,10 +308,6 @@ export default function App() {
   useEffect(() => {
     safeSetItem("legendin_leave_requests", JSON.stringify(leaveRequests));
   }, [leaveRequests]);
-
-  useEffect(() => {
-    safeSetItem("legendin_job_applications", JSON.stringify(jobApplications));
-  }, [jobApplications]);
 
   useEffect(() => {
     safeSetItem("legendin_discounted_slots", JSON.stringify(discountedSlots));
@@ -1096,7 +1101,6 @@ export default function App() {
                   clientRequests={clientRequests}
                   onAddClientRequest={(newReq) => setClientRequests([newReq, ...clientRequests])}
                   bookedSlots={bookedSlots}
-                  onAddJobApplication={(newApp) => setJobApplications([newApp, ...jobApplications])}
                 />
               )
             )}
@@ -1190,7 +1194,6 @@ export default function App() {
                   leaveRequests={leaveRequests}
                   onUpdateLeaveRequests={setLeaveRequests}
                   jobApplications={jobApplications}
-                  onUpdateJobApplications={setJobApplications}
                   allUsers={allUsers}
                   onUpdateUsersList={handleUpdateUsersList}
                   onAddDiscountedSlot={(newSlot) => setDiscountedSlots([newSlot, ...discountedSlots])}
@@ -1266,7 +1269,6 @@ export default function App() {
                   leaveRequests={leaveRequests}
                   onUpdateLeaveRequests={setLeaveRequests}
                   jobApplications={jobApplications}
-                  onUpdateJobApplications={setJobApplications}
                   onAddDiscountedSlot={(newSlot) => setDiscountedSlots([newSlot, ...discountedSlots])}
                   onSelectUser={(user) => {
                     setProfileUser(user);

@@ -26,6 +26,7 @@ export function seedDatabase(force = false) {
       DELETE FROM portfolio_items;
       DELETE FROM discounted_slots;
       DELETE FROM hiring_offers;
+      DELETE FROM job_applications;
       DELETE FROM client_requests;
       DELETE FROM transactions;
       DELETE FROM services;
