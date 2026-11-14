@@ -201,9 +201,3 @@ function seedCrmDemoHistory() {
     insert.run(`crm-demo-${i + 1}`, client, target, target === 'm1' ? 'salon' : 'artist', name, serviceId, shamsiDaysAgo(daysAgo), status, price);
   });
 }
-
-const isMain = import.meta.url.endsWith(process.argv[1]?.replace(/\\/g, '/') || '') || process.argv[1]?.includes('seed');
-if (isMain) {
-  const force = process.argv.includes('--force');
-  seedDatabase(force);
-}

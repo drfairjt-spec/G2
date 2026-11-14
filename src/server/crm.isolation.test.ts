@@ -46,8 +46,10 @@ before(async () => {
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
 
-after(() => {
+after(async () => {
   server?.close();
+  // Windows cannot delete an open SQLite file, so close it first.
+  (await import("./db")).db.close();
   fs.rmSync(dir, { recursive: true, force: true });
 });
 

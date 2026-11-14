@@ -1,6 +1,6 @@
+import './src/server/env'; // must stay first: loads .env before any module reads process.env
 import express from "express";
 import path from "path";
-import dotenv from "dotenv";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import multer from 'multer';
@@ -13,8 +13,6 @@ import { resolveActor, Actor, isOtpDevMode, devOtpCode } from './src/server/auth
 import { authRouter } from './src/server/authRoutes';
 import { getSmsProvider } from './src/server/sms';
 import { crmRouter, getCrmSnapshot } from './src/server/crmRoutes';
-
-dotenv.config();
 
 let aiClient: GoogleGenAI | null = null;
 function getGeminiClient(): GoogleGenAI {
@@ -602,17 +600,24 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
 });
 
 async function startServer() {
-  try {
-    seedDatabase();
-  } catch (err) {
-    console.error("Database seed error on startup:", err);
+  // Demo accounts (fake 0912… numbers, sample bookings) only go into an empty
+  // database in development, or in production when SEED_DEMO_DATA=true is set
+  // explicitly (e.g. a staging/demo server).
+  const seedDemo = process.env.NODE_ENV !== 'production' || process.env.SEED_DEMO_DATA === 'true';
+  if (seedDemo) {
+    try {
+      seedDatabase();
+    } catch (err) {
+      console.error("Database seed error on startup:", err);
+    }
   }
 
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({ server: { middlewareMode: true }, appType: "spa" });
     app.use(vite.middlewares);
   } else {
-    const distPath = path.join(process.cwd(), 'dist');
+    // build/server.cjs sits beside dist/, so this works from any working directory.
+    const distPath = typeof __dirname !== 'undefined' ? path.join(__dirname, '..', 'dist') : path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
     app.get('*', (_req, res) => res.sendFile(path.join(distPath, 'index.html')));
   }

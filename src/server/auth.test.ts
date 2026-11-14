@@ -56,9 +56,11 @@ beforeEach(() => {
   sent.length = 0;
 });
 
-after(() => {
+after(async () => {
   sms.setSmsProvider(null);
   server?.close();
+  // Windows cannot delete an open SQLite file, so close it first.
+  (await import("./db")).db.close();
   fs.rmSync(dir, { recursive: true, force: true });
 });
 

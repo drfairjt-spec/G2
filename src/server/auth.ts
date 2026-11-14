@@ -1,3 +1,4 @@
+import './env';
 import type express from 'express';
 import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'crypto';
 import { db } from './db';

@@ -1,3 +1,4 @@
+import './env';
 import Database from 'better-sqlite3';
 import fs from 'fs';
 import path from 'path';
@@ -13,12 +14,19 @@ const db = new Database(DB_PATH);
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
-// Read and execute schema
-const schemaPath = path.join(process.cwd(), 'src', 'server', 'schema.sql');
-if (fs.existsSync(schemaPath)) {
-  const schema = fs.readFileSync(schemaPath, 'utf-8');
-  db.exec(schema);
+// Read and execute schema. The production bundle (build/server.cjs) has
+// schema.sql copied next to it by `npm run build`; in development (tsx, ESM,
+// no __dirname) it is read from the source tree. A missing schema is fatal:
+// starting without tables only fails later, on the first request.
+const schemaCandidates = [
+  ...(typeof __dirname !== 'undefined' ? [path.join(__dirname, 'schema.sql')] : []),
+  path.join(process.cwd(), 'src', 'server', 'schema.sql'),
+];
+const schemaPath = schemaCandidates.find(p => fs.existsSync(p));
+if (!schemaPath) {
+  throw new Error(`Database schema not found. Looked in:\n  ${schemaCandidates.join('\n  ')}`);
 }
+db.exec(fs.readFileSync(schemaPath, 'utf-8'));
 
 // Lightweight migrations for databases created before a column existed
 // (CREATE TABLE IF NOT EXISTS never alters an existing table).
