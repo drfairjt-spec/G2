@@ -606,7 +606,7 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
                   onClick={() => handleDemoClick(demo.phone)}
                   className="flex items-center gap-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl p-2 transition-all cursor-pointer text-right group"
                 >
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={demo.avatar}
                     alt={demo.name}
                     className="w-7 h-7 rounded-full object-cover border border-slate-100 shrink-0"

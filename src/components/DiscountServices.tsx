@@ -126,7 +126,7 @@ export default function DiscountServices({
                   <div className="flex gap-4.5">
                     {/* Artist Avatar */}
                     {artist && (
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={artist.avatar}
                         alt={slot.artistName}
                         onClick={() => onSelectArtist(artist)}

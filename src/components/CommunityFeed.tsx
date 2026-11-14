@@ -338,7 +338,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
             {currentUser.id !== "guest" && (
               <div className="bg-white border border-slate-100 rounded-2xl p-3.5 sm:p-5 shadow-sm min-w-0">
                 <div className="flex gap-2.5 sm:gap-3.5 items-start min-w-0">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={currentUser.avatar}
                     alt={currentUser.name}
                     className="w-9 h-9 sm:w-11 sm:h-11 rounded-full object-cover border border-slate-100 shrink-0"
@@ -355,7 +355,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                     {/* Attached Image Preview */}
                     {postImageUrl && (
                       <div className="relative rounded-xl overflow-hidden border border-slate-200 aspect-[2/1] max-h-48 group">
-                        <img src={postImageUrl} alt="Attachment" className="w-full h-full object-cover" />
+                        <img loading="lazy" decoding="async" src={postImageUrl} alt="Attachment" className="w-full h-full object-cover" />
                         <button
                           type="button"
                           onClick={() => setPostImageUrl("")}
@@ -433,7 +433,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                               }}
                               className="aspect-square rounded-lg overflow-hidden border-2 border-transparent hover:border-primary transition-all cursor-pointer"
                             >
-                              <img src={url} alt={`Preset ${i}`} className="w-full h-full object-cover" />
+                              <img loading="lazy" decoding="async" src={url} alt={`Preset ${i}`} className="w-full h-full object-cover" />
                             </button>
                           ))}
                         </div>
@@ -457,7 +457,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                     {/* Post Header */}
                     <div className="flex flex-wrap items-start sm:items-center justify-between gap-2">
                       <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={post.authorAvatar}
                           alt={post.authorName}
                           onClick={() => {
@@ -498,7 +498,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                     {/* Post Image */}
                     {post.image && (
                       <div className="rounded-xl overflow-hidden border border-slate-100 max-h-72">
-                        <img src={post.image} alt="Post Attachment" className="w-full h-full object-cover" />
+                        <img loading="lazy" decoding="async" src={post.image} alt="Post Attachment" className="w-full h-full object-cover" />
                       </div>
                     )}
 
@@ -550,7 +550,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
 
                             return (
                               <div key={comment.id} className="flex gap-2.5 text-right items-start group">
-                                <img
+                                <img loading="lazy" decoding="async"
                                   src={comment.authorAvatar}
                                   alt={comment.authorName}
                                   onClick={() => {
@@ -669,7 +669,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                           </div>
 
                           {/* Avatar */}
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={artist.avatar}
                             alt={artist.name}
                             onClick={() => {
@@ -757,7 +757,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                   {/* Cover Image Banner */}
                   <div className="h-24 bg-primary/10 relative">
                     {manager.coverImage ? (
-                      <img src={manager.coverImage} alt="Salon Cover" className="w-full h-full object-cover" />
+                      <img loading="lazy" decoding="async" src={manager.coverImage} alt="Salon Cover" className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full bg-primary/20" />
                     )}
@@ -771,7 +771,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                   {/* Profile Meta Body */}
                   <div className="p-3.5 sm:p-4 flex-1 flex flex-col space-y-3.5 text-right relative min-w-0">
                     {/* Floating Salon Logo Avatar */}
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={manager.avatar}
                       alt={manager.salonName}
                       className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover border-2 border-white shadow-md absolute -top-6 sm:-top-8 right-3.5 sm:right-4 shrink-0"
@@ -901,7 +901,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                   <div key={artist.id} className="bg-white border border-slate-100 rounded-2xl p-3.5 sm:p-4.5 shadow-xs flex flex-col sm:flex-row items-center sm:items-start gap-3.5 sm:gap-4 hover:shadow-xs transition-all text-center sm:text-right min-w-0">
                     
                     {/* Left: Avatar */}
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={artist.avatar}
                       alt={artist.name}
                       className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover border-2 border-slate-100 shrink-0 shadow-2xs"

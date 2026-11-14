@@ -267,7 +267,7 @@ export default function HiringMarketplace({
                 {/* Salon Top Info */}
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
                   <div className="flex items-center gap-4">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={salon.avatar}
                       alt={salon.salonName || salon.name}
                       className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border border-slate-200 shadow-sm shrink-0"
@@ -373,7 +373,7 @@ export default function HiringMarketplace({
           <DialogShell onClose={() => setSelectedSalonForJobApp(null)} label="درخواست همکاری" className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
             <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-5 border border-slate-100 shadow-2xl text-right animate-fade-in">
               <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-                <img
+                <img loading="lazy" decoding="async"
                   src={selectedSalonForJobApp.salon.avatar}
                   alt="Logo"
                   className="w-12 h-12 rounded-2xl object-cover border border-slate-200"
@@ -674,7 +674,7 @@ export default function HiringMarketplace({
                 <div className="space-y-4">
                   {/* Top Header */}
                   <div className="flex gap-3.5 pt-3">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={artist.avatar}
                       alt={artist.name}
                       className="w-16 h-16 rounded-xl object-cover border border-slate-200 shadow-2xs shrink-0"
@@ -754,7 +754,7 @@ export default function HiringMarketplace({
                     <div className="grid grid-cols-3 gap-1.5 pt-1">
                       {artist.portfolio.slice(0, 3).map((item) => (
                         <div key={item.id} className="aspect-square rounded-lg overflow-hidden border border-slate-100" title={item.title}>
-                          <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-all duration-300" />
+                          <img loading="lazy" decoding="async" src={item.imageUrl} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-all duration-300" />
                         </div>
                       ))}
                     </div>

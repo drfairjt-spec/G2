@@ -222,7 +222,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
                 <div>
                   {/* Cover Banner */}
                   <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-gray-100">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={salon.coverImage}
                       alt={salon.salonName || salon.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -246,7 +246,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
 
                     {/* Avatar Logo & Salon Name */}
                     <div className="absolute bottom-4 right-4 left-4 flex items-end gap-3.5 z-10">
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={salon.avatar}
                         alt="Salon Logo"
                         className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 border-white shadow-xl object-cover bg-white shrink-0"
@@ -282,7 +282,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
                         <div className="flex items-center gap-2 overflow-hidden">
                           <div className="flex -space-x-2 space-x-reverse overflow-hidden">
                             {salonArtists.slice(0, 4).map((artist) => (
-                              <img
+                              <img loading="lazy" decoding="async"
                                 key={artist.id}
                                 src={artist.avatar}
                                 alt={artist.name}

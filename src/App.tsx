@@ -1,21 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, lazy, Suspense } from "react";
 import { DialogShell } from "./components/ui/Modal";
 import { User, Post, HiringOffer, ClientRequest, LeaveRequest, JobApplication, Transaction, DiscountedSlot, ColleagueMessage } from "./types";
 import { seedUsers, seedPosts } from "./data";
-import CommunityFeed from "./components/CommunityFeed";
-import HiringMarketplace from "./components/HiringMarketplace";
-import RequestsInbox from "./components/RequestsInbox";
-import Leaderboard from "./components/Leaderboard";
-import UserProfile from "./components/UserProfile";
-import AuthPage from "./components/AuthPage";
-import AIAssistant from "./components/AIAssistant";
-import DiscountServices from "./components/DiscountServices";
-import FinanceDashboard from "./components/FinanceDashboard";
-import StaffManagement from "./components/StaffManagement";
-import MyEarnings from "./components/MyEarnings";
-import ArtistHomeFeed from "./components/ArtistHomeFeed";
 import { SalonDiscoveryView } from "./components/SalonDiscoveryView";
-import CRMDashboard from "./components/CRMDashboard";
+import { ScreenSkeleton } from "./components/ui/primitives";
 import { apiFetch, enqueue, safeSetItem, useServerSync, serverAction, SERVER_CHANGED_EVENT, SYNC_ERROR_EVENT } from "./utils/api";
 import { 
   Sparkles, Users, Award, MessageSquare, Search, Inbox, UserCircle, 
@@ -27,6 +15,21 @@ import { calculateEmployeeBalance } from "./utils/employeeBalance";
 import { FeedbackHost, toast, confirmDialog } from "./components/ui/feedback";
 import { DesktopNav, BottomNav, defaultTabFor, type TabId } from "./components/AppNav";
 import { AccountMenu } from "./components/AccountMenu";
+
+// Screens load on first use so the first paint ships only the shell and the salon list.
+const CommunityFeed = lazy(() => import("./components/CommunityFeed"));
+const HiringMarketplace = lazy(() => import("./components/HiringMarketplace"));
+const RequestsInbox = lazy(() => import("./components/RequestsInbox"));
+const Leaderboard = lazy(() => import("./components/Leaderboard"));
+const UserProfile = lazy(() => import("./components/UserProfile"));
+const AuthPage = lazy(() => import("./components/AuthPage"));
+const AIAssistant = lazy(() => import("./components/AIAssistant"));
+const DiscountServices = lazy(() => import("./components/DiscountServices"));
+const FinanceDashboard = lazy(() => import("./components/FinanceDashboard"));
+const StaffManagement = lazy(() => import("./components/StaffManagement"));
+const MyEarnings = lazy(() => import("./components/MyEarnings"));
+const ArtistHomeFeed = lazy(() => import("./components/ArtistHomeFeed"));
+const CRMDashboard = lazy(() => import("./components/CRMDashboard"));
 
 function safeLoadArray<T>(key: string, fallback: T[]): T[] {
   try {
@@ -612,12 +615,12 @@ export default function App() {
               <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-xs">
                 <div className="h-16 bg-primary/20 relative">
                   {currentUser && currentUser.coverImage && (
-                    <img src={currentUser.coverImage} alt="Cover" className="w-full h-full object-cover opacity-30" />
+                    <img loading="lazy" decoding="async" src={currentUser.coverImage} alt="Cover" className="w-full h-full object-cover opacity-30" />
                   )}
                 </div>
                 
                 <div className="p-4 relative flex flex-col items-center text-center">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={currentUser?.avatar}
                     alt={currentUser?.name}
                     className="w-16 h-16 rounded-full object-cover border-2 border-white shadow-sm -mt-10 mb-2.5 cursor-pointer hover:opacity-90"
@@ -748,6 +751,7 @@ export default function App() {
 
           {/* MAIN TAB CONTENT AREA */}
           <section className={`min-w-0 space-y-6 ${showSidebar ? "lg:col-span-3" : ""}`}>
+            <Suspense fallback={<ScreenSkeleton />}>
             {activeTab === "feed" && (
               currentUser?.role === "artist" ? (
                 <ArtistHomeFeed
@@ -1030,6 +1034,7 @@ export default function App() {
                 </div>
               )
             )}
+            </Suspense>
           </section>
 
         </div>
@@ -1078,6 +1083,7 @@ export default function App() {
 
             {/* Modal Body / Auth Scrollable area */}
             <div className="flex-1 overflow-y-auto p-2">
+              <Suspense fallback={<div className="p-6"><ScreenSkeleton /></div>}>
               <AuthPage 
                 allUsers={allUsers}
                 onLoginSuccess={(user) => {
@@ -1091,6 +1097,7 @@ export default function App() {
                   setAuthActionWarning(null);
                 }}
               />
+              </Suspense>
             </div>
 
           </div>

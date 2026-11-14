@@ -6,6 +6,7 @@ import { toPersianDigits, PERSIAN_MONTHS, jalaliToGregorian, isShamsiWeekend, fo
 import CancelReservationModal from "./CancelReservationModal";
 import { apiFetch, serverAction } from "../utils/api";
 import { toast, confirmDialog } from "./ui/feedback";
+import { EmptyState } from "./ui/primitives";
 
 interface RequestsInboxProps {
   currentUser: User;
@@ -758,9 +759,7 @@ export default function RequestsInbox({
                         </div>
                       ))
                     ) : (
-                      <div className="p-8 text-center bg-white rounded-2xl border border-slate-100">
-                        <p className="text-xs text-slate-400 font-bold">هیچ درخواست نوبت مشتری یافت نشد.</p>
-                      </div>
+                      <div className="bg-white rounded-2xl border border-slate-100"><EmptyState icon={Inbox} title="هیچ درخواست نوبت مشتری یافت نشد." /></div>
                     )}
                   </div>
                 )}
@@ -800,9 +799,7 @@ export default function RequestsInbox({
                     </div>
                   ))
                 ) : (
-                  <div className="p-8 text-center bg-white rounded-2xl border border-slate-100 col-span-2">
-                    <p className="text-xs text-slate-400 font-bold">تاکنون پیشنهاد استخدام فعالی ارسال نکرده‌اید.</p>
-                  </div>
+                  <div className="bg-white rounded-2xl border border-slate-100"><EmptyState icon={Inbox} title="تاکنون پیشنهاد استخدام فعالی ارسال نکرده‌اید." /></div>
                 )}
               </div>
             </div>
@@ -945,9 +942,7 @@ export default function RequestsInbox({
                     );
                   })
                 ) : (
-                  <div className="p-8 text-center bg-white rounded-2xl border border-slate-100 col-span-2">
-                    <p className="text-xs text-slate-400 font-bold">هیچ درخواست همکاری دریافتی ثبت نشده است.</p>
-                  </div>
+                  <div className="bg-white rounded-2xl border border-slate-100"><EmptyState icon={Inbox} title="هیچ درخواست همکاری دریافتی ثبت نشده است." /></div>
                 )}
               </div>
             </div>
@@ -1008,9 +1003,7 @@ export default function RequestsInbox({
                     );
                   })
                 ) : (
-                  <div className="p-8 text-center bg-white rounded-2xl border border-slate-100 col-span-2">
-                    <p className="text-xs text-slate-400 font-bold">هیچ مرخصی ثبتی یافت نشد.</p>
-                  </div>
+                  <div className="bg-white rounded-2xl border border-slate-100"><EmptyState icon={Inbox} title="هیچ مرخصی ثبتی یافت نشد." /></div>
                 )}
               </div>
             </div>
@@ -1286,9 +1279,7 @@ export default function RequestsInbox({
                   </div>
                 ))
               ) : (
-                <div className="p-8 text-center bg-white rounded-2xl border border-slate-100">
-                  <p className="text-xs text-slate-400 font-bold">هیچ پیشنهاد همکاری از طرف مدیران سالن‌ها دریافت نشده است.</p>
-                </div>
+                <div className="bg-white rounded-2xl border border-slate-100"><EmptyState icon={Inbox} title="هیچ پیشنهاد همکاری از طرف مدیران سالن‌ها دریافت نشده است." /></div>
               )}
             </div>
           </div>
@@ -1375,9 +1366,7 @@ export default function RequestsInbox({
                     </div>
                   ))
                 ) : (
-                  <div className="p-8 text-center bg-white rounded-2xl border border-slate-100">
-                    <p className="text-xs text-slate-400 font-bold">هیچ درخواست رزرو نوبت دریافت نکردید.</p>
-                  </div>
+                  <div className="bg-white rounded-2xl border border-slate-100"><EmptyState icon={Inbox} title="هیچ درخواست رزرو نوبت دریافت نکردید." /></div>
                 )}
               </div>
             )}
@@ -1440,8 +1429,8 @@ export default function RequestsInbox({
                 </div>
               ))
             ) : (
-              <div className="col-span-3 p-12 text-center bg-white rounded-2xl border border-slate-100">
-                <p className="text-xs text-slate-400 font-bold">شما هیچ درخواست نوبتی ارسال نکرده‌اید.</p>
+              <div className="col-span-full bg-white rounded-2xl border border-slate-100">
+                <EmptyState icon={Calendar} title="هنوز نوبتی رزرو نکرده‌اید" hint="از بخش سالن‌ها، سالن یا آرتیست دلخواه را پیدا کنید و نوبت بگیرید." />
               </div>
             )}
           </div>

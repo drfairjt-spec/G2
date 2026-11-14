@@ -305,7 +305,7 @@ export default function CRMDashboard({ currentUser }: { currentUser: User }) {
             onClick={() => setSelectedId(c.id)}
             className="w-full text-right p-3.5 flex items-center gap-3 hover:bg-slate-50 transition-colors cursor-pointer"
           >
-            <img src={c.avatar || ""} alt="" className="w-10 h-10 rounded-full object-cover bg-slate-100 shrink-0" />
+            <img loading="lazy" decoding="async" src={c.avatar || ""} alt="" className="w-10 h-10 rounded-full object-cover bg-slate-100 shrink-0" />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-xs font-bold text-slate-900">{c.name}</span>
@@ -476,7 +476,7 @@ function CustomerDrawer({ clientId, onClose, onChanged }: { clientId: string; on
           <div className="p-4 space-y-4">
             {/* Identity */}
             <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center gap-3">
-              <img src={detail.avatar || ""} alt="" className="w-14 h-14 rounded-full object-cover bg-slate-100" />
+              <img loading="lazy" decoding="async" src={detail.avatar || ""} alt="" className="w-14 h-14 rounded-full object-cover bg-slate-100" />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <p className="text-sm font-black text-slate-900">{detail.name}</p>

@@ -143,7 +143,7 @@ export default function ArtistComparisonView({
           <div className="bg-slate-50/50 border border-primary/20 rounded-2xl p-4 space-y-4">
             <div className="flex flex-col items-center text-center space-y-2">
               <div className="relative">
-                <img
+                <img loading="lazy" decoding="async"
                   src={artistA.avatar}
                   alt={artistA.name}
                   className="w-16 h-16 rounded-2xl object-cover border-2 border-primary"
@@ -223,7 +223,7 @@ export default function ArtistComparisonView({
           <div className="bg-slate-50/50 border border-slate-200 rounded-2xl p-4 space-y-4">
             <div className="flex flex-col items-center text-center space-y-2">
               <div className="relative">
-                <img
+                <img loading="lazy" decoding="async"
                   src={artistB.avatar}
                   alt={artistB.name}
                   className="w-16 h-16 rounded-2xl object-cover border-2 border-slate-900"

@@ -783,7 +783,7 @@ export default function StaffManagement({
                   {/* Left Column (Meta details & Basic Profile) */}
                   <div className="p-5 lg:w-72 bg-slate-50/50 border-b lg:border-b-0 lg:border-l border-slate-100 flex flex-col justify-between space-y-4">
                     <div className="flex items-center gap-3">
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={staff.avatar}
                         alt={staff.name}
                         className="w-12 h-12 rounded-xl object-cover border border-slate-200 shadow-inner shrink-0"
@@ -995,7 +995,7 @@ export default function StaffManagement({
                     {/* Header Area: Artist Meta + Verification Toggle */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
                       <div className="flex items-center gap-3">
-                        <img 
+                        <img loading="lazy" decoding="async" 
                           src={artist.avatar} 
                           alt={artist.name} 
                           className="w-12 h-12 rounded-xl object-cover border border-slate-200 shadow-inner shrink-0"
@@ -1245,7 +1245,7 @@ export default function StaffManagement({
                               : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
                           }`}
                         >
-                          <img src={artist.avatar} className="w-6 h-6 rounded-md object-cover" alt="" />
+                          <img loading="lazy" decoding="async" src={artist.avatar} className="w-6 h-6 rounded-md object-cover" alt="" />
                           <div className="truncate text-right">
                             <p className="text-xs font-bold leading-none">{artist.name}</p>
                             <p className="text-caption text-slate-400 font-bold truncate mt-0.5">{artist.title}</p>
@@ -1332,7 +1332,7 @@ export default function StaffManagement({
                                 if (!art) return null;
                                 return (
                                   <div key={artistId} className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-2 py-1 rounded-lg">
-                                    <img src={art.avatar} className="w-4 h-4 rounded-md object-cover" alt="" />
+                                    <img loading="lazy" decoding="async" src={art.avatar} className="w-4 h-4 rounded-md object-cover" alt="" />
                                     <span className="text-caption font-bold text-slate-800">{art.name}</span>
                                   </div>
                                 );
@@ -1440,7 +1440,7 @@ export default function StaffManagement({
                           }`}>
                             {isGraduating && <Check className="w-2.5 h-2.5" />}
                           </span>
-                          <img src={artist.avatar} className="w-6 h-6 rounded-md object-cover" alt="" />
+                          <img loading="lazy" decoding="async" src={artist.avatar} className="w-6 h-6 rounded-md object-cover" alt="" />
                           <div className="truncate text-right">
                             <p className="text-xs font-bold leading-none">{artist.name}</p>
                           </div>
@@ -1709,7 +1709,7 @@ export default function StaffManagement({
             >
               بستن تصویر ×
             </button>
-            <img
+            <img loading="lazy" decoding="async"
               src={auditLightboxUrl}
               alt="مدارک ممیزی"
               referrerPolicy="no-referrer"

@@ -41,7 +41,7 @@ export function AccountMenu({ user, onOpenProfile, onLogout }: Props) {
         aria-label={`حساب کاربری ${user.name}`}
         className="flex items-center gap-2 h-11 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-1.5 sm:px-2.5 cursor-pointer transition-colors"
       >
-        <img src={user.avatar} alt="" className="w-8 h-8 rounded-full object-cover border border-slate-200" />
+        <img loading="lazy" decoding="async" src={user.avatar} alt="" className="w-8 h-8 rounded-full object-cover border border-slate-200" />
         <span className="text-right hidden sm:block">
           <span className="block text-xs font-bold text-slate-800 leading-tight">{user.name}</span>
           <span className="block text-caption text-slate-500 font-medium">{roleLabel}</span>

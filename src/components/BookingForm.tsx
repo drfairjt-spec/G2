@@ -122,7 +122,7 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
       size="lg"
       title="رزرو نوبت"
       description={<>برای <strong className="text-slate-800">{targetName}</strong>{target.title ? ` · ${target.title}` : ""}</>}
-      leading={<img src={target.avatar} alt="" className="w-11 h-11 rounded-full object-cover border border-slate-200" />}
+      leading={<img loading="lazy" decoding="async" src={target.avatar} alt="" className="w-11 h-11 rounded-full object-cover border border-slate-200" />}
       footer={
         <div className="flex gap-3">
           <Button type="submit" form="booking-form" loading={isSending} block>

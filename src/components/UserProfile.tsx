@@ -530,7 +530,7 @@ export default function UserProfile({
       {/* Profile Cover & Header Banner */}
       <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
         <div className="h-44 bg-slate-100 relative">
-          <img
+          <img loading="lazy" decoding="async"
             src={profileUser.coverImage || "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=1200&auto=format&fit=crop"}
             alt="Cover"
             className="w-full h-full object-cover opacity-85"
@@ -549,7 +549,7 @@ export default function UserProfile({
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 -mt-16 md:-mt-20">
             <div className="flex flex-col md:flex-row items-center md:items-end gap-4.5 text-center md:text-right">
               <div className="relative inline-block shrink-0 z-10">
-                <img
+                <img loading="lazy" decoding="async"
                   src={profileUser.avatar}
                   alt={profileUser.name}
                   className="w-28 h-28 rounded-2xl object-cover border-4 border-white shadow-md"
@@ -1196,7 +1196,7 @@ export default function UserProfile({
                           key={item.id} 
                           className="group/item relative bg-slate-50 border border-slate-100 rounded-xl overflow-hidden shadow-2xs"
                         >
-                          <img 
+                          <img loading="lazy" decoding="async" 
                             src={item.imageUrl} 
                             alt={item.title} 
                             className="w-full aspect-square object-cover group-hover:scale-105 transition-all duration-300" 
@@ -1359,7 +1359,7 @@ export default function UserProfile({
                             className="border border-slate-200 rounded-xl overflow-hidden bg-white hover:shadow-xs transition-all relative flex flex-col justify-between"
                           >
                             <div className="h-28 bg-slate-50 relative group cursor-pointer" onClick={() => setSelectedDocUrlForLightbox(doc.documentUrl)}>
-                              <img 
+                              <img loading="lazy" decoding="async" 
                                 src={doc.documentUrl} 
                                 alt={doc.title} 
                                 className="w-full h-full object-cover group-hover:scale-105 transition-all duration-300" 
@@ -1433,7 +1433,7 @@ export default function UserProfile({
                         <div key={rev.id} className="bg-slate-50/50 p-4 rounded-xl border border-slate-100 space-y-2">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <img src={rev.reviewerAvatar} alt={rev.reviewerName} className="w-8 h-8 rounded-full object-cover border border-slate-200" />
+                              <img loading="lazy" decoding="async" src={rev.reviewerAvatar} alt={rev.reviewerName} className="w-8 h-8 rounded-full object-cover border border-slate-200" />
                               <div>
                                 <h4 className="text-xs font-bold text-slate-800">{rev.reviewerName}</h4>
                                 <p className="text-caption text-slate-400 font-bold">{toPersianDigits(rev.date)}</p>
@@ -1465,7 +1465,7 @@ export default function UserProfile({
               {isOwnProfile && (
                 <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4 animate-fade-in">
                   <div className="flex gap-3.5">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={currentUser.avatar}
                       alt={currentUser.name}
                       className="w-11 h-11 rounded-full object-cover border border-slate-100 shrink-0"
@@ -1481,7 +1481,7 @@ export default function UserProfile({
 
                       {profilePostImageUrl && (
                         <div className="relative rounded-xl overflow-hidden border border-slate-200 aspect-[2/1] max-h-48">
-                          <img src={profilePostImageUrl} alt="Attachment" className="w-full h-full object-cover" />
+                          <img loading="lazy" decoding="async" src={profilePostImageUrl} alt="Attachment" className="w-full h-full object-cover" />
                           <button
                             type="button"
                             onClick={() => setProfilePostImageUrl("")}
@@ -1553,7 +1553,7 @@ export default function UserProfile({
                                 }}
                                 className="aspect-square rounded-lg overflow-hidden border-2 border-transparent hover:border-primary transition-all"
                               >
-                                <img src={url} alt={`Preset ${i}`} className="w-full h-full object-cover" />
+                                <img loading="lazy" decoding="async" src={url} alt={`Preset ${i}`} className="w-full h-full object-cover" />
                               </button>
                             ))}
                           </div>
@@ -1576,7 +1576,7 @@ export default function UserProfile({
                         {/* Post Header */}
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
-                            <img
+                            <img loading="lazy" decoding="async"
                               src={post.authorAvatar}
                               alt={post.authorName}
                               className="w-11 h-11 rounded-full object-cover border border-slate-100"
@@ -1634,7 +1634,7 @@ export default function UserProfile({
                         {/* Post Image */}
                         {post.image && (
                           <div className="rounded-xl overflow-hidden border border-slate-200 max-h-80 bg-slate-50">
-                            <img src={post.image} alt="Post content" className="w-full h-full object-cover" />
+                            <img loading="lazy" decoding="async" src={post.image} alt="Post content" className="w-full h-full object-cover" />
                           </div>
                         )}
 
@@ -1664,7 +1664,7 @@ export default function UserProfile({
                                 <div key={comment.id} className="text-xs space-y-1.5 bg-white p-2.5 rounded-lg border border-slate-100">
                                   <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-1.5">
-                                      <img
+                                      <img loading="lazy" decoding="async"
                                         src={comment.authorAvatar}
                                         alt={comment.authorName}
                                         className="w-5.5 h-5.5 rounded-full object-cover border border-slate-100"
@@ -1865,7 +1865,7 @@ export default function UserProfile({
                 {/* Avatar choice */}
                 <div className="space-y-3">
                   <div className="flex items-center gap-4">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={editAvatar}
                       alt="Avatar Preview"
                       className="w-16 h-16 rounded-2xl object-cover border-2 border-primary shadow-sm shrink-0"
@@ -1907,7 +1907,7 @@ export default function UserProfile({
                             editAvatar === url ? "border-primary scale-105 shadow-xs" : "border-transparent hover:border-slate-300"
                           }`}
                         >
-                          <img src={url} alt={`Preset Avatar ${i}`} className="w-full h-full object-cover" />
+                          <img loading="lazy" decoding="async" src={url} alt={`Preset Avatar ${i}`} className="w-full h-full object-cover" />
                         </button>
                       ))}
                     </div>
@@ -1918,7 +1918,7 @@ export default function UserProfile({
                 <div className="space-y-3 pt-3">
                   <div className="flex flex-col gap-2">
                     <div className="w-full h-24 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 relative">
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={editCover || "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=1200&auto=format&fit=crop"}
                         alt="Cover Preview"
                         className="w-full h-full object-cover"
@@ -1962,7 +1962,7 @@ export default function UserProfile({
                             editCover === url ? "border-primary scale-105 shadow-xs" : "border-transparent hover:border-slate-300"
                           }`}
                         >
-                          <img src={url} alt={`Preset Cover ${i}`} className="w-full h-full object-cover" />
+                          <img loading="lazy" decoding="async" src={url} alt={`Preset Cover ${i}`} className="w-full h-full object-cover" />
                         </button>
                       ))}
                     </div>
@@ -2125,7 +2125,7 @@ export default function UserProfile({
             >
               بستن تصویر ×
             </button>
-            <img
+            <img loading="lazy" decoding="async"
               src={selectedDocUrlForLightbox}
               alt="Certificate document"
               className="max-h-[80vh] object-contain rounded-2xl shadow-2xl border border-white/15"

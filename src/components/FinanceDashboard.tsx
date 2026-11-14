@@ -555,7 +555,7 @@ export default function FinanceDashboard({
                     <tr key={item.staffId} className="hover:bg-slate-50/50 transition-colors">
                       {/* Staff Name */}
                       <td className="py-3.5 flex items-center gap-2.5">
-                        <img 
+                        <img loading="lazy" decoding="async" 
                           src={staffUser?.avatar || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150"} 
                           alt={item.staffName}
                           className="w-8 h-8 rounded-full border border-slate-100 object-cover"
@@ -654,7 +654,7 @@ export default function FinanceDashboard({
             {/* Modal Header */}
             <div className="p-5 border-b border-slate-50 flex items-center justify-between bg-slate-50">
               <div className="flex items-center gap-3">
-                <img 
+                <img loading="lazy" decoding="async" 
                   src={detailStaff.avatar} 
                   alt={detailStaff.name} 
                   className="w-10 h-10 rounded-full object-cover border border-slate-100"

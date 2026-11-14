@@ -136,7 +136,7 @@ export default function Leaderboard({ allUsers = [], onSelectArtist, onChangeTab
                   </div>
 
                   {/* Profile Image */}
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={artist.avatar}
                     alt={artist.name}
                     className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border border-slate-200 shrink-0"

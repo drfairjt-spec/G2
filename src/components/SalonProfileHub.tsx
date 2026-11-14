@@ -34,7 +34,7 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
       {/* Cover Banner & Header */}
       <div className="bg-white rounded-3xl border border-gray-200/80 shadow-lg overflow-hidden">
         <div className="relative h-64 sm:h-80 w-full overflow-hidden bg-gray-900">
-          <img
+          <img loading="lazy" decoding="async"
             src={salonManager.coverImage}
             alt={salonManager.salonName || salonManager.name}
             className="w-full h-full object-cover"
@@ -58,7 +58,7 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
 
           {/* Logo & Main Title */}
           <div className="absolute bottom-6 right-6 left-6 flex flex-col sm:flex-row sm:items-end gap-5 z-10">
-            <img
+            <img loading="lazy" decoding="async"
               src={salonManager.avatar}
               alt="Salon Logo"
               className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl border-4 border-white shadow-2xl object-cover bg-white shrink-0"
@@ -159,7 +159,7 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-1">
               {salonManager.portfolio.map((img) => (
                 <div key={img.id} className="group relative rounded-2xl overflow-hidden bg-gray-100 aspect-video border border-gray-200 shadow-xs">
-                  <img src={img.imageUrl} alt={img.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                  <img loading="lazy" decoding="async" src={img.imageUrl} alt={img.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent opacity-0 group-hover:opacity-100 transition-opacity p-3 flex flex-col justify-end text-white">
                     <span className="text-xs font-bold truncate">{img.title}</span>
                   </div>
@@ -211,7 +211,7 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
                   <div className="space-y-4">
                     {/* Header: Photo, Name, Specialty, Independent Rating */}
                     <div className="flex items-start gap-4">
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={artist.avatar}
                         alt={artist.name}
                         className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-white shadow-md bg-white shrink-0 group-hover:scale-105 transition-transform"
@@ -269,7 +269,7 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
                         <div className="grid grid-cols-3 gap-2">
                           {artist.portfolio.slice(0, 3).map((item) => (
                             <div key={item.id} className="relative aspect-square rounded-xl overflow-hidden bg-gray-200 border border-gray-200">
-                              <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
+                              <img loading="lazy" decoding="async" src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
                             </div>
                           ))}
                         </div>

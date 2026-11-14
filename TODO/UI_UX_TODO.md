@@ -21,8 +21,8 @@ Status key: [ ] open, [x] done, [~] partly done (see note).
 - [x] 13. Hide content irrelevant to the role (hiring badges for clients, résumé widgets on client profiles, VIP card code names)
 - [x] 14. Work screens use the full width (sidebar only on feed and discovery); one container width for header, nav and main
 - [x] 15. Inbox: status filter chips, expired bookings without actions, reject behind a confirm, short tab labels
-- [ ] 16. Empty, loading and error states; image fallbacks with lazy loading
-- [ ] 17. Split the 1.3 MB bundle (lazy screens, vendor chunks)
+- [x] 16. Empty, loading and error states; image fallbacks with lazy loading
+- [x] 17. Split the 1.3 MB bundle (lazy screens, vendor chunks)
 - [ ] 18. Staff, finance and discount card polish (action overflow menu, chart axes in RTL, discount card shows artist and salon)
 
 ## P3
