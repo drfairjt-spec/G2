@@ -90,10 +90,10 @@ export default function ArtistSkillMatrix({ currentUser, artists = [], selectedA
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
         <div className="space-y-1">
           <div className="flex items-center gap-1.5">
-            <Award className="w-5 h-5 text-[#0284c7]" />
-            <h3 className="text-xs font-extrabold text-slate-400 uppercase tracking-wider">ماتریس مهارتی و ارزیابی چندبعدی</h3>
+            <Award className="w-5 h-5 text-primary" />
+            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">ماتریس مهارتی و ارزیابی چندبعدی</h3>
           </div>
-          <p className="text-[10px] text-slate-500">
+          <p className="text-xs text-slate-500">
             نمودار راداری ارزیابی شایستگی‌های فنی در ۶ لاین زیبایی بر اساس نمرات فنی پلتفرم لجند.
           </p>
         </div>
@@ -102,11 +102,11 @@ export default function ArtistSkillMatrix({ currentUser, artists = [], selectedA
         <div className="flex flex-wrap items-center gap-2">
           {!propSelectedArtistId && (
             <div className="flex items-center gap-1">
-              <span className="text-[9px] font-bold text-slate-400">آرتیست:</span>
+              <span className="text-caption font-bold text-slate-400">آرتیست:</span>
               <select
                 value={selectedArtistId}
                 onChange={(e) => setSelectedArtistId(e.target.value)}
-                className="bg-slate-50 border border-slate-200 text-[10px] font-bold px-2.5 py-1.5 rounded-lg text-slate-700 outline-none cursor-pointer"
+                className="bg-slate-50 border border-slate-200 text-xs font-bold px-2.5 py-1.5 rounded-lg text-slate-700 outline-none cursor-pointer"
               >
                 {artists.map(a => (
                   <option key={a.id} value={a.id}>
@@ -118,11 +118,11 @@ export default function ArtistSkillMatrix({ currentUser, artists = [], selectedA
           )}
 
           <div className="flex items-center gap-1">
-            <span className="text-[9px] font-bold text-slate-400">مقایسه با:</span>
+            <span className="text-caption font-bold text-slate-400">مقایسه با:</span>
             <select
               value={compareArtistId}
               onChange={(e) => setCompareArtistId(e.target.value)}
-              className="bg-slate-50 border border-slate-200 text-[10px] font-bold px-2.5 py-1.5 rounded-lg text-slate-700 outline-none cursor-pointer"
+              className="bg-slate-50 border border-slate-200 text-xs font-bold px-2.5 py-1.5 rounded-lg text-slate-700 outline-none cursor-pointer"
             >
               <option value="">— انتخاب همکار —</option>
               {(artists || []).filter(a => a?.id !== currentArtist?.id).map(a => (
@@ -177,22 +177,22 @@ export default function ArtistSkillMatrix({ currentUser, artists = [], selectedA
         {/* Detailed Stats Panel */}
         <div className="md:col-span-5 space-y-3">
           <div className="bg-slate-50 border border-slate-100 p-3.5 rounded-xl space-y-2.5">
-            <h4 className="text-[11px] font-bold text-slate-800 flex items-center gap-1">
+            <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
               خلاصه وضعیت شایستگی فنی {currentArtist.name}
             </h4>
             
             <div className="space-y-1.5 pt-1">
-              <div className="flex justify-between items-center text-[11px]">
+              <div className="flex justify-between items-center text-xs">
                 <span className="text-slate-500">شاخص رضایت مراجعین:</span>
                 <span className="font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-100">
                   ⭐️ {toPersianDigits(currentArtist.rating || 4.7)}
                 </span>
               </div>
               
-              <div className="flex justify-between items-center text-[11px]">
+              <div className="flex justify-between items-center text-xs">
                 <span className="text-slate-500">سطح فنی ممیزی پلتفرم:</span>
-                <span className="font-bold text-[#0284c7] bg-[#0284c7]/10 px-2 py-0.5 rounded">
+                <span className="font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">
                   {currentArtist.title.split("در")[0] || "متخصص ارشد"}
                 </span>
               </div>
@@ -200,8 +200,8 @@ export default function ArtistSkillMatrix({ currentUser, artists = [], selectedA
           </div>
 
           <div className="border border-slate-100 p-3 rounded-xl text-right flex gap-2">
-            <HelpCircle className="w-4 h-4 text-[#0284c7] shrink-0 mt-0.5" />
-            <p className="text-[9.5px] text-slate-400 leading-normal">
+            <HelpCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+            <p className="text-caption text-slate-400 leading-normal">
               نمرات مهارت‌های فنی به صورت فصلی بر اساس کارگاه‌های ارزیابی لجند و بازخورد مشتریان واقعی به‌روزرسانی می‌شود.
             </p>
           </div>

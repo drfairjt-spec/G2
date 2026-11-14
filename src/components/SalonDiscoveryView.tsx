@@ -96,11 +96,11 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
     <div className="w-full max-w-6xl mx-auto px-0 sm:px-4 py-4 sm:py-8 space-y-6 sm:space-y-10 font-sans text-gray-800">
       {/* Hero Section & Search Bar */}
       <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white p-5 sm:p-9 md:p-11 shadow-xl border border-slate-800/80">
-        <div className="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 rounded-full bg-[#0284c7]/15 blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 rounded-full bg-primary/15 blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-64 h-64 rounded-full bg-emerald-500/5 blur-3xl pointer-events-none" />
 
         <div className="relative z-10 max-w-2xl mx-auto text-center space-y-4 sm:space-y-5">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 backdrop-blur-md border border-white/10 text-[10px] sm:text-xs font-semibold text-slate-200">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 backdrop-blur-md border border-white/10 text-xs sm:text-xs font-semibold text-slate-200">
             <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
             <span>کشف هوشمند برترین سالن‌ها و آرتیست‌های زیبایی ایران</span>
           </div>
@@ -108,25 +108,25 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
           <h1 className="text-lg sm:text-2xl md:text-3xl font-black tracking-tight leading-tight">
             رزرو آنلاین و رزومه زنده <span className="text-[#38bdf8] bg-gradient-to-r from-sky-400 to-emerald-400 bg-clip-text text-transparent">مراکز زیبایی لوکس کشور</span>
           </h1>
-          <p className="text-[11px] sm:text-xs md:text-sm text-slate-300 font-medium leading-relaxed max-w-lg mx-auto">
+          <p className="text-xs sm:text-xs md:text-sm text-slate-300 font-medium leading-relaxed max-w-lg mx-auto">
             آسان‌ترین راه برای جستجوی تخصصی، مشاهده نمونه کارها و رزرو مستقیم خدمات از برترین سالن‌ها و پرسنل کارآزموده.
           </p>
 
           {/* Search Box */}
           <div className="relative mt-2">
-            <div className="flex items-center bg-white rounded-xl sm:rounded-2xl shadow-lg p-2 sm:p-2.5 border border-slate-200 focus-within:ring-3 focus-within:ring-[#0284c7]/20 transition-all">
+            <div className="flex items-center bg-white rounded-xl sm:rounded-2xl shadow-lg p-2 sm:p-2.5 border border-slate-200 focus-within:ring-3 focus-within:ring-primary/20 transition-all">
               <Search className="w-4 h-4 text-slate-400 mr-2.5 shrink-0" />
               <input
                 type="text"
                 placeholder="نام سالن، آرتیست یا تخصص (مثال: کراتین، بالیاژ، کاشت ناخن)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-transparent text-slate-900 text-[11px] sm:text-xs md:text-sm font-semibold px-1.5 py-1.5 focus:outline-none placeholder:text-slate-400"
+                className="w-full bg-transparent text-slate-900 text-xs sm:text-xs md:text-sm font-semibold px-1.5 py-1.5 focus:outline-none placeholder:text-slate-400"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery("")}
-                  className="text-[10px] sm:text-xs text-slate-400 hover:text-slate-600 px-1.5 font-bold transition-colors cursor-pointer shrink-0"
+                  className="text-xs sm:text-xs text-slate-400 hover:text-slate-600 px-1.5 font-bold transition-colors cursor-pointer shrink-0"
                 >
                   پاک کردن
                 </button>
@@ -136,12 +136,12 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
 
           {/* Quick Examples */}
           <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
-            <span className="text-[9.5px] sm:text-[10.5px] text-slate-400 font-medium">جستجوهای داغ:</span>
+            <span className="text-caption sm:text-xs text-slate-400 font-medium">جستجوهای داغ:</span>
             {["بالیاژ", "فیشیال پوست", "کاشت ناخن", "خانه زیبایی لجند", "میکاپ عروس"].map((tag) => (
               <button
                 key={tag}
                 onClick={() => setSearchQuery(tag)}
-                className="text-[9.5px] sm:text-[10.5px] font-bold px-2.5 py-0.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 transition-all cursor-pointer border border-white/5"
+                className="text-caption sm:text-xs font-bold px-2.5 py-0.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 transition-all cursor-pointer border border-white/5"
               >
                 {tag}
               </button>
@@ -154,7 +154,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-            <Filter className="w-4 h-4 text-[#0284c7]" />
+            <Filter className="w-4 h-4 text-primary" />
             <span>دسته‌بندی خدمات سالن‌ها</span>
           </h2>
           <span className="text-xs font-bold text-gray-500">
@@ -171,7 +171,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-2 ${
                   active
-                    ? "bg-[#0284c7] text-white shadow-md shadow-[#0284c7]/20 scale-[1.02]"
+                    ? "bg-primary text-white shadow-md shadow-primary/20 scale-[1.02]"
                     : "bg-gray-100 hover:bg-gray-200/80 text-gray-700 border border-gray-200/60"
                 }`}
               >
@@ -197,7 +197,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
               setSearchQuery("");
               setSelectedCategory("همه خدمات");
             }}
-            className="px-5 py-2.5 bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold rounded-xl transition-all shadow-sm cursor-pointer"
+            className="px-5 py-2.5 bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl transition-all shadow-sm cursor-pointer"
           >
             مشاهده تمام سالن‌ها
           </button>
@@ -216,7 +216,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
               <div
                 key={salon.id}
                 onClick={() => onSelectSalon(salon)}
-                className="group bg-white rounded-3xl border border-gray-200/80 hover:border-[#0284c7]/40 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col justify-between cursor-pointer"
+                className="group bg-white rounded-3xl border border-gray-200/80 hover:border-primary/40 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col justify-between cursor-pointer"
               >
                 <div>
                   {/* Cover Banner */}
@@ -230,7 +230,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
 
                     {/* Hiring Badge Requirement 5 */}
                     {salon.openForHiring && (
-                      <div className="absolute top-4 right-4 z-10 flex items-center gap-1.5 bg-emerald-500/90 backdrop-blur-md text-white px-3 py-1.5 rounded-full text-[11px] font-black shadow-lg border border-emerald-400/40 animate-pulse">
+                      <div className="absolute top-4 right-4 z-10 flex items-center gap-1.5 bg-emerald-500/90 backdrop-blur-md text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-lg border border-emerald-400/40 animate-pulse">
                         <span className="w-2 h-2 rounded-full bg-white animate-ping" />
                         <span>🟢 در حال جذب نیرو (Hiring Now)</span>
                       </div>
@@ -240,7 +240,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
                     <div className="absolute top-4 left-4 z-10 flex items-center gap-1.5 bg-black/60 backdrop-blur-md text-white px-3 py-1.5 rounded-full text-xs font-bold border border-white/10 shadow-md">
                       <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
                       <span>{toPersianDigits(salonRating)}</span>
-                      <span className="text-[10px] text-gray-300">({toPersianDigits(reviewsCount)} نظر سالن)</span>
+                      <span className="text-xs text-gray-300">({toPersianDigits(reviewsCount)} نظر سالن)</span>
                     </div>
 
                     {/* Avatar Logo & Salon Name */}
@@ -272,7 +272,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
                     <div className="pt-2 border-t border-gray-100">
                       <div className="flex items-center justify-between text-xs text-gray-500 mb-2.5 font-bold">
                         <span className="flex items-center gap-1.5 text-gray-700">
-                          <Users className="w-4 h-4 text-[#0284c7]" />
+                          <Users className="w-4 h-4 text-primary" />
                           <span>تیم آرتیست‌های سالن ({toPersianDigits(salonArtists.length)} نفر)</span>
                         </span>
                       </div>
@@ -294,7 +294,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
                             {Array.from(new Set(salonArtists.flatMap(a => a.skills?.map(s => s.category) || [a.title || "تخصصی"]))).slice(0, 3).map((cat, idx) => (
                               <span
                                 key={idx}
-                                className="bg-gray-100 text-gray-700 text-[10px] font-bold px-2 py-1 rounded-lg"
+                                className="bg-gray-100 text-gray-700 text-xs font-bold px-2 py-1 rounded-lg"
                               >
                                 {cat}
                               </span>
@@ -320,7 +320,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
                       e.stopPropagation();
                       onSelectSalon(salon);
                     }}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-[#0284c7] group-hover:bg-[#0369a1] text-white text-xs font-extrabold rounded-xl shadow-md transition-all cursor-pointer"
+                    className="flex items-center gap-2 px-5 py-2.5 bg-primary group-hover:bg-primary-hover text-white text-xs font-bold rounded-xl shadow-md transition-all cursor-pointer"
                   >
                     <span>مشاهده پروفایل سالن</span>
                     <ChevronLeft className="w-4 h-4" />

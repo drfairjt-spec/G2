@@ -5,6 +5,7 @@ import { toPersianDigits, formatToman, getCurrentJalaliDateString } from "../uti
 import ArtistComparisonView from "./ArtistComparisonView";
 import { serverAction } from "../utils/api";
 import { uploadFile } from "../utils/uploadFile";
+import { toast } from "./ui/feedback";
 
 
 interface HiringMarketplaceProps {
@@ -54,11 +55,11 @@ export default function HiringMarketplace({
   const handleFileSelect = (file?: File) => {
     if (!file) return;
     if (!["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      alert("فقط فایل PDF یا تصویر (JPG، PNG، WEBP) قابل ارسال است.");
+      toast("فقط فایل PDF یا تصویر (JPG، PNG، WEBP) قابل ارسال است.");
       return;
     }
     if (file.size > 8 * 1024 * 1024) {
-      alert("حجم فایل رزومه باید کمتر از ۸ مگابایت باشد.");
+      toast("حجم فایل رزومه باید کمتر از ۸ مگابایت باشد.");
       return;
     }
     const sizeMb = (file.size / (1024 * 1024)).toFixed(2) + " MB";
@@ -68,7 +69,7 @@ export default function HiringMarketplace({
   const handleSendJobApplication = async (e: React.FormEvent) => {
     e.preventDefault();
     if (currentUser.id === "guest") {
-      alert("کاربر گرامی، برای ارسال درخواست استخدام ابتدا باید وارد حساب کاربری خود شوید یا ثبت‌نام کنید.");
+      toast("کاربر گرامی، برای ارسال درخواست استخدام ابتدا باید وارد حساب کاربری خود شوید یا ثبت‌نام کنید.");
       return;
     }
     if (!selectedSalonForJobApp || isSendingJobApp) return;
@@ -88,12 +89,12 @@ export default function HiringMarketplace({
       };
       await serverAction("/api/job-applications", newApp);
     } catch (err) {
-      alert((err as Error).message || "ارسال درخواست همکاری ناموفق بود.");
+      toast((err as Error).message || "ارسال درخواست همکاری ناموفق بود.");
       return;
     } finally {
       setIsSendingJobApp(false);
     }
-    alert(`درخواست همکاری شما با موفقیت برای مدیریت ${selectedSalonForJobApp.salon.salonName || selectedSalonForJobApp.salon.name} ارسال شد.`);
+    toast(`درخواست همکاری شما با موفقیت برای مدیریت ${selectedSalonForJobApp.salon.salonName || selectedSalonForJobApp.salon.name} ارسال شد.`);
     setSelectedSalonForJobApp(null);
     setJobAppMessage("");
     setJobAppResume("");
@@ -178,7 +179,7 @@ export default function HiringMarketplace({
   const handleSendHiringOffer = (e: React.FormEvent) => {
     e.preventDefault();
     if (currentUser.id === "guest") {
-      alert("کاربر گرامی، برای ارسال پیشنهاد همکاری ابتدا باید وارد حساب کاربری خود شوید یا ثبت‌نام کنید.");
+      toast("کاربر گرامی، برای ارسال پیشنهاد همکاری ابتدا باید وارد حساب کاربری خود شوید یا ثبت‌نام کنید.");
       return;
     }
     if (!selectedArtistForOffer) return;
@@ -200,27 +201,27 @@ export default function HiringMarketplace({
     setOfferMessage("");
     setOfferAmount("");
     setSelectedArtistForOffer(null);
-    alert(`پیشنهاد همکاری شما با موفقیت برای ${selectedArtistForOffer.name} ارسال شد.`);
+    toast(`پیشنهاد همکاری شما با موفقیت برای ${selectedArtistForOffer.name} ارسال شد.`);
   };
 
   if (currentUser.role === "client") {
     return (
       <div className="space-y-6 text-right animate-fade-in pb-12" dir="rtl">
         {/* Header Hero */}
-        <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-[#0284c7] rounded-2xl sm:rounded-3xl p-4 sm:p-7 text-white shadow-lg border border-slate-700/80 space-y-2.5 sm:space-y-4">
+        <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-primary rounded-2xl sm:rounded-3xl p-4 sm:p-7 text-white shadow-lg border border-slate-700/80 space-y-2.5 sm:space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <div className="inline-flex items-center gap-1.5 bg-amber-400/20 text-amber-300 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold border border-amber-400/30">
+            <div className="inline-flex items-center gap-1.5 bg-amber-400/20 text-amber-300 px-3 py-1 rounded-full text-xs sm:text-xs font-bold border border-amber-400/30">
               <Sparkles className="w-3.5 h-3.5 shrink-0" />
               <span>پورتال استخدام ویژه VIP</span>
             </div>
-            <span className="text-[10px] sm:text-xs bg-white/10 px-2.5 py-1 rounded-lg text-slate-200 font-bold">
+            <span className="text-xs sm:text-xs bg-white/10 px-2.5 py-1 rounded-lg text-slate-200 font-bold">
               کاریابی انحصاری
             </span>
           </div>
           <h2 className="text-base sm:text-2xl font-black leading-snug">
             فرصت‌های شغلی فعال و استخدام در سالن‌های برتر کشور
           </h2>
-          <p className="text-[11px] sm:text-sm text-slate-200 leading-relaxed font-medium max-w-2xl">
+          <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-medium max-w-2xl">
             آگهی‌های استخدام سالن‌های معتبر را بررسی کرده، شرح موقعیت شغلی را ببینید و رزومه یا فایل نمونه‌کار خود را ارسال کنید.
           </p>
         </div>
@@ -273,7 +274,7 @@ export default function HiringMarketplace({
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="text-base sm:text-lg font-black text-slate-900">{salon.salonName || salon.name}</h3>
-                        <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-black px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                        <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
                           فعال در جذب نیرو
                         </span>
@@ -292,7 +293,7 @@ export default function HiringMarketplace({
                 {/* General Job Description */}
                 <div className="bg-slate-50 border border-slate-200/60 rounded-2xl p-4 sm:p-5 space-y-2">
                   <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                    <Briefcase className="w-4 h-4 text-[#0284c7]" />
+                    <Briefcase className="w-4 h-4 text-primary" />
                     <span>شرح موقعیت و شرایط همکاری سالن (Job Description):</span>
                   </h4>
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
@@ -306,11 +307,11 @@ export default function HiringMarketplace({
                     <h5 className="text-xs font-bold text-slate-700">موقعیت‌های شغلی باز (Open Roles):</h5>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {salon.jobOpenings.map(job => (
-                        <div key={job.id} className="bg-white border border-slate-200 rounded-2xl p-4.5 space-y-3 flex flex-col justify-between hover:border-[#0284c7]/50 transition-all">
+                        <div key={job.id} className="bg-white border border-slate-200 rounded-2xl p-4.5 space-y-3 flex flex-col justify-between hover:border-primary/50 transition-all">
                           <div className="space-y-2">
                             <div className="flex items-center justify-between gap-2">
                               <h6 className="text-sm font-bold text-slate-900">{job.title}</h6>
-                              <span className="bg-[#0284c7]/10 text-[#0284c7] text-[10px] font-extrabold px-2 py-1 rounded-lg shrink-0">
+                              <span className="bg-primary/10 text-primary text-xs font-bold px-2 py-1 rounded-lg shrink-0">
                                 {job.contractType}
                               </span>
                             </div>
@@ -319,8 +320,8 @@ export default function HiringMarketplace({
                             </p>
                             {job.requirements && job.requirements.length > 0 && (
                               <div className="space-y-1 pt-1">
-                                <span className="text-[10px] font-bold text-slate-500">شرایط احراز:</span>
-                                <ul className="list-disc list-inside text-[11px] text-slate-600 space-y-0.5">
+                                <span className="text-xs font-bold text-slate-500">شرایط احراز:</span>
+                                <ul className="list-disc list-inside text-xs text-slate-600 space-y-0.5">
                                   {job.requirements.map((req, rIdx) => (
                                     <li key={rIdx}>{req}</li>
                                   ))}
@@ -329,8 +330,8 @@ export default function HiringMarketplace({
                             )}
                             {job.benefits && job.benefits.length > 0 && (
                               <div className="space-y-1 pt-1">
-                                <span className="text-[10px] font-bold text-emerald-700">مزایا و شرایط کاری:</span>
-                                <ul className="list-disc list-inside text-[11px] text-slate-600 space-y-0.5">
+                                <span className="text-xs font-bold text-emerald-700">مزایا و شرایط کاری:</span>
+                                <ul className="list-disc list-inside text-xs text-slate-600 space-y-0.5">
                                   {job.benefits.map((ben, bIdx) => (
                                     <li key={bIdx}>{ben}</li>
                                   ))}
@@ -341,7 +342,7 @@ export default function HiringMarketplace({
                           <div className="pt-3 border-t border-slate-100">
                             <button
                               onClick={() => setSelectedSalonForJobApp({ salon, openingTitle: job.title })}
-                              className="w-full bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold py-2.5 rounded-xl transition-all cursor-pointer shadow-xs flex items-center justify-center gap-1.5"
+                              className="w-full bg-primary hover:bg-primary-hover text-white text-xs font-bold py-2.5 rounded-xl transition-all cursor-pointer shadow-xs flex items-center justify-center gap-1.5"
                             >
                               <Send className="w-3.5 h-3.5" />
                               ارسال درخواست استخدام برای این موقعیت
@@ -355,7 +356,7 @@ export default function HiringMarketplace({
                   <div className="pt-2 flex justify-end">
                     <button
                       onClick={() => setSelectedSalonForJobApp({ salon, openingTitle: "متقاضی همکاری عمومی" })}
-                      className="bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold px-6 py-3 rounded-xl transition-all cursor-pointer shadow-sm flex items-center gap-2"
+                      className="bg-primary hover:bg-primary-hover text-white text-xs font-bold px-6 py-3 rounded-xl transition-all cursor-pointer shadow-sm flex items-center gap-2"
                     >
                       <Send className="w-4 h-4" />
                       ارسال رزومه و درخواست استخدام به سالن
@@ -379,7 +380,7 @@ export default function HiringMarketplace({
                 <div>
                   <h3 className="text-sm font-black text-slate-900">ارسال رزومه و درخواست استخدام</h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    سالن: <strong className="text-[#0284c7]">{selectedSalonForJobApp.salon.salonName || selectedSalonForJobApp.salon.name}</strong> • موقعیت: {selectedSalonForJobApp.openingTitle}
+                    سالن: <strong className="text-primary">{selectedSalonForJobApp.salon.salonName || selectedSalonForJobApp.salon.name}</strong> • موقعیت: {selectedSalonForJobApp.openingTitle}
                   </p>
                 </div>
               </div>
@@ -422,7 +423,7 @@ export default function HiringMarketplace({
                       if (droppedFile) handleFileSelect(droppedFile);
                     }}
                     className={`border-2 border-dashed rounded-2xl p-4 text-center transition-all cursor-pointer ${
-                      isDraggingFile ? "border-[#0284c7] bg-[#0284c7]/5 scale-[1.01]" : jobAppFile ? "border-emerald-500 bg-emerald-50/50" : "border-slate-200 hover:border-slate-300 bg-slate-50/70"
+                      isDraggingFile ? "border-primary bg-primary/5 scale-[1.01]" : jobAppFile ? "border-emerald-500 bg-emerald-50/50" : "border-slate-200 hover:border-slate-300 bg-slate-50/70"
                     }`}
                   >
                     <input
@@ -443,7 +444,7 @@ export default function HiringMarketplace({
                           </div>
                           <div className="min-w-0">
                             <p className="text-xs font-bold text-slate-800 truncate">{jobAppFile.name}</p>
-                            <p className="text-[10px] text-emerald-600 font-medium">فایل ضمیمه شد • {toPersianDigits(jobAppFile.size || "1.2 MB")}</p>
+                            <p className="text-xs text-emerald-600 font-medium">فایل ضمیمه شد • {toPersianDigits(jobAppFile.size || "1.2 MB")}</p>
                           </div>
                         </div>
                         <button
@@ -456,13 +457,13 @@ export default function HiringMarketplace({
                       </div>
                     ) : (
                       <label htmlFor="resume-upload-input" className="cursor-pointer block space-y-2 py-1">
-                        <div className="w-10 h-10 mx-auto rounded-xl bg-[#0284c7]/10 text-[#0284c7] flex items-center justify-center">
+                        <div className="w-10 h-10 mx-auto rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                           <Upload className="w-5 h-5" />
                         </div>
                         <div className="text-xs font-bold text-slate-700">
-                          برای بارگذاری فایل رزومه <span className="text-[#0284c7] underline">کلیک کنید</span> یا فایل را بکشید و اینجا رها کنید
+                          برای بارگذاری فایل رزومه <span className="text-primary underline">کلیک کنید</span> یا فایل را بکشید و اینجا رها کنید
                         </div>
-                        <p className="text-[10px] text-slate-400 font-normal">
+                        <p className="text-xs text-slate-400 font-normal">
                           پشتیبانی از فرمت‌های PDF، DOCX، تصاویر و فایل‌های زیپ (حداکثر ۲۵ مگابایت)
                         </p>
                       </label>
@@ -486,7 +487,7 @@ export default function HiringMarketplace({
                   <button
                     type="submit"
                     disabled={isSendingJobApp}
-                    className="flex-1 bg-[#0284c7] hover:bg-[#0369a1] disabled:opacity-60 text-white text-xs font-black py-3 rounded-xl transition-all cursor-pointer shadow-md"
+                    className="flex-1 bg-primary hover:bg-primary-hover disabled:opacity-60 text-white text-xs font-bold py-3 rounded-xl transition-all cursor-pointer shadow-md"
                   >
                     {isSendingJobApp ? "در حال ارسال..." : "ارسال رسمی درخواست استخدام"}
                   </button>
@@ -511,12 +512,12 @@ export default function HiringMarketplace({
       
       {/* Segment Tab Controls */}
       {currentUser.role === "manager" && (
-        <div className="flex border border-slate-150 bg-slate-50/50 p-1.5 rounded-2xl gap-1.5 w-fit">
+        <div className="flex border border-slate-200 bg-slate-50/50 p-1.5 rounded-2xl gap-1.5 w-fit">
           <button
             onClick={() => setActiveTab("list")}
             className={`text-center px-5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === "list"
-                ? "bg-[#0284c7] text-white shadow-xs font-extrabold"
+                ? "bg-primary text-white shadow-xs font-bold"
                 : "text-slate-500 hover:text-slate-800 hover:bg-white"
             }`}
           >
@@ -526,7 +527,7 @@ export default function HiringMarketplace({
             onClick={() => setActiveTab("compare")}
             className={`text-center px-5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               activeTab === "compare"
-                ? "bg-[#0284c7] text-white shadow-xs font-extrabold"
+                ? "bg-primary text-white shadow-xs font-bold"
                 : "text-slate-500 hover:text-slate-800 hover:bg-white"
             }`}
           >
@@ -550,10 +551,10 @@ export default function HiringMarketplace({
           {/* Search Header */}
           <div className="bg-white border border-slate-100 rounded-xl sm:rounded-2xl p-3 sm:p-5 shadow-2xs space-y-3 sm:space-y-4">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[#0284c7] shrink-0" />
+          <Sparkles className="w-4 h-4 text-primary shrink-0" />
           <div>
             <h2 className="text-sm sm:text-base font-bold text-slate-950">بازار کار و مأموریت استخدامی کشور</h2>
-            <p className="text-[10px] sm:text-[11px] text-slate-500">پروفایل‌های ممیزی شده پرسنل را مرور کنید، قدرت رزومه‌ها را ببینید و استخدام هوشمند را آغاز کنید.</p>
+            <p className="text-xs sm:text-xs text-slate-500">پروفایل‌های ممیزی شده پرسنل را مرور کنید، قدرت رزومه‌ها را ببینید و استخدام هوشمند را آغاز کنید.</p>
           </div>
         </div>
 
@@ -606,17 +607,17 @@ export default function HiringMarketplace({
               type="checkbox"
               checked={onlyAvailableForHiring}
               onChange={(e) => setOnlyAvailableForHiring(e.target.checked)}
-              className="w-3.5 h-3.5 rounded accent-[#0284c7]"
+              className="w-3.5 h-3.5 rounded accent-primary"
             />
-            <span className="text-[11px] sm:text-xs text-slate-600 font-bold">فقط افراد آماده به کار (Open for Hiring)</span>
+            <span className="text-xs sm:text-xs text-slate-600 font-bold">فقط افراد آماده به کار (Open for Hiring)</span>
           </label>
         </div>
       </div>
 
       {/* Salons Open for Hiring Quick Banner */}
       {openSalons.length > 0 && (
-        <div className="bg-[#FAF8F4] border border-[#0284c7]/20 rounded-xl sm:rounded-2xl p-3 sm:p-4.5">
-          <h3 className="text-[11px] sm:text-xs font-bold text-[#0284c7] flex items-center gap-1.5 mb-2.5">
+        <div className="bg-[#FAF8F4] border border-primary/20 rounded-xl sm:rounded-2xl p-3 sm:p-4.5">
+          <h3 className="text-xs sm:text-xs font-bold text-primary flex items-center gap-1.5 mb-2.5">
             <Award className="w-3.5 h-3.5" />
             سالن‌های فعال در جذب نیرو (در حال استخدام):
           </h3>
@@ -625,12 +626,12 @@ export default function HiringMarketplace({
               <div key={salon.id} className="bg-white border border-slate-100 rounded-lg sm:rounded-xl p-2.5 sm:p-3.5 shadow-2xs flex items-center justify-between">
                 <div>
                   <h4 className="text-xs font-bold text-slate-900">{salon.salonName || salon.name}</h4>
-                  <p className="text-[9.5px] sm:text-[10px] text-slate-400 mt-0.5 flex items-center gap-0.5">
+                  <p className="text-caption sm:text-xs text-slate-400 mt-0.5 flex items-center gap-0.5">
                     <MapPin className="w-2.5 h-2.5 shrink-0" /> {salon.city}
                   </p>
                 </div>
                 {currentUser.role === "artist" && (
-                  <span className="bg-emerald-50 text-emerald-700 border border-emerald-100 text-[8px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
+                  <span className="bg-emerald-50 text-emerald-700 border border-emerald-100 text-caption font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
                     جذب نیرو فعال
                   </span>
                 )}
@@ -644,11 +645,11 @@ export default function HiringMarketplace({
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-bold text-slate-950 flex items-center gap-1.5">
           <span>لیست هنرمندان بر اساس امتیاز و قدرت رزومه</span>
-          <span className="bg-[#0284c7]/10 text-[#0284c7] text-xs px-2.5 py-0.5 rounded-full font-bold">
+          <span className="bg-primary/10 text-primary text-xs px-2.5 py-0.5 rounded-full font-bold">
             {toPersianDigits(rankedArtists.length)} مورد
           </span>
         </h3>
-        <p className="text-[10px] text-slate-400 font-bold">نمایش بر اساس رتبه رقابت استخدام</p>
+        <p className="text-xs text-slate-400 font-bold">نمایش بر اساس رتبه رقابت استخدام</p>
       </div>
 
       {/* Artists Directory Grid */}
@@ -664,7 +665,7 @@ export default function HiringMarketplace({
                 className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between relative group overflow-hidden"
               >
                 {/* Ranking Ribbon Badge */}
-                <div className="absolute top-0 left-0 bg-slate-900 text-white text-[10px] font-bold px-3 py-1 rounded-br-xl flex items-center gap-1 z-10">
+                <div className="absolute top-0 left-0 bg-slate-900 text-white text-xs font-bold px-3 py-1 rounded-br-xl flex items-center gap-1 z-10">
                   <Sparkles className="w-3 h-3 text-amber-400" />
                   رتبه {toPersianDigits(index + 1)}
                 </div>
@@ -675,25 +676,25 @@ export default function HiringMarketplace({
                     <img
                       src={artist.avatar}
                       alt={artist.name}
-                      className="w-16 h-16 rounded-xl object-cover border border-slate-150 shadow-2xs shrink-0"
+                      className="w-16 h-16 rounded-xl object-cover border border-slate-200 shadow-2xs shrink-0"
                     />
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <h4 className="text-sm font-bold text-slate-900 group-hover:text-[#0284c7] transition-all">{artist.name}</h4>
+                        <h4 className="text-sm font-bold text-slate-900 group-hover:text-primary transition-all">{artist.name}</h4>
                         {artist.openForHiring ? (
-                          <span className="bg-emerald-50 text-emerald-700 border border-emerald-100 text-[8px] font-bold px-2 py-0.5 rounded-full">
+                          <span className="bg-emerald-50 text-emerald-700 border border-emerald-100 text-caption font-bold px-2 py-0.5 rounded-full">
                             آماده به کار
                           </span>
                         ) : (
-                          <span className="bg-slate-50 text-slate-500 border border-slate-100 text-[8px] font-bold px-2 py-0.5 rounded-full">
+                          <span className="bg-slate-50 text-slate-500 border border-slate-100 text-caption font-bold px-2 py-0.5 rounded-full">
                             مشغول به کار
                           </span>
                         )}
                       </div>
                       
-                      <p className="text-[11px] text-slate-600 font-medium leading-tight">{artist.title}</p>
+                      <p className="text-xs text-slate-600 font-medium leading-tight">{artist.title}</p>
                       
-                      <div className="flex items-center gap-3 text-[10px] text-slate-400 font-bold">
+                      <div className="flex items-center gap-3 text-xs text-slate-400 font-bold">
                         <span className="flex items-center gap-0.5">
                           <MapPin className="w-3 h-3 shrink-0" /> {artist.city}
                         </span>
@@ -709,7 +710,7 @@ export default function HiringMarketplace({
 
                   {/* Profile Strength Meter */}
                   <div className="bg-slate-50 rounded-xl p-3 space-y-1.5 border border-slate-100">
-                    <div className="flex items-center justify-between text-[10px]">
+                    <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-500 font-bold">قدرت و اعتبار رزومه:</span>
                       <span className="text-slate-800 font-extrabold">{toPersianDigits(artist.strength)}٪</span>
                     </div>
@@ -728,7 +729,7 @@ export default function HiringMarketplace({
                         <span 
                           key={bIdx} 
                           title={badge.desc}
-                          className={`text-[8.5px] font-bold px-2 py-0.5 rounded-md border ${badge.color}`}
+                          className={`text-caption font-bold px-2 py-0.5 rounded-md border ${badge.color}`}
                         >
                           {badge.label}
                         </span>
@@ -740,7 +741,7 @@ export default function HiringMarketplace({
                   {artist.skills && artist.skills.length > 0 && (
                     <div className="flex flex-wrap gap-1">
                       {artist.skills.map((skill, sIdx) => (
-                        <span key={sIdx} className="bg-slate-50 border border-slate-150 text-slate-600 text-[9px] px-2 py-0.5 rounded">
+                        <span key={sIdx} className="bg-slate-50 border border-slate-200 text-slate-600 text-caption px-2 py-0.5 rounded">
                           {skill.name}
                         </span>
                       ))}
@@ -761,7 +762,7 @@ export default function HiringMarketplace({
 
                 {/* Bottom Action Bar */}
                 <div className="border-t border-slate-100 pt-3.5 mt-4 flex items-center justify-between gap-2">
-                  <span className="text-[9px] text-slate-400 font-bold">
+                  <span className="text-caption text-slate-400 font-bold">
                     {artist.acceptingRequests ? "⚡ پذیرش درخواست فعال" : "🔒 عدم پذیرش موقت"}
                   </span>
 
@@ -778,15 +779,15 @@ export default function HiringMarketplace({
                             }
                             setActiveTab("compare");
                           }}
-                          className="bg-slate-50 hover:bg-slate-100 text-slate-700 text-[10px] font-bold px-3 py-1.5 rounded-lg border border-slate-200 transition-all cursor-pointer flex items-center gap-1"
+                          className="bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-200 transition-all cursor-pointer flex items-center gap-1"
                         >
-                          <Scale className="w-3.5 h-3.5 text-[#0284c7]" />
+                          <Scale className="w-3.5 h-3.5 text-primary" />
                           مقایسه آرتیست
                         </button>
                         
                         <button
                           onClick={() => setSelectedArtistForOffer(artist)}
-                          className="bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-bold px-3.5 py-1.5 rounded-lg transition-all cursor-pointer"
+                          className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg transition-all cursor-pointer"
                         >
                           ارسال پیشنهاد همکاری
                         </button>
@@ -818,7 +819,7 @@ export default function HiringMarketplace({
 
             <form onSubmit={handleSendHiringOffer} className="space-y-3">
               <div>
-                <label className="block text-[11px] text-slate-400 font-bold mb-1">نام سالن شما:</label>
+                <label className="block text-xs text-slate-400 font-bold mb-1">نام سالن شما:</label>
                 <input
                   type="text"
                   readOnly
@@ -828,32 +829,32 @@ export default function HiringMarketplace({
               </div>
 
               <div>
-                <label className="block text-[11px] text-slate-400 font-bold mb-1">حقوق پیشنهادی یا پورسانت تخمینی (اختیاری):</label>
+                <label className="block text-xs text-slate-400 font-bold mb-1">حقوق پیشنهادی یا پورسانت تخمینی (اختیاری):</label>
                 <input
                   type="text"
                   placeholder="مثال: ۱۵,۰۰۰,۰۰۰ تومان ثابت + ۳۰ درصد پورسانت"
                   value={offerAmount}
                   onChange={(e) => setOfferAmount(e.target.value)}
-                  className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-olive-300"
+                  className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-sky-300"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] text-slate-400 font-bold mb-1">پیام همکاری و توصیفات مسئولیت‌ها:</label>
+                <label className="block text-xs text-slate-400 font-bold mb-1">پیام همکاری و توصیفات مسئولیت‌ها:</label>
                 <textarea
                   required
                   placeholder="مثال: سلام، آلبوم کارهای ناخن شما رو دیدم و فوق‌العاده پسندیدم. برای راه‌اندازی لاین ژل جدید سالن خودمون تمایل داریم به طور تمام وقت با شما همکاری کنیم..."
                   value={offerMessage}
                   onChange={(e) => setOfferMessage(e.target.value)}
                   rows={4}
-                  className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-olive-300 resize-none"
+                  className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-sky-300 resize-none"
                 />
               </div>
 
               <div className="flex gap-2.5 pt-2">
                 <button
                   type="submit"
-                  className="flex-1 bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold py-2 rounded-xl transition-all cursor-pointer"
+                  className="flex-1 bg-primary hover:bg-primary-hover text-white text-xs font-bold py-2 rounded-xl transition-all cursor-pointer"
                 >
                   ارسال آگهی و پیشنهاد
                 </button>

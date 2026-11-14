@@ -5,6 +5,7 @@ import { toPersianDigits, formatToman, isShamsiWeekend, getCurrentJalaliDateStri
 import { seedServices } from "../data";
 import { serverAction } from "../utils/api";
 import PersianDatePicker from "./PersianDatePicker";
+import { toast } from "./ui/feedback";
 
 const TIME_SLOTS = ["09:00", "10:30", "12:00", "13:30", "15:00", "16:30", "18:00", "19:30"];
 
@@ -61,21 +62,21 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (currentUser.id === "guest") {
-      alert("کاربر گرامی، برای ثبت نوبت و درخواست خدمات زیبایی ابتدا باید وارد حساب کاربری خود شوید یا ثبت‌نام کنید.");
+      toast("کاربر گرامی، برای ثبت نوبت و درخواست خدمات زیبایی ابتدا باید وارد حساب کاربری خود شوید یا ثبت‌نام کنید.");
       return;
     }
     if (isSending) return;
     if (isPastDate) {
-      alert("تاریخ انتخاب‌شده گذشته است؛ لطفاً یک روز از امروز به بعد انتخاب کنید.");
+      toast("تاریخ انتخاب‌شده گذشته است؛ لطفاً یک روز از امروز به بعد انتخاب کنید.");
       return;
     }
     if (!preferredTime || isSlotTaken(preferredTime)) {
-      alert("لطفاً یک ساعت آزاد برای نوبت انتخاب کنید.");
+      toast("لطفاً یک ساعت آزاد برای نوبت انتخاب کنید.");
       return;
     }
     const service = selectedService?.name || serviceType.trim();
     if (!service) {
-      alert("لطفاً خدمت مورد نظر را انتخاب یا وارد کنید.");
+      toast("لطفاً خدمت مورد نظر را انتخاب یا وارد کنید.");
       return;
     }
 
@@ -99,12 +100,12 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
     try {
       await serverAction("/api/client-requests", request);
     } catch (err) {
-      alert((err as Error).message);
+      toast((err as Error).message);
       return;
     } finally {
       setIsSending(false);
     }
-    alert(`درخواست نوبت شما با موفقیت برای ${targetName} ارسال شد؛ وضعیت آن را در صندوق خود پیگیری کنید.`);
+    toast(`درخواست نوبت شما با موفقیت برای ${targetName} ارسال شد؛ وضعیت آن را در صندوق خود پیگیری کنید.`);
     onClose();
   };
 
@@ -116,8 +117,8 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
           <img src={target.avatar} alt={target.name} className="w-12 h-12 rounded-full object-cover border border-slate-200" />
           <div className="space-y-0.5">
             <h3 className="text-sm font-black text-slate-900">رزرو نوبت خدمات زیبایی</h3>
-            <p className="text-[11px] text-slate-500">
-              در حال ثبت درخواست نوبت برای <strong className="text-[#0284c7]">{targetName}</strong>{target.title ? ` (${target.title})` : ""}
+            <p className="text-xs text-slate-500">
+              در حال ثبت درخواست نوبت برای <strong className="text-primary">{targetName}</strong>{target.title ? ` (${target.title})` : ""}
             </p>
           </div>
         </div>
@@ -126,7 +127,7 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
 
             <div className="space-y-3.5 bg-slate-50/60 border border-slate-200/50 p-4 rounded-2xl">
-              <span className="block text-[11px] text-slate-500 font-black mb-1">۱. تاریخ حضور مورد نظر را روی تقویم انتخاب کنید:</span>
+              <span className="block text-xs text-slate-500 font-bold mb-1">۱. تاریخ حضور مورد نظر را روی تقویم انتخاب کنید:</span>
               <PersianDatePicker
                 value={preferredDate}
                 onChange={(newDate) => {
@@ -137,7 +138,7 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
               {(() => {
                 if (isPastDate) {
                   return (
-                    <div className="bg-rose-50 text-rose-700 border border-rose-200/60 text-[10px] font-bold p-3 rounded-xl leading-relaxed">
+                    <div className="bg-rose-50 text-rose-700 border border-rose-200/60 text-xs font-bold p-3 rounded-xl leading-relaxed">
                       این تاریخ گذشته است؛ لطفاً امروز یا یک روز بعد از آن را انتخاب کنید.
                     </div>
                   );
@@ -145,12 +146,12 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
                 const parts = normalizeShamsi(preferredDate).split("/");
                 const isW = parts.length === 3 ? isShamsiWeekend(parseInt(parts[0]), parseInt(parts[1]), parseInt(parts[2])) : false;
                 return isW ? (
-                  <div className="bg-amber-50 text-amber-800 border border-amber-200/60 text-[10px] font-bold p-3 rounded-xl leading-relaxed flex items-start gap-1.5">
+                  <div className="bg-amber-50 text-amber-800 border border-amber-200/60 text-xs font-bold p-3 rounded-xl leading-relaxed flex items-start gap-1.5">
                     <span>⚠️</span>
                     <span>توجه: روز انتخابی شما آخر هفته (پنج‌شنبه یا جمعه) است. تایید نهایی نوبت منوط به پذیرش آرتیست زیبایی خواهد بود.</span>
                   </div>
                 ) : (
-                  <div className="bg-[#0284c7]/5 text-[#0284c7] border border-[#0284c7]/15 text-[10px] font-bold p-3 rounded-xl leading-relaxed flex items-start gap-1.5">
+                  <div className="bg-primary/5 text-primary border border-primary/15 text-xs font-bold p-3 rounded-xl leading-relaxed flex items-start gap-1.5">
                     <span>📅</span>
                     <span>نوبت شما برای روز غیرتعطیل ثبت می‌شود. شانس پذیرش سریع‌تر درخواست بیشتر است.</span>
                   </div>
@@ -160,11 +161,11 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
 
             <div className="space-y-4">
               <div className="space-y-2">
-                <label className="block text-[11px] text-slate-500 font-black mb-1">۲. خدمات زیبایی مورد نیاز:</label>
+                <label className="block text-xs text-slate-500 font-bold mb-1">۲. خدمات زیبایی مورد نیاز:</label>
                 <select
                   value={serviceId}
                   onChange={(e) => setServiceId(e.target.value)}
-                  className="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs text-slate-700 outline-none focus:ring-1 focus:ring-[#0284c7] focus:border-[#0284c7] font-bold cursor-pointer"
+                  className="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs text-slate-700 outline-none focus:ring-1 focus:ring-primary focus:border-primary font-bold cursor-pointer"
                 >
                   <option value="">سایر خدمات (توضیح در کادر زیر)</option>
                   {services.map(s => (
@@ -179,10 +180,10 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
                     placeholder="مثال: لایت عسلی، کاشت مژه، میکاپ ویژه"
                     value={serviceType}
                     onChange={(e) => setServiceType(e.target.value)}
-                    className="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs text-slate-700 outline-none focus:ring-1 focus:ring-[#0284c7] focus:border-[#0284c7] transition-all font-bold"
+                    className="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs text-slate-700 outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all font-bold"
                   />
                 )}
-                <p className="text-[9.5px] text-slate-400 font-bold">
+                <p className="text-caption text-slate-400 font-bold">
                   {selectedService
                     ? `مبلغ این خدمت: ${formatToman(selectedService.price)} (${toPersianDigits(selectedService.durationMinutes)} دقیقه)`
                     : "برای خدمات خارج از فهرست، مبلغ پس از بررسی توسط آرتیست یا سالن تعیین می‌شود."}
@@ -194,7 +195,7 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
                         key={idx}
                         type="button"
                         onClick={() => setServiceType(skill.name)}
-                        className="text-[9.5px] bg-white hover:bg-[#0284c7] hover:text-white border border-slate-200 text-slate-600 font-bold px-2 py-1 rounded-lg transition-all cursor-pointer shadow-2xs"
+                        className="text-caption bg-white hover:bg-primary hover:text-white border border-slate-200 text-slate-600 font-bold px-2 py-1 rounded-lg transition-all cursor-pointer shadow-2xs"
                       >
                         {skill.name}
                       </button>
@@ -204,7 +205,7 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
               </div>
 
               <div className="space-y-2">
-                <label className="block text-[11px] text-slate-500 font-black mb-1">۳. ساعت حضور پیشنهادی را انتخاب کنید:</label>
+                <label className="block text-xs text-slate-500 font-bold mb-1">۳. ساعت حضور پیشنهادی را انتخاب کنید:</label>
                 <div className="grid grid-cols-4 gap-2">
                   {TIME_SLOTS.map((slot) => {
                     const taken = isPastDate || isSlotTaken(slot);
@@ -219,12 +220,12 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
                           taken
                             ? "bg-rose-50 text-rose-400 border border-rose-100/70 cursor-not-allowed opacity-60 line-through"
                             : isSelected
-                            ? "bg-[#0284c7] text-white shadow-md shadow-[#0284c7]/20 border border-[#0284c7]"
-                            : "bg-white border border-slate-200 text-slate-700 hover:border-[#0284c7] hover:bg-[#0284c7]/5"
+                            ? "bg-primary text-white shadow-md shadow-primary/20 border border-primary"
+                            : "bg-white border border-slate-200 text-slate-700 hover:border-primary hover:bg-primary/5"
                         }`}
                       >
                         <span>{toPersianDigits(slot)}</span>
-                        {taken && !isPastDate && <span className="text-[7.5px] text-rose-500 font-black mt-0.5">رزرو شده</span>}
+                        {taken && !isPastDate && <span className="text-caption text-rose-500 font-bold mt-0.5">رزرو شده</span>}
                       </button>
                     );
                   })}
@@ -232,14 +233,14 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
               </div>
 
               <div>
-                <label className="block text-[11px] text-slate-500 font-black mb-1">۴. توضیحات تکمیلی یا شرایط مو/ناخن:</label>
+                <label className="block text-xs text-slate-500 font-bold mb-1">۴. توضیحات تکمیلی یا شرایط مو/ناخن:</label>
                 <textarea
                   placeholder="قد مو، سابقه رنگ تیره یا کراتین، حساسیت‌ها یا هر توضیحی که به هماهنگی بهتر آرتیست کمک می‌کند..."
                   value={requestNote}
                   onChange={(e) => setRequestNote(e.target.value)}
                   rows={2}
                   maxLength={1000}
-                  className="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs text-slate-700 outline-none focus:ring-1 focus:ring-[#0284c7] focus:border-[#0284c7] transition-all resize-none font-medium"
+                  className="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs text-slate-700 outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all resize-none font-medium"
                 />
               </div>
             </div>
@@ -249,7 +250,7 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
             <button
               type="submit"
               disabled={isSending}
-              className="flex-1 bg-[#0284c7] hover:bg-[#0369a1] disabled:opacity-60 text-white text-xs font-black py-3 rounded-xl shadow-md transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5"
+              className="flex-1 bg-primary hover:bg-primary-hover disabled:opacity-60 text-white text-xs font-bold py-3 rounded-xl shadow-md transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5"
             >
               <Check className="w-4 h-4" />
               <span>{isSending ? "در حال ثبت..." : "ثبت نهایی درخواست نوبت"}</span>

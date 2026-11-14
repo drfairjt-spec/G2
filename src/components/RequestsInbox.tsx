@@ -4,6 +4,7 @@ import { Inbox, ArrowUpRight, ArrowDownLeft, Check, X, Clock, HelpCircle, Phone,
 import { toPersianDigits, PERSIAN_MONTHS, jalaliToGregorian, isShamsiWeekend, formatToman, getCurrentJalaliDateString, toEnglishDigits } from "../utils/shamsi";
 import CancelReservationModal from "./CancelReservationModal";
 import { apiFetch, serverAction } from "../utils/api";
+import { toast, confirmDialog } from "./ui/feedback";
 
 interface RequestsInboxProps {
   currentUser: User;
@@ -111,7 +112,7 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
         </button>
 
         <div className="text-center">
-          <span className="font-extrabold text-sm text-[#0284c7] tracking-wide">
+          <span className="font-extrabold text-sm text-primary tracking-wide">
             {PERSIAN_MONTHS[month - 1]} {toPersianDigits(year)}
           </span>
         </div>
@@ -126,7 +127,7 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
       </div>
 
       {/* Weekday Labels (Saturday first) */}
-      <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400">
+      <div className="grid grid-cols-7 gap-1 text-center text-xs font-bold text-slate-400">
         {IR_WEEKDAYS_ORDER.map((wd, idx) => (
           <div key={idx} className={idx === 6 ? "text-rose-500" : ""}>
             {wd}
@@ -158,7 +159,7 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
               onClick={() => setSelectedDay(day)}
               className={`h-11 rounded-xl flex flex-col items-center justify-between py-1 transition-all border relative cursor-pointer ${
                 isSelected
-                  ? "bg-[#0284c7]/10 border-[#0284c7] text-[#0284c7] font-black ring-1 ring-[#0284c7]/25 shadow-2xs"
+                  ? "bg-primary/10 border-primary text-primary font-black ring-1 ring-primary/25 shadow-2xs"
                   : hasLeave
                   ? "bg-purple-50/70 border-purple-200 text-purple-700 hover:bg-purple-100/70 font-bold"
                   : isWeekend
@@ -175,17 +176,17 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
               {(dayReqs.length > 0 || hasLeave) && (
                 <div className="flex gap-0.5 justify-center items-center scale-90 mb-0.5">
                   {accepted.length > 0 && (
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 flex items-center justify-center text-[7px] text-white font-bold" title={`${accepted.length} نوبت تایید شده`}>
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 flex items-center justify-center text-caption text-white font-bold" title={`${accepted.length} نوبت تایید شده`}>
                       {toPersianDigits(accepted.length)}
                     </span>
                   )}
                   {pending.length > 0 && (
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500 flex items-center justify-center text-[7px] text-white font-bold animate-pulse" title={`${pending.length} نوبت معلق`}>
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500 flex items-center justify-center text-caption text-white font-bold animate-pulse" title={`${pending.length} نوبت معلق`}>
                       {toPersianDigits(pending.length)}
                     </span>
                   )}
                   {hasLeave && (
-                    <span className="px-1 py-0.2 rounded bg-purple-600 text-[7px] text-white font-bold" title="مرخصی/ساعت عدم حضور">
+                    <span className="px-1 py-0.2 rounded bg-purple-600 text-caption text-white font-bold" title="مرخصی/ساعت عدم حضور">
                       مرخصی
                     </span>
                   )}
@@ -201,11 +202,11 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
         {selectedDay ? (
           <>
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-extrabold text-slate-800 flex items-center gap-1">
-                <CalendarDays className="w-3.5 h-3.5 text-[#0284c7]" />
+              <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1">
+                <CalendarDays className="w-3.5 h-3.5 text-primary" />
                 برنامه کاری روز {toPersianDigits(selectedDay)} {PERSIAN_MONTHS[month - 1]} :
               </h4>
-              <span className="text-[10px] bg-slate-100 text-slate-600 font-bold px-2 py-0.5 rounded-full">
+              <span className="text-xs bg-slate-100 text-slate-600 font-bold px-2 py-0.5 rounded-full">
                 {toPersianDigits(selectedDayRequests.length)} نوبت ثبت شده
               </span>
             </div>
@@ -213,11 +214,11 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
             {selectedDayRequests.length > 0 ? (
               <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
                 {selectedDayRequests.map((req) => (
-                  <div key={req.id} className="bg-slate-50 border border-slate-150 p-3 rounded-xl space-y-2">
+                  <div key={req.id} className="bg-slate-50 border border-slate-200 p-3 rounded-xl space-y-2">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h5 className="text-xs font-black text-slate-900">{req.clientName}</h5>
-                        <p className="text-[9px] text-slate-500 font-bold flex items-center gap-1 mt-0.5" dir="ltr">
+                        <h5 className="text-xs font-bold text-slate-900">{req.clientName}</h5>
+                        <p className="text-caption text-slate-500 font-bold flex items-center gap-1 mt-0.5" dir="ltr">
                           <span>{req.clientPhone}</span> <Phone className="w-2.5 h-2.5 text-slate-400" />
                         </p>
                       </div>
@@ -225,12 +226,12 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
                     </div>
 
                     <div className="bg-white p-2 rounded-lg text-xs text-slate-700 border border-slate-100 space-y-1">
-                      <p className="font-bold text-[#0284c7]">خدمات: {req.serviceType}</p>
-                      <p className="text-[10px] text-slate-500 flex items-center gap-1">
+                      <p className="font-bold text-primary">خدمات: {req.serviceType}</p>
+                      <p className="text-xs text-slate-500 flex items-center gap-1">
                         <Clock className="w-3 h-3 text-slate-400" /> ساعت حضور: <span className="font-bold text-slate-800">{toPersianDigits(req.preferredTime)}</span>
                       </p>
                       {req.note && (
-                        <p className="text-[10px] text-slate-400 italic pt-1 border-t border-slate-100">توضیحات: {req.note}</p>
+                        <p className="text-xs text-slate-400 italic pt-1 border-t border-slate-100">توضیحات: {req.note}</p>
                       )}
                     </div>
 
@@ -239,14 +240,14 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
                         <button
                           type="button"
                           onClick={() => onUpdateStatus(req.id, "accepted")}
-                          className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[9.5px] font-bold py-1 rounded-lg transition-all cursor-pointer"
+                          className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-caption font-bold py-1 rounded-lg transition-all cursor-pointer"
                         >
                           تایید نوبت
                         </button>
                         <button
                           type="button"
                           onClick={() => onUpdateStatus(req.id, "declined")}
-                          className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[9.5px] font-bold py-1 rounded-lg transition-all cursor-pointer"
+                          className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-caption font-bold py-1 rounded-lg transition-all cursor-pointer"
                         >
                           رد درخواست
                         </button>
@@ -257,7 +258,7 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
               </div>
             ) : (
               <div className="p-4 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                <p className="text-[10px] text-slate-400 font-bold">هیچ رزرو نوبتی برای این روز ثبت نشده است. روز آزاد کاری شماست! 🌸</p>
+                <p className="text-xs text-slate-400 font-bold">هیچ رزرو نوبتی برای این روز ثبت نشده است. روز آزاد کاری شماست! 🌸</p>
               </div>
             )}
 
@@ -265,13 +266,13 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
             {currentUser && (
               <div className="bg-purple-50/60 border border-purple-200 rounded-xl p-3 space-y-2 mt-3">
                 <div className="flex items-center justify-between">
-                  <h5 className="text-[11px] font-black text-purple-900 flex items-center gap-1.5">
+                  <h5 className="text-xs font-bold text-purple-900 flex items-center gap-1.5">
                     <span>🏖️ وضعیت مرخصی و ساعات عدم حضور شما:</span>
                   </h5>
                   <button
                     type="button"
                     onClick={() => setShowAddLeaveForm(!showAddLeaveForm)}
-                    className="text-[10px] bg-purple-600 hover:bg-purple-700 text-white font-bold px-2.5 py-1 rounded-lg transition-all cursor-pointer shadow-2xs"
+                    className="text-xs bg-purple-600 hover:bg-purple-700 text-white font-bold px-2.5 py-1 rounded-lg transition-all cursor-pointer shadow-2xs"
                   >
                     {showAddLeaveForm ? "انصراف" : "+ ثبت مرخصی / ساعت عدم حضور"}
                   </button>
@@ -281,15 +282,15 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
                 {(() => {
                   const dayLeaves = leaveRequests.filter(l => l.staffId === currentUser.id && l.startDate <= selectedDateStr && l.endDate >= selectedDateStr);
                   if (dayLeaves.length === 0) {
-                    return <p className="text-[10px] text-purple-600/80 font-medium">هیچ مرخصی یا عدم حضوری برای این تاریخ ثبت نکرده‌اید (آماده پذیرش مراجعین).</p>;
+                    return <p className="text-xs text-purple-600/80 font-medium">هیچ مرخصی یا عدم حضوری برای این تاریخ ثبت نکرده‌اید (آماده پذیرش مراجعین).</p>;
                   }
                   return (
                     <div className="space-y-1.5 pt-1">
                       {dayLeaves.map(l => (
-                        <div key={l.id} className="bg-white border border-purple-200 p-2 rounded-lg flex items-center justify-between text-[11px]">
+                        <div key={l.id} className="bg-white border border-purple-200 p-2 rounded-lg flex items-center justify-between text-xs">
                           <div>
                             <span className="font-extrabold text-purple-900">{l.note || "مرخصی ثبت شده"}</span>
-                            <span className={`mr-2 text-[9px] px-1.5 py-0.5 rounded font-bold ${l.status === 'accepted' || l.status === 'logged' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                            <span className={`mr-2 text-caption px-1.5 py-0.5 rounded font-bold ${l.status === 'accepted' || l.status === 'logged' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
                               {l.status === 'accepted' || l.status === 'logged' ? 'تایید شده / فعال' : 'در انتظار تایید مدیر'}
                             </span>
                           </div>
@@ -300,7 +301,7 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
                                 onUpdateLeaveRequests(leaveRequests.filter(item => item.id !== l.id));
                                 try { await fetch(`/api/leave-requests/${l.id}`, { method: 'DELETE' }); } catch (e) { /* ignore */ }
                               }}
-                              className="text-rose-500 hover:text-rose-700 font-bold text-[10px] cursor-pointer bg-rose-50 px-2 py-0.5 rounded"
+                              className="text-rose-500 hover:text-rose-700 font-bold text-xs cursor-pointer bg-rose-50 px-2 py-0.5 rounded"
                             >
                               حذف
                             </button>
@@ -314,7 +315,7 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
                 {/* Form to Register Leave / Hours Off */}
                 {showAddLeaveForm && (
                   <div className="bg-white border border-purple-200 p-3 rounded-xl space-y-3 pt-2">
-                    <p className="text-[10.5px] font-extrabold text-slate-800">تعیین وضعیت حضور در تاریخ {toPersianDigits(selectedDateStr)}:</p>
+                    <p className="text-xs font-bold text-slate-800">تعیین وضعیت حضور در تاریخ {toPersianDigits(selectedDateStr)}:</p>
                     <div className="flex items-center gap-4 text-xs font-bold text-slate-700">
                       <label className="flex items-center gap-1.5 cursor-pointer">
                         <input
@@ -400,9 +401,9 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
                           });
                         } catch (e) { /* ignore */ }
 
-                        alert("وضعیت حضور شما با موفقیت در تقویم ثبت شد و برای مدیر سالن و مراجعین شفاف‌سازی گردید. ✅");
+                        toast("وضعیت حضور شما با موفقیت در تقویم ثبت شد و برای مدیر سالن و مراجعین شفاف‌سازی گردید. ✅");
                       }}
-                      className="w-full bg-purple-600 hover:bg-purple-700 text-white font-black py-2 rounded-lg text-xs shadow-md transition-all cursor-pointer"
+                      className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 rounded-lg text-xs shadow-md transition-all cursor-pointer"
                     >
                       ثبت در تقویم و اطلاع‌رسانی به سالن
                     </button>
@@ -413,7 +414,7 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
           </>
         ) : (
           <div className="p-5 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
-            <p className="text-[10.5px] text-slate-500 font-bold">📅 جهت مشاهده جزئیات برنامه کاری و تایید سریع نوبت‌ها، روی یکی از روزهای تقویم بالا کلیک کنید.</p>
+            <p className="text-xs text-slate-500 font-bold">📅 جهت مشاهده جزئیات برنامه کاری و تایید سریع نوبت‌ها، روی یکی از روزهای تقویم بالا کلیک کنید.</p>
           </div>
         )}
       </div>
@@ -505,10 +506,10 @@ export default function RequestsInbox({
     try {
       await serverAction(`/api/hiring-offers/${encodeURIComponent(offerId)}`, { ...offer, status: newStatus }, "PUT");
     } catch (err) {
-      alert((err as Error).message);
+      toast((err as Error).message);
       return;
     }
-    alert(
+    toast(
       newStatus === "accepted"
         ? `پیشنهاد همکاری پذیرفته شد و شما از این پس عضو ${offer.salonName || "سالن"} هستید.`
         : "پیشنهاد همکاری رد شد."
@@ -524,11 +525,16 @@ export default function RequestsInbox({
     // otherwise no income can be booked for it.
     let price = request.price;
     if (newStatus === "accepted" && !price) {
-      const answer = window.prompt(`مبلغ نهایی نوبت «${request.serviceType}» را به تومان وارد کنید:`, "");
+      const answer = await confirmDialog({
+        title: "مبلغ نوبت را تعیین کنید",
+        message: `«${request.serviceType}» خدمتی خارج از فهرست است؛ برای ثبت درآمد، مبلغ نهایی را وارد کنید.`,
+        confirmLabel: "تایید نوبت",
+        input: { label: "مبلغ (تومان)", inputMode: "numeric", placeholder: "مثلاً ۱٬۵۰۰٬۰۰۰" },
+      });
       if (answer === null) return;
       const parsed = parseInt(toEnglishDigits(answer).replace(/[^\d]/g, ""), 10);
       if (!Number.isFinite(parsed) || parsed <= 0) {
-        alert("لطفاً مبلغ معتبری وارد کنید.");
+        toast("لطفاً مبلغ معتبری وارد کنید.");
         return;
       }
       price = parsed;
@@ -536,10 +542,10 @@ export default function RequestsInbox({
     try {
       await serverAction(`/api/client-requests/${encodeURIComponent(requestId)}`, { status: newStatus, price }, "PUT");
     } catch (err) {
-      alert((err as Error).message);
+      toast((err as Error).message);
       return;
     }
-    alert(
+    toast(
       newStatus === "accepted"
         ? `درخواست نوبت مراجع پذیرفته شد${price ? " و درآمد آن در دفتر مالی سالن ثبت گردید" : ""}.`
         : "درخواست نوبت مراجع رد شد."
@@ -559,7 +565,7 @@ export default function RequestsInbox({
         "PUT"
       );
     } catch (err) {
-      alert((err as Error).message);
+      toast((err as Error).message);
       return;
     }
 
@@ -591,7 +597,7 @@ export default function RequestsInbox({
       try {
         await serverAction("/api/discounted-slots", newSlot);
       } catch (err) {
-        alert(`نوبت لغو شد، اما عرضه دوباره آن با تخفیف ممکن نشد: ${(err as Error).message}`);
+        toast(`نوبت لغو شد، اما عرضه دوباره آن با تخفیف ممکن نشد: ${(err as Error).message}`);
       }
     }
 
@@ -611,7 +617,7 @@ export default function RequestsInbox({
   // contract on the server in one step; the inbox then reloads from the server.
   const handleConfirmHire = async (app: JobApplication) => {
     if (!contractAmount.trim()) {
-      alert("لطفا جزئیات یا رقم قرارداد را مشخص کنید.");
+      toast("لطفا جزئیات یا رقم قرارداد را مشخص کنید.");
       return;
     }
 
@@ -625,18 +631,18 @@ export default function RequestsInbox({
     try {
       await serverAction(`/api/job-applications/${encodeURIComponent(app.id)}/accept`, { contract });
     } catch (err) {
-      alert((err as Error).message);
+      toast((err as Error).message);
       return;
     }
     setSigningAppId(null);
-    alert(`تبریک! ${app.applicantName} با موفقیت استخدام شد و قرارداد وی فعال گردید.`);
+    toast(`تبریک! ${app.applicantName} با موفقیت استخدام شد و قرارداد وی فعال گردید.`);
   };
 
   const handleDeclineApplication = async (appId: string) => {
     try {
       await serverAction(`/api/job-applications/${encodeURIComponent(appId)}/decline`);
     } catch (err) {
-      alert((err as Error).message);
+      toast((err as Error).message);
       return;
     }
     setDeclineConfirmId(null);
@@ -647,7 +653,7 @@ export default function RequestsInbox({
     if (onUpdateLeaveRequests) {
       const updated = leaveRequests.map(lr => lr.id === leaveId ? { ...lr, status } : lr);
       onUpdateLeaveRequests(updated);
-      alert(`درخواست مرخصی با موفقیت ${status === "accepted" ? "تایید" : "رد"} شد.`);
+      toast(`درخواست مرخصی با موفقیت ${status === "accepted" ? "تایید" : "رد"} شد.`);
     }
   };
 
@@ -655,31 +661,31 @@ export default function RequestsInbox({
     switch (status) {
       case "pending":
         return (
-          <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold px-2.5 py-1 rounded-full">
+          <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold px-2.5 py-1 rounded-full">
             <Clock className="w-3 h-3" /> در انتظار بررسی
           </span>
         );
       case "accepted":
         return (
-          <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2.5 py-1 rounded-full">
+          <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-full">
             <Check className="w-3 h-3" /> پذیرفته شده
           </span>
         );
       case "declined":
         return (
-          <span className="inline-flex items-center gap-1 bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold px-2.5 py-1 rounded-full">
+          <span className="inline-flex items-center gap-1 bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold px-2.5 py-1 rounded-full">
             <X className="w-3 h-3" /> رد شده
           </span>
         );
       case "cancelled":
         return (
-          <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-500 border border-slate-200 text-[10px] font-bold px-2.5 py-1 rounded-full">
+          <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-500 border border-slate-200 text-xs font-bold px-2.5 py-1 rounded-full">
             <X className="w-3 h-3" /> لغو شده
           </span>
         );
       case "logged":
         return (
-          <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold px-2.5 py-1 rounded-full">
+          <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold px-2.5 py-1 rounded-full">
             <FileText className="w-3 h-3" /> ثبت مکانیزه
           </span>
         );
@@ -691,10 +697,10 @@ export default function RequestsInbox({
       
       {/* Box Header */}
       <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm flex items-center gap-2.5">
-        <Inbox className="w-5 h-5 text-[#0284c7]" />
+        <Inbox className="w-5 h-5 text-primary" />
         <div>
           <h2 className="text-base font-bold text-slate-950">صندوق ورودی و خروجی درخواست‌ها</h2>
-          <p className="text-[11px] text-slate-500">لیست کلیه پیشنهادهای همکاری پرسنلی، درخواست‌های مرخصی و نوبت‌های مراجعین شما.</p>
+          <p className="text-xs text-slate-500">لیست کلیه پیشنهادهای همکاری پرسنلی، درخواست‌های مرخصی و نوبت‌های مراجعین شما.</p>
         </div>
       </div>
 
@@ -702,12 +708,12 @@ export default function RequestsInbox({
       {currentUser.role === "manager" && (
         <div className="space-y-6">
           {/* Manager Tabs */}
-          <div className="flex border border-slate-150 bg-white p-1.5 rounded-2xl gap-1.5 shadow-2xs">
+          <div className="flex border border-slate-200 bg-white p-1.5 rounded-2xl gap-1.5 shadow-2xs">
             <button
               onClick={() => setActiveManagerTab("bookings")}
               className={`flex-1 text-center py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                 activeManagerTab === "bookings"
-                  ? "bg-[#0284c7] text-white shadow-xs font-extrabold"
+                  ? "bg-primary text-white shadow-xs font-bold"
                   : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
               }`}
             >
@@ -718,7 +724,7 @@ export default function RequestsInbox({
               onClick={() => setActiveManagerTab("hiring")}
               className={`flex-1 text-center py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                 activeManagerTab === "hiring"
-                  ? "bg-[#0284c7] text-white shadow-xs font-extrabold"
+                  ? "bg-primary text-white shadow-xs font-bold"
                   : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
               }`}
             >
@@ -729,7 +735,7 @@ export default function RequestsInbox({
               onClick={() => setActiveManagerTab("applications")}
               className={`flex-1 text-center py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                 activeManagerTab === "applications"
-                  ? "bg-[#0284c7] text-white shadow-xs font-extrabold"
+                  ? "bg-primary text-white shadow-xs font-bold"
                   : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
               }`}
             >
@@ -740,7 +746,7 @@ export default function RequestsInbox({
               onClick={() => setActiveManagerTab("leaves")}
               className={`flex-1 text-center py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                 activeManagerTab === "leaves"
-                  ? "bg-[#0284c7] text-white shadow-xs font-extrabold"
+                  ? "bg-primary text-white shadow-xs font-bold"
                   : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
               }`}
             >
@@ -751,7 +757,7 @@ export default function RequestsInbox({
               onClick={() => setActiveManagerTab("colleague_messages")}
               className={`flex-1 text-center py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                 activeManagerTab === "colleague_messages"
-                  ? "bg-[#0284c7] text-white shadow-xs font-extrabold"
+                  ? "bg-primary text-white shadow-xs font-bold"
                   : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
               }`}
             >
@@ -769,7 +775,7 @@ export default function RequestsInbox({
             <div className="grid md:grid-cols-2 gap-6">
               <div className="space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                  <h3 className="text-xs font-black text-slate-700 flex items-center gap-1.5">
+                  <h3 className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                     <ArrowDownLeft className="w-4 h-4 text-emerald-600 animate-pulse" />
                     درخواست‌های نوبت ورودی از طرف مشتریان ({toPersianDigits(managerIncomingRequests.length)})
                   </h3>
@@ -778,8 +784,8 @@ export default function RequestsInbox({
                     <button
                       type="button"
                       onClick={() => setManagerViewMode("calendar")}
-                      className={`px-3 py-1 rounded-md text-[10px] font-black transition-all cursor-pointer ${
-                        managerViewMode === "calendar" ? "bg-[#0284c7] text-white shadow-2xs" : "text-slate-500"
+                      className={`px-3 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
+                        managerViewMode === "calendar" ? "bg-primary text-white shadow-2xs" : "text-slate-500"
                       }`}
                     >
                       📅 تقویم نوبت‌ها
@@ -787,8 +793,8 @@ export default function RequestsInbox({
                     <button
                       type="button"
                       onClick={() => setManagerViewMode("list")}
-                      className={`px-3 py-1 rounded-md text-[10px] font-black transition-all cursor-pointer ${
-                        managerViewMode === "list" ? "bg-[#0284c7] text-white shadow-2xs" : "text-slate-500"
+                      className={`px-3 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
+                        managerViewMode === "list" ? "bg-primary text-white shadow-2xs" : "text-slate-500"
                       }`}
                     >
                       📥 لیست صندوق
@@ -813,7 +819,7 @@ export default function RequestsInbox({
                           <div className="flex items-center justify-between">
                             <div>
                               <h4 className="text-xs font-bold text-slate-900">{req.clientName}</h4>
-                              <p className="text-[9px] text-slate-400 font-bold flex items-center gap-1 mt-0.5" dir="ltr">
+                              <p className="text-caption text-slate-400 font-bold flex items-center gap-1 mt-0.5" dir="ltr">
                                 <span>{req.clientPhone}</span> <Phone className="w-3 h-3 text-slate-400" />
                               </p>
                             </div>
@@ -821,8 +827,8 @@ export default function RequestsInbox({
                           </div>
 
                           <div className="bg-slate-50 p-2.5 rounded-lg text-xs text-slate-700 space-y-1">
-                            <p className="font-bold text-[#0284c7]">خدمات درخواستی: {req.serviceType}</p>
-                            <p className="flex items-center gap-1 text-[10px] text-slate-500">
+                            <p className="font-bold text-primary">خدمات درخواستی: {req.serviceType}</p>
+                            <p className="flex items-center gap-1 text-xs text-slate-500">
                               <Calendar className="w-3 h-3" /> تاریخ {toPersianDigits(req.preferredDate)} در ساعت {toPersianDigits(req.preferredTime)}
                             </p>
                           </div>
@@ -831,13 +837,13 @@ export default function RequestsInbox({
                             <div className="flex gap-2">
                               <button
                                 onClick={() => handleUpdateClientRequestStatus(req.id, "accepted")}
-                                className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold py-1.5 rounded-lg transition-all"
+                                className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-1.5 rounded-lg transition-all"
                               >
                                 تایید نوبت
                               </button>
                               <button
                                 onClick={() => handleUpdateClientRequestStatus(req.id, "declined")}
-                                className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold py-1.5 rounded-lg transition-all"
+                                className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold py-1.5 rounded-lg transition-all"
                               >
                                 رد درخواست
                               </button>
@@ -847,7 +853,7 @@ export default function RequestsInbox({
                       ))
                     ) : (
                       <div className="p-8 text-center bg-white rounded-2xl border border-slate-100">
-                        <p className="text-[11px] text-slate-400 font-bold">هیچ درخواست نوبت مشتری یافت نشد.</p>
+                        <p className="text-xs text-slate-400 font-bold">هیچ درخواست نوبت مشتری یافت نشد.</p>
                       </div>
                     )}
                   </div>
@@ -856,8 +862,8 @@ export default function RequestsInbox({
 
               {/* Informative Help Panel */}
               <div className="bg-white border border-slate-100 rounded-2xl p-5 space-y-4 shadow-sm self-start">
-                <h3 className="text-xs font-black text-slate-700">💡 راهنمای مدیریت نوبت‌های سالن</h3>
-                <p className="text-[11px] text-slate-600 leading-relaxed">
+                <h3 className="text-xs font-bold text-slate-700">💡 راهنمای مدیریت نوبت‌های سالن</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
                   از طریق تقویم کاری یا لیست هوشمند بالا، می‌توانید نوبت‌های ورودی مراجعین سالن را پایش و در شیفت مربوطه تایید یا رد نمایید. نوبت‌های پذیرفته شده به صورت خودکار به لود کاری و پرونده آرتیست‌های لاین افزوده شده و در محاسبات سود و زیان مالی کل سالن لحاظ خواهد گردید.
                 </p>
               </div>
@@ -880,16 +886,16 @@ export default function RequestsInbox({
                         <h4 className="text-xs font-bold text-slate-900">گیرنده: {offer.artistName}</h4>
                         {getStatusPill(offer.status)}
                       </div>
-                      <p className="text-[11px] text-slate-600 bg-slate-50 p-2.5 rounded-lg leading-relaxed">{offer.message}</p>
+                      <p className="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg leading-relaxed">{offer.message}</p>
                       {offer.offerAmount && (
-                        <div className="text-[10px] text-indigo-600 font-bold">مبلغ پیشنهادی: {offer.offerAmount}</div>
+                        <div className="text-xs text-indigo-600 font-bold">مبلغ پیشنهادی: {offer.offerAmount}</div>
                       )}
-                      <div className="text-[9px] text-slate-400 font-bold">ثبت شده در: {toPersianDigits(offer.createdAt)}</div>
+                      <div className="text-caption text-slate-400 font-bold">ثبت شده در: {toPersianDigits(offer.createdAt)}</div>
                     </div>
                   ))
                 ) : (
                   <div className="p-8 text-center bg-white rounded-2xl border border-slate-100 col-span-2">
-                    <p className="text-[11px] text-slate-400 font-bold">تاکنون پیشنهاد استخدام فعالی ارسال نکرده‌اید.</p>
+                    <p className="text-xs text-slate-400 font-bold">تاکنون پیشنهاد استخدام فعالی ارسال نکرده‌اید.</p>
                   </div>
                 )}
               </div>
@@ -900,7 +906,7 @@ export default function RequestsInbox({
           {activeManagerTab === "applications" && (
             <div className="space-y-4">
               <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-                <UserCheck className="w-4 h-4 text-[#0284c7]" />
+                <UserCheck className="w-4 h-4 text-primary" />
                 درخواست‌های پیوستن همکاران زیبایی به سالن شما ({toPersianDigits(managerJobApplications.length)})
               </h3>
 
@@ -913,13 +919,13 @@ export default function RequestsInbox({
                         <div className="flex items-center justify-between">
                           <div>
                             <h4 className="text-xs font-bold text-slate-900">{app.applicantName}</h4>
-                            <p className="text-[9px] text-slate-400 font-bold">{applicantUser?.title || "متخصص زیبایی"}</p>
+                            <p className="text-caption text-slate-400 font-bold">{applicantUser?.title || "متخصص زیبایی"}</p>
                           </div>
                           {getStatusPill(app.status)}
                         </div>
 
                         <div className="bg-slate-50 p-2.5 rounded-lg text-xs text-slate-700 leading-relaxed">
-                          <p className="font-bold pb-1 text-[#0284c7]">پیام درخواست:</p>
+                          <p className="font-bold pb-1 text-primary">پیام درخواست:</p>
                           <p className="italic text-slate-600">« {app.message} »</p>
                         </div>
 
@@ -927,22 +933,22 @@ export default function RequestsInbox({
                           <div className="flex gap-2">
                             <button
                               onClick={() => handleApproveApplication(app)}
-                              className="flex-1 bg-[#0284c7] hover:bg-[#0369a1] text-white text-[10px] font-black py-1.5 rounded-lg transition-all cursor-pointer"
+                              className="flex-1 bg-primary hover:bg-primary-hover text-white text-xs font-bold py-1.5 rounded-lg transition-all cursor-pointer"
                             >
                               بررسی و استخدام رسمی
                             </button>
                             {declineConfirmId === app.id ? (
-                              <div className="flex items-center gap-1.5 bg-rose-50 border border-rose-100 p-1 px-2 rounded-lg text-[9.5px]">
+                              <div className="flex items-center gap-1.5 bg-rose-50 border border-rose-100 p-1 px-2 rounded-lg text-caption">
                                 <span className="font-bold text-rose-700">رد شود؟</span>
                                 <button
                                   onClick={() => handleDeclineApplication(app.id)}
-                                  className="bg-rose-600 hover:bg-rose-700 text-white font-bold px-2 py-0.5 rounded-md cursor-pointer text-[9px]"
+                                  className="bg-rose-600 hover:bg-rose-700 text-white font-bold px-2 py-0.5 rounded-md cursor-pointer text-caption"
                                 >
                                   بله
                                 </button>
                                 <button
                                   onClick={() => setDeclineConfirmId(null)}
-                                  className="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-2 py-0.5 rounded-md cursor-pointer text-[9px]"
+                                  className="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-2 py-0.5 rounded-md cursor-pointer text-caption"
                                 >
                                   خیر
                                 </button>
@@ -950,7 +956,7 @@ export default function RequestsInbox({
                             ) : (
                               <button
                                 onClick={() => setDeclineConfirmId(app.id)}
-                                className="bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                                className="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-3 py-1.5 rounded-lg transition-all cursor-pointer"
                               >
                                 رد درخواست
                               </button>
@@ -960,13 +966,13 @@ export default function RequestsInbox({
 
                         {/* Interactive Contract Builder inline modal */}
                         {signingAppId === app.id && (
-                          <div className="p-3 border border-[#0284c7]/20 bg-slate-50/50 rounded-xl space-y-3 mt-3">
-                            <h5 className="text-[11px] font-black text-slate-800 flex items-center gap-1 border-b border-slate-200 pb-1.5">
-                              <FileText className="w-3.5 h-3.5 text-[#0284c7]" /> تنظیم قرارداد رسمی پرسنلی
+                          <div className="p-3 border border-primary/20 bg-slate-50/50 rounded-xl space-y-3 mt-3">
+                            <h5 className="text-xs font-bold text-slate-800 flex items-center gap-1 border-b border-slate-200 pb-1.5">
+                              <FileText className="w-3.5 h-3.5 text-primary" /> تنظیم قرارداد رسمی پرسنلی
                             </h5>
 
                             <div>
-                              <label className="block text-[10px] text-slate-400 font-bold mb-1">نوع مدل همکاری پرسنل:</label>
+                              <label className="block text-xs text-slate-400 font-bold mb-1">نوع مدل همکاری پرسنل:</label>
                               <div className="flex gap-2 bg-white p-1 border border-slate-200 rounded-lg">
                                 {(["درصدی", "اجاره‌ای", "حقوق ثابت"] as const).map((t) => (
                                   <button
@@ -979,8 +985,8 @@ export default function RequestsInbox({
                                         t === "درصدی" ? "۴۵٪ پورسانت از خدمات" : "۵,۰۰۰,۰۰۰ تومان اجاره ماهانه صندلی"
                                       );
                                     }}
-                                    className={`flex-1 text-[9.5px] font-bold py-1 rounded-md transition-all ${
-                                      contractType === t ? "bg-[#0284c7] text-white shadow-3xs" : "text-slate-500"
+                                    className={`flex-1 text-caption font-bold py-1 rounded-md transition-all ${
+                                      contractType === t ? "bg-primary text-white shadow-3xs" : "text-slate-500"
                                     }`}
                                   >
                                     {t}
@@ -990,19 +996,19 @@ export default function RequestsInbox({
                             </div>
 
                             <div>
-                              <label className="block text-[10px] text-slate-400 font-bold mb-1">مبلغ، سهم یا درصد توافقی قرارداد:</label>
+                              <label className="block text-xs text-slate-400 font-bold mb-1">مبلغ، سهم یا درصد توافقی قرارداد:</label>
                               <input
                                 type="text"
                                 required
                                 value={contractAmount}
                                 onChange={(e) => setContractAmount(e.target.value)}
-                                className="w-full bg-white border border-slate-200 p-2 text-xs rounded-lg text-slate-800 focus:outline-none focus:border-[#0284c7]"
+                                className="w-full bg-white border border-slate-200 p-2 text-xs rounded-lg text-slate-800 focus:outline-none focus:border-primary"
                                 placeholder="مثلا: ۴۵٪ پورسانت از کل فاکتورها"
                               />
                             </div>
 
                             <div>
-                              <label className="block text-[10px] text-slate-400 font-bold mb-1">تضمین حسن انجام کار (قراردادی):</label>
+                              <label className="block text-xs text-slate-400 font-bold mb-1">تضمین حسن انجام کار (قراردادی):</label>
                               <select
                                 value={guaranteeType}
                                 onChange={(e) => setGuaranteeType(e.target.value as any)}
@@ -1016,13 +1022,13 @@ export default function RequestsInbox({
                             <div className="flex gap-2 pt-1.5">
                               <button
                                 onClick={() => handleConfirmHire(app)}
-                                className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black py-1.5 rounded-lg transition-all"
+                                className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-1.5 rounded-lg transition-all"
                               >
                                 ثبت قرارداد و اتمام استخدام
                               </button>
                               <button
                                 onClick={() => setSigningAppId(null)}
-                                className="bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold px-3 py-1.5 rounded-lg transition-all"
+                                className="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg transition-all"
                               >
                                 لغو
                               </button>
@@ -1034,7 +1040,7 @@ export default function RequestsInbox({
                   })
                 ) : (
                   <div className="p-8 text-center bg-white rounded-2xl border border-slate-100 col-span-2">
-                    <p className="text-[11px] text-slate-400 font-bold">هیچ درخواست همکاری دریافتی ثبت نشده است.</p>
+                    <p className="text-xs text-slate-400 font-bold">هیچ درخواست همکاری دریافتی ثبت نشده است.</p>
                   </div>
                 )}
               </div>
@@ -1045,7 +1051,7 @@ export default function RequestsInbox({
           {activeManagerTab === "leaves" && (
             <div className="space-y-4">
               <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-                <CalendarRange className="w-4 h-4 text-[#0284c7]" />
+                <CalendarRange className="w-4 h-4 text-primary" />
                 درخواست‌های ثبت مرخصی و تعطیلات کادر سالن ({toPersianDigits(leaveRequests.length)})
               </h3>
 
@@ -1058,20 +1064,20 @@ export default function RequestsInbox({
                         <div className="flex items-center justify-between">
                           <div>
                             <h4 className="text-xs font-bold text-slate-900">{staff?.name || "پرسنل سالن"}</h4>
-                            <p className="text-[9px] text-slate-400 font-bold">{staff?.title || "لاین ناخن"}</p>
+                            <p className="text-caption text-slate-400 font-bold">{staff?.title || "لاین ناخن"}</p>
                           </div>
                           {getStatusPill(lr.status)}
                         </div>
 
                         <div className="bg-slate-50 p-2.5 rounded-lg text-xs text-slate-700 space-y-1">
-                          <p className="font-bold text-[#0284c7]">دوره مرخصی:</p>
-                          <p className="text-[10px] text-slate-600">
+                          <p className="font-bold text-primary">دوره مرخصی:</p>
+                          <p className="text-xs text-slate-600">
                             از تاریخ <span className="font-bold text-slate-800">{toPersianDigits(lr.startDate)}</span> تا <span className="font-bold text-slate-800">{toPersianDigits(lr.endDate)}</span>
                           </p>
                           {lr.note && (
-                            <p className="text-[10px] text-slate-400 italic pt-1 border-t border-slate-150">توضیح پرسنل: {lr.note}</p>
+                            <p className="text-xs text-slate-400 italic pt-1 border-t border-slate-200">توضیح پرسنل: {lr.note}</p>
                           )}
-                          <p className="text-[9.5px] text-indigo-600 font-bold pt-1">
+                          <p className="text-caption text-indigo-600 font-bold pt-1">
                             {lr.requiresApproval ? "⚠️ نیاز به تایید مدیریت (قرارداد حقوق ثابت)" : "✓ ثبت مکانیزه موجه (کادر غیرثابت)"}
                           </p>
                         </div>
@@ -1080,13 +1086,13 @@ export default function RequestsInbox({
                           <div className="flex gap-2">
                             <button
                               onClick={() => handleUpdateLeaveStatus(lr.id, "accepted")}
-                              className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold py-1.5 rounded-lg transition-all cursor-pointer"
+                              className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-1.5 rounded-lg transition-all cursor-pointer"
                             >
                               موافقت با مرخصی
                             </button>
                             <button
                               onClick={() => handleUpdateLeaveStatus(lr.id, "declined")}
-                              className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold py-1.5 rounded-lg transition-all cursor-pointer"
+                              className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold py-1.5 rounded-lg transition-all cursor-pointer"
                             >
                               مخالفت با مرخصی
                             </button>
@@ -1097,7 +1103,7 @@ export default function RequestsInbox({
                   })
                 ) : (
                   <div className="p-8 text-center bg-white rounded-2xl border border-slate-100 col-span-2">
-                    <p className="text-[11px] text-slate-400 font-bold">هیچ مرخصی ثبتی یافت نشد.</p>
+                    <p className="text-xs text-slate-400 font-bold">هیچ مرخصی ثبتی یافت نشد.</p>
                   </div>
                 )}
               </div>
@@ -1106,16 +1112,16 @@ export default function RequestsInbox({
 
           {activeManagerTab === "colleague_messages" && (
             <div className="space-y-6">
-              <div className="bg-gradient-to-br from-[#0284c7]/5 via-white to-slate-50 border border-[#0284c7]/15 rounded-2xl p-5 shadow-xs space-y-4">
+              <div className="bg-gradient-to-br from-primary/5 via-white to-slate-50 border border-primary/15 rounded-2xl p-5 shadow-xs space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
                   <div className="space-y-1 text-right">
                     <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
-                      <Mail className="text-[#0284c7] w-4.5 h-4.5" />
+                      <Mail className="text-primary w-4.5 h-4.5" />
                       {currentUser?.email === "fair.blizz@gmail.com"
                         ? "سامانه ممیزی و پایش مکاتبات بین‌سالنی (سوپر ادمین)"
                         : "سامانه مکاتبات امن بین‌سالنی (ایمیل داخلی)"}
                     </h3>
-                    <p className="text-[10.5px] text-slate-500">
+                    <p className="text-xs text-slate-500">
                       {currentUser?.email === "fair.blizz@gmail.com"
                         ? "به عنوان سوپر ادمین ارشد لجندین، شما دسترسی نامحدود به پایش، ممیزی و ثبت رسمی لاگ‌های مکاتبات سالن‌ها دارید."
                         : "مجرای تبادل نظر، درخواست پرسنل کمکی، تهاتر ابزار زیبایی و تعاملات همکارانه میان سالن‌های لجندین."}
@@ -1132,9 +1138,9 @@ export default function RequestsInbox({
                         console.log("========== SALON MESSAGES AUDIT LOG DUMP ==========");
                         console.log(formattedLog);
                         console.log("==================================================");
-                        alert("تمامی پیام‌های بین‌سالنی جهت ممیزی حاکمیتی در کنسول توسعه با موفقیت لاگ (Log) شدند! ممیزی رسمی آرشیو گردید. 📁🔍");
+                        toast("تمامی پیام‌های بین‌سالنی جهت ممیزی حاکمیتی در کنسول توسعه با موفقیت لاگ (Log) شدند! ممیزی رسمی آرشیو گردید. 📁🔍");
                       }}
-                      className="px-4 py-2.5 bg-slate-950 hover:bg-slate-800 text-white text-[11px] font-black rounded-xl transition-all shadow-md flex items-center gap-2 shrink-0 cursor-pointer"
+                      className="px-4 py-2.5 bg-slate-950 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition-all shadow-md flex items-center gap-2 shrink-0 cursor-pointer"
                     >
                       <Lock className="w-4 h-4 text-emerald-400" />
                       ثبت رسمی و لاگ جامع ممیزی
@@ -1172,7 +1178,7 @@ export default function RequestsInbox({
                           try {
                             await serverAction(`/api/colleague-messages/${encodeURIComponent(msg.id)}/replies`, { body: replyBody.trim() });
                           } catch (err) {
-                            alert((err as Error).message);
+                            toast((err as Error).message);
                             return;
                           }
                           setReplyBody("");
@@ -1197,35 +1203,35 @@ export default function RequestsInbox({
                             className={`border rounded-2xl p-4.5 transition-all text-right ${
                               isMsgRead
                                 ? "bg-white border-slate-100 hover:border-slate-200"
-                                : "bg-gradient-to-r from-[#0284c7]/5 via-white to-white border-[#0284c7]/30 shadow-xs"
+                                : "bg-gradient-to-r from-primary/5 via-white to-white border-primary/30 shadow-xs"
                             }`}
                           >
                             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-slate-50 pb-3">
                               <div className="space-y-1">
                                 <div className="flex items-center gap-2 flex-wrap justify-end sm:justify-start">
-                                  <span className="bg-slate-100 text-slate-700 text-[10px] font-black px-2 py-0.5 rounded-md">
+                                  <span className="bg-slate-100 text-slate-700 text-xs font-bold px-2 py-0.5 rounded-md">
                                     موضوع: {msg.subject}
                                   </span>
                                   {!isMsgRead && (
-                                    <span className="bg-rose-500 text-white text-[8.5px] font-extrabold px-1.5 py-0.5 rounded-md animate-pulse">
+                                    <span className="bg-rose-500 text-white text-caption font-bold px-1.5 py-0.5 rounded-md animate-pulse">
                                       پیام جدید
                                     </span>
                                   )}
                                   {isSuperAdmin && (
-                                    <span className="bg-indigo-50 text-indigo-700 text-[8.5px] font-extrabold px-1.5 py-0.5 rounded-md border border-indigo-100">
+                                    <span className="bg-indigo-50 text-indigo-700 text-caption font-bold px-1.5 py-0.5 rounded-md border border-indigo-100">
                                       آرشیو سوپر ادمین
                                     </span>
                                   )}
                                 </div>
 
-                                <div className="text-[10px] text-slate-400 font-bold flex items-center gap-2 mt-1 justify-end sm:justify-start" dir="rtl">
+                                <div className="text-xs text-slate-400 font-bold flex items-center gap-2 mt-1 justify-end sm:justify-start" dir="rtl">
                                   <span>از طرف: <strong className="text-slate-700">{msg.senderSalonName}</strong> ({msg.senderName})</span>
                                   <span className="text-slate-300">←</span>
                                   <span>به مقصد: <strong className="text-slate-700">{msg.receiverSalonName}</strong> ({msg.receiverName})</span>
                                 </div>
                               </div>
 
-                              <span className="text-[9px] text-slate-400 font-bold self-end sm:self-start">
+                              <span className="text-caption text-slate-400 font-bold self-end sm:self-start">
                                 تاریخ: {toPersianDigits(msg.createdAt)}
                               </span>
                             </div>
@@ -1237,8 +1243,8 @@ export default function RequestsInbox({
 
                             {/* Replies Timeline */}
                             {msg.replies.length > 0 && (
-                              <div className="mt-4 pt-3 border-t border-dashed border-slate-150 space-y-3.5 pl-3">
-                                <p className="text-[10px] text-[#0284c7] font-black flex items-center gap-1">
+                              <div className="mt-4 pt-3 border-t border-dashed border-slate-200 space-y-3.5 pl-3">
+                                <p className="text-xs text-primary font-bold flex items-center gap-1">
                                   <Inbox className="w-3.5 h-3.5" />
                                   تاریخچه مکالمات همکاران ({toPersianDigits(msg.replies.length)} پاسخ):
                                 </p>
@@ -1250,19 +1256,19 @@ export default function RequestsInbox({
                                         key={reply.id}
                                         className={`p-3 rounded-xl max-w-[85%] text-right space-y-1 ${
                                           isReplySender
-                                            ? "bg-[#0284c7]/5 border border-[#0284c7]/10 mr-auto"
-                                            : "bg-slate-100 border border-slate-150 ml-auto"
+                                            ? "bg-primary/5 border border-primary/10 mr-auto"
+                                            : "bg-slate-100 border border-slate-200 ml-auto"
                                         }`}
                                       >
                                         <div className="flex items-center justify-between gap-2 border-b border-slate-200/50 pb-1">
-                                          <span className="text-[9px] font-bold text-slate-600">
+                                          <span className="text-caption font-bold text-slate-600">
                                             {reply.senderSalonName} ({reply.senderName})
                                           </span>
-                                          <span className="text-[8px] text-slate-400 font-bold">
+                                          <span className="text-caption text-slate-400 font-bold">
                                             {toPersianDigits(reply.createdAt)}
                                           </span>
                                         </div>
-                                        <p className="text-[11px] text-slate-700 font-medium whitespace-pre-line leading-relaxed">
+                                        <p className="text-xs text-slate-700 font-medium whitespace-pre-line leading-relaxed">
                                           {reply.body}
                                         </p>
                                       </div>
@@ -1282,12 +1288,12 @@ export default function RequestsInbox({
                                     placeholder="پاسخ خود را در قالب ایمیل همکارانه بنویسید..."
                                     value={replyBody}
                                     onChange={(e) => setReplyBody(e.target.value)}
-                                    className="w-full text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-[#0284c7] focus:bg-white transition-all font-medium"
+                                    className="w-full text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-primary focus:bg-white transition-all font-medium"
                                   />
                                   <div className="flex gap-2">
                                     <button
                                       type="submit"
-                                      className="bg-[#0284c7] hover:bg-[#0369a1] text-white text-[10px] font-black px-4 py-2 rounded-lg shadow-xs transition-all flex items-center gap-1 cursor-pointer"
+                                      className="bg-primary hover:bg-primary-hover text-white text-xs font-bold px-4 py-2 rounded-lg shadow-xs transition-all flex items-center gap-1 cursor-pointer"
                                     >
                                       <Send className="w-3 h-3" />
                                       ارسال پاسخ
@@ -1298,7 +1304,7 @@ export default function RequestsInbox({
                                         setReplyMessageId(null);
                                         setReplyBody("");
                                       }}
-                                      className="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold px-3 py-2 rounded-lg transition-all cursor-pointer"
+                                      className="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-lg transition-all cursor-pointer"
                                     >
                                       انصراف
                                     </button>
@@ -1307,7 +1313,7 @@ export default function RequestsInbox({
                               ) : (
                                 <button
                                   onClick={() => setReplyMessageId(msg.id)}
-                                  className="px-3.5 py-1.5 bg-slate-100 hover:bg-[#0284c7] hover:text-white text-slate-700 text-[10px] font-black rounded-lg transition-all flex items-center gap-1 cursor-pointer"
+                                  className="px-3.5 py-1.5 bg-slate-100 hover:bg-primary hover:text-white text-slate-700 text-xs font-bold rounded-lg transition-all flex items-center gap-1 cursor-pointer"
                                 >
                                   <Mail className="w-3.5 h-3.5" />
                                   ارسال پاسخ همکارانه
@@ -1343,7 +1349,7 @@ export default function RequestsInbox({
                     <div className="flex items-center justify-between">
                       <div>
                         <h4 className="text-xs font-bold text-slate-900">{offer.managerName}</h4>
-                        <p className="text-[10px] text-slate-400 font-bold">{offer.salonName}</p>
+                        <p className="text-xs text-slate-400 font-bold">{offer.salonName}</p>
                       </div>
                       {getStatusPill(offer.status)}
                     </div>
@@ -1351,7 +1357,7 @@ export default function RequestsInbox({
                     <div className="bg-slate-50 p-2.5 rounded-lg text-xs text-slate-700 leading-relaxed space-y-1">
                       <p>{offer.message}</p>
                       {offer.offerAmount && (
-                        <p className="text-[10px] text-indigo-600 font-bold pt-1.5 border-t border-slate-150">بسته پیشنهادی: {offer.offerAmount}</p>
+                        <p className="text-xs text-indigo-600 font-bold pt-1.5 border-t border-slate-200">بسته پیشنهادی: {offer.offerAmount}</p>
                       )}
                     </div>
 
@@ -1359,13 +1365,13 @@ export default function RequestsInbox({
                       <div className="flex gap-2">
                         <button
                           onClick={() => handleUpdateOfferStatus(offer.id, "accepted")}
-                          className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold py-1.5 rounded-lg transition-all"
+                          className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-1.5 rounded-lg transition-all"
                         >
                           پذیرش و همکاری
                         </button>
                         <button
                           onClick={() => handleUpdateOfferStatus(offer.id, "declined")}
-                          className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold py-1.5 rounded-lg transition-all"
+                          className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold py-1.5 rounded-lg transition-all"
                         >
                           رد پیشنهاد
                         </button>
@@ -1375,7 +1381,7 @@ export default function RequestsInbox({
                 ))
               ) : (
                 <div className="p-8 text-center bg-white rounded-2xl border border-slate-100">
-                  <p className="text-[11px] text-slate-400 font-bold">هیچ پیشنهاد همکاری از طرف مدیران سالن‌ها دریافت نشده است.</p>
+                  <p className="text-xs text-slate-400 font-bold">هیچ پیشنهاد همکاری از طرف مدیران سالن‌ها دریافت نشده است.</p>
                 </div>
               )}
             </div>
@@ -1384,7 +1390,7 @@ export default function RequestsInbox({
           {/* Incoming: Client Service Bookings */}
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
-              <h3 className="text-xs font-black text-slate-700 flex items-center gap-1.5">
+              <h3 className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                 <ArrowDownLeft className="w-4 h-4 text-emerald-600 animate-pulse" />
                 درخواست‌های نوبت ورودی مشتریان ({toPersianDigits(artistIncomingRequests.length)})
               </h3>
@@ -1393,8 +1399,8 @@ export default function RequestsInbox({
                 <button
                   type="button"
                   onClick={() => setArtistViewMode("calendar")}
-                  className={`px-3 py-1 rounded-md text-[10px] font-black transition-all cursor-pointer ${
-                    artistViewMode === "calendar" ? "bg-[#0284c7] text-white shadow-2xs" : "text-slate-500"
+                  className={`px-3 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
+                    artistViewMode === "calendar" ? "bg-primary text-white shadow-2xs" : "text-slate-500"
                   }`}
                 >
                   📅 تقویم کاری
@@ -1402,8 +1408,8 @@ export default function RequestsInbox({
                 <button
                   type="button"
                   onClick={() => setArtistViewMode("list")}
-                  className={`px-3 py-1 rounded-md text-[10px] font-black transition-all cursor-pointer ${
-                    artistViewMode === "list" ? "bg-[#0284c7] text-white shadow-2xs" : "text-slate-500"
+                  className={`px-3 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
+                    artistViewMode === "list" ? "bg-primary text-white shadow-2xs" : "text-slate-500"
                   }`}
                 >
                   📥 لیست صندوق
@@ -1428,7 +1434,7 @@ export default function RequestsInbox({
                       <div className="flex items-center justify-between">
                         <div>
                           <h4 className="text-xs font-bold text-slate-900">{req.clientName}</h4>
-                          <p className="text-[9px] text-slate-400 font-bold flex items-center gap-0.5" dir="ltr">
+                          <p className="text-caption text-slate-400 font-bold flex items-center gap-0.5" dir="ltr">
                             <span>{req.clientPhone}</span> <Phone className="w-3 h-3 text-slate-400" />
                           </p>
                         </div>
@@ -1436,8 +1442,8 @@ export default function RequestsInbox({
                       </div>
 
                       <div className="bg-slate-50 p-2.5 rounded-lg text-xs text-slate-700 space-y-1">
-                        <p className="font-bold text-[#0284c7]">خدمات درخواستی: {req.serviceType}</p>
-                        <p className="flex items-center gap-1 text-[10px] text-slate-500">
+                        <p className="font-bold text-primary">خدمات درخواستی: {req.serviceType}</p>
+                        <p className="flex items-center gap-1 text-xs text-slate-500">
                           <Calendar className="w-3 h-3" /> تاریخ {toPersianDigits(req.preferredDate)} در ساعت {toPersianDigits(req.preferredTime)}
                         </p>
                       </div>
@@ -1446,13 +1452,13 @@ export default function RequestsInbox({
                         <div className="flex gap-2">
                           <button
                             onClick={() => handleUpdateClientRequestStatus(req.id, "accepted")}
-                            className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold py-1.5 rounded-lg transition-all"
+                            className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-1.5 rounded-lg transition-all"
                           >
                             تایید نوبت
                           </button>
                           <button
                             onClick={() => handleUpdateClientRequestStatus(req.id, "declined")}
-                            className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold py-1.5 rounded-lg transition-all"
+                            className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold py-1.5 rounded-lg transition-all"
                           >
                             رد درخواست
                           </button>
@@ -1462,7 +1468,7 @@ export default function RequestsInbox({
                   ))
                 ) : (
                   <div className="p-8 text-center bg-white rounded-2xl border border-slate-100">
-                    <p className="text-[11px] text-slate-400 font-bold">هیچ درخواست رزرو نوبت دریافت نکردید.</p>
+                    <p className="text-xs text-slate-400 font-bold">هیچ درخواست رزرو نوبت دریافت نکردید.</p>
                   </div>
                 )}
               </div>
@@ -1475,7 +1481,7 @@ export default function RequestsInbox({
       {currentUser.role === "client" && (
         <div className="space-y-4">
           <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-            <ArrowUpRight className="w-4 h-4 text-[#0284c7]" />
+            <ArrowUpRight className="w-4 h-4 text-primary" />
             درخواست‌های نوبت ارسالی شما به متخصصین زیبایی و سالن‌ها ({toPersianDigits(clientOutgoingRequests.length)})
           </h3>
 
@@ -1490,19 +1496,19 @@ export default function RequestsInbox({
                     </div>
 
                     <div className="bg-slate-50 p-3 rounded-xl text-xs text-slate-700 space-y-1">
-                      <p className="font-bold text-[#0284c7]">سرویس: {req.serviceType}</p>
-                      <p className="flex items-center gap-1 text-[10px] text-slate-500">
+                      <p className="font-bold text-primary">سرویس: {req.serviceType}</p>
+                      <p className="flex items-center gap-1 text-xs text-slate-500">
                         <Calendar className="w-3.5 h-3.5" /> تاریخ {toPersianDigits(req.preferredDate)} ساعت {toPersianDigits(req.preferredTime)}
                       </p>
                       {req.price !== undefined && (
-                        <p className="text-[10px] text-slate-500 font-bold mt-1">
-                          مبلغ: <span className="text-[#0284c7] font-black">{formatToman(req.price)}</span>
+                        <p className="text-xs text-slate-500 font-bold mt-1">
+                          مبلغ: <span className="text-primary font-black">{formatToman(req.price)}</span>
                         </p>
                       )}
                     </div>
 
                     {req.status === "cancelled" && req.cancellation && (
-                      <div className="p-2.5 bg-rose-50/40 rounded-xl border border-rose-100 text-[10px] text-rose-800 space-y-1 font-bold">
+                      <div className="p-2.5 bg-rose-50/40 rounded-xl border border-rose-100 text-xs text-rose-800 space-y-1 font-bold">
                         <p>علت لغو: {req.cancellation.reasonCategory}</p>
                         {req.cancellation.reasonNote && (
                           <p className="text-slate-500">توضیح: {req.cancellation.reasonNote}</p>
@@ -1518,7 +1524,7 @@ export default function RequestsInbox({
                     <button
                       type="button"
                       onClick={() => setCancellingRequest(req)}
-                      className="w-full mt-2.5 py-2 bg-rose-50 hover:bg-rose-100/80 text-rose-700 text-[10px] font-black rounded-xl transition-all cursor-pointer text-center border border-rose-100/50"
+                      className="w-full mt-2.5 py-2 bg-rose-50 hover:bg-rose-100/80 text-rose-700 text-xs font-bold rounded-xl transition-all cursor-pointer text-center border border-rose-100/50"
                     >
                       لغو نوبت
                     </button>

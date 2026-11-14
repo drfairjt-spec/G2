@@ -117,7 +117,7 @@ function shamsiInDays(days: number): string {
 
 function Kpi({ icon: Icon, label, value, hint, tone = "sky" }: { icon: React.ElementType; label: string; value: string; hint?: string; tone?: "sky" | "rose" | "amber" | "emerald" }) {
   const tones = {
-    sky: "bg-sky-50 text-[#0284c7]",
+    sky: "bg-sky-50 text-primary",
     rose: "bg-rose-50 text-rose-600",
     amber: "bg-amber-50 text-amber-600",
     emerald: "bg-emerald-50 text-emerald-600",
@@ -128,9 +128,9 @@ function Kpi({ icon: Icon, label, value, hint, tone = "sky" }: { icon: React.Ele
         <Icon className="w-4.5 h-4.5" />
       </div>
       <div className="min-w-0">
-        <p className="text-[10px] font-bold text-slate-500">{label}</p>
+        <p className="text-xs font-bold text-slate-500">{label}</p>
         <p className="text-sm font-black text-slate-900 mt-0.5 truncate">{value}</p>
-        {hint && <p className="text-[9px] font-bold text-slate-400 mt-0.5">{hint}</p>}
+        {hint && <p className="text-caption font-bold text-slate-400 mt-0.5">{hint}</p>}
       </div>
     </div>
   );
@@ -180,7 +180,7 @@ export default function CRMDashboard({ currentUser }: { currentUser: User }) {
   if (loading && !summary) {
     return (
       <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-xs font-bold text-slate-500">
-        <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-3 text-[#0284c7]" />
+        <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-3 text-primary" />
         در حال بارگذاری باشگاه مشتریان...
       </div>
     );
@@ -191,7 +191,7 @@ export default function CRMDashboard({ currentUser }: { currentUser: User }) {
       <div className="bg-white border border-rose-200 rounded-2xl p-8 text-center space-y-3">
         <AlertTriangle className="w-6 h-6 text-rose-500 mx-auto" />
         <p className="text-xs font-bold text-rose-700">{error}</p>
-        <button onClick={load} className="text-xs font-black text-[#0284c7] cursor-pointer">تلاش مجدد</button>
+        <button onClick={load} className="text-xs font-bold text-primary cursor-pointer">تلاش مجدد</button>
       </div>
     );
   }
@@ -202,26 +202,26 @@ export default function CRMDashboard({ currentUser }: { currentUser: User }) {
   return (
     <div className="space-y-5 animate-fade-in" dir="rtl">
       {/* Header */}
-      <div className="bg-gradient-to-l from-[#0284c7] to-[#0369a1] rounded-2xl p-5 text-white flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+      <div className="bg-gradient-to-l from-primary to-primary-hover rounded-2xl p-5 text-white flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center">
             <HeartHandshake className="w-6 h-6" />
           </div>
           <div>
             <h2 className="text-sm font-black">باشگاه مشتریان و CRM</h2>
-            <p className="text-[11px] font-bold text-sky-100 mt-0.5">{s.salonName} • بخش‌بندی هوشمند RFM، وفاداری و پیگیری مشتریان</p>
+            <p className="text-xs font-bold text-sky-100 mt-0.5">{s.salonName} • بخش‌بندی هوشمند RFM، وفاداری و پیگیری مشتریان</p>
           </div>
         </div>
         <div className="flex gap-2">
           <button
             onClick={() => setCampaignOpen(true)}
-            className="bg-white text-[#0369a1] font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-md cursor-pointer active:scale-95 transition-all"
+            className="bg-white text-primary-hover font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-md cursor-pointer active:scale-95 transition-all"
           >
             <Megaphone className="w-4 h-4" /> کمپین هدفمند
           </button>
           <button
             onClick={load}
-            className="bg-white/15 hover:bg-white/25 text-white font-black text-xs px-3 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer"
+            className="bg-white/15 hover:bg-white/25 text-white font-bold text-xs px-3 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer"
             title="به‌روزرسانی"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
@@ -244,7 +244,7 @@ export default function CRMDashboard({ currentUser }: { currentUser: User }) {
           <span>{fa(s.rebookingOverdueCount)} مشتری از چرخه مراجعه همیشگی خود عقب افتاده‌اند</span>
         </div>
         <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 flex items-center gap-2.5 text-xs font-bold text-slate-700">
-          <CheckCircle2 className="w-4 h-4 text-[#0284c7]" />
+          <CheckCircle2 className="w-4 h-4 text-primary" />
           <span>{fa(s.openFollowUps)} پیگیری باز{s.overdueFollowUps > 0 && <b className="text-rose-600"> ({fa(s.overdueFollowUps)} مورد سررسید گذشته)</b>}</span>
         </div>
         <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 flex items-center gap-2.5 text-xs font-bold text-slate-700">
@@ -258,13 +258,13 @@ export default function CRMDashboard({ currentUser }: { currentUser: User }) {
         <div className="flex flex-wrap gap-1.5">
           <button
             onClick={() => setSegmentFilter("all")}
-            className={`text-[11px] font-black px-3 py-1.5 rounded-lg border cursor-pointer ${segmentFilter === "all" ? "bg-[#0284c7] text-white border-[#0284c7]" : "bg-white text-slate-600 border-slate-200"}`}
+            className={`text-xs font-bold px-3 py-1.5 rounded-lg border cursor-pointer ${segmentFilter === "all" ? "bg-primary text-white border-primary" : "bg-white text-slate-600 border-slate-200"}`}
           >
             همه ({fa(customers.length)})
           </button>
           <button
             onClick={() => setSegmentFilter("attention")}
-            className={`text-[11px] font-black px-3 py-1.5 rounded-lg border cursor-pointer ${segmentFilter === "attention" ? "bg-rose-600 text-white border-rose-600" : "bg-white text-rose-600 border-rose-200"}`}
+            className={`text-xs font-bold px-3 py-1.5 rounded-lg border cursor-pointer ${segmentFilter === "attention" ? "bg-rose-600 text-white border-rose-600" : "bg-white text-rose-600 border-rose-200"}`}
           >
             نیازمند اقدام امروز ({fa(attentionCount)})
           </button>
@@ -273,15 +273,15 @@ export default function CRMDashboard({ currentUser }: { currentUser: User }) {
               key={m.key}
               onClick={() => setSegmentFilter(m.key)}
               title={m.action}
-              className={`text-[11px] font-black px-3 py-1.5 rounded-lg border cursor-pointer transition-all ${segmentFilter === m.key ? "ring-2 ring-[#0284c7]/40 " : ""}${SEGMENT_STYLE[m.key]}`}
+              className={`text-xs font-bold px-3 py-1.5 rounded-lg border cursor-pointer transition-all ${segmentFilter === m.key ? "ring-2 ring-primary/40 " : ""}${SEGMENT_STYLE[m.key]}`}
             >
               {m.label} ({fa(s.segments[m.key] || 0)})
             </button>
           ))}
         </div>
         {segmentFilter !== "all" && segmentFilter !== "attention" && (
-          <p className="text-[11px] font-bold text-slate-600 bg-slate-50 rounded-xl px-3 py-2">
-            <b className="text-[#0284c7]">اقدام پیشنهادی: </b>
+          <p className="text-xs font-bold text-slate-600 bg-slate-50 rounded-xl px-3 py-2">
+            <b className="text-primary">اقدام پیشنهادی: </b>
             {s.segmentMeta.find(m => m.key === segmentFilter)?.action}
           </p>
         )}
@@ -289,7 +289,7 @@ export default function CRMDashboard({ currentUser }: { currentUser: User }) {
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="جستجو با نام، شماره یا برچسب..."
-          className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#0284c7]/30"
+          className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary/30"
         />
       </div>
 
@@ -307,25 +307,25 @@ export default function CRMDashboard({ currentUser }: { currentUser: User }) {
             <img src={c.avatar || ""} alt="" className="w-10 h-10 rounded-full object-cover bg-slate-100 shrink-0" />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-xs font-black text-slate-900">{c.name}</span>
-                <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-md border ${SEGMENT_STYLE[c.segment]}`}>{c.segmentLabel}</span>
-                {c.rebookingOverdue && <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-rose-600 text-white">موعد مراجعه گذشته</span>}
-                {c.overdueFollowUps > 0 && <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700">پیگیری معوق</span>}
+                <span className="text-xs font-bold text-slate-900">{c.name}</span>
+                <span className={`text-caption font-bold px-1.5 py-0.5 rounded-md border ${SEGMENT_STYLE[c.segment]}`}>{c.segmentLabel}</span>
+                {c.rebookingOverdue && <span className="text-caption font-bold px-1.5 py-0.5 rounded-md bg-rose-600 text-white">موعد مراجعه گذشته</span>}
+                {c.overdueFollowUps > 0 && <span className="text-caption font-bold px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700">پیگیری معوق</span>}
                 {c.daysUntilBirthday !== null && c.daysUntilBirthday <= 14 && (
-                  <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-700 flex items-center gap-0.5">
+                  <span className="text-caption font-bold px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-700 flex items-center gap-0.5">
                     <Cake className="w-3 h-3" /> {c.daysUntilBirthday === 0 ? "تولد امروز" : `${fa(c.daysUntilBirthday)} روز تا تولد`}
                   </span>
                 )}
               </div>
-              <p className="text-[10px] font-bold text-slate-500 mt-1 truncate">
+              <p className="text-xs font-bold text-slate-500 mt-1 truncate">
                 {c.totalVisits > 0
                   ? `${fa(c.totalVisits)} مراجعه • آخرین: ${fa(c.daysSinceLastVisit ?? 0)} روز پیش${c.favoriteService ? ` • ${c.favoriteService}` : ""}`
                   : `${fa(c.openRequests)} درخواست باز • هنوز مراجعه‌ای ثبت نشده`}
               </p>
             </div>
             <div className="text-left shrink-0 hidden sm:block">
-              <p className="text-[11px] font-black text-slate-900">{formatToman(c.lifetimeSpend)}</p>
-              <p className="text-[10px] font-bold text-amber-600 mt-0.5 flex items-center gap-0.5 justify-end">
+              <p className="text-xs font-bold text-slate-900">{formatToman(c.lifetimeSpend)}</p>
+              <p className="text-xs font-bold text-amber-600 mt-0.5 flex items-center gap-0.5 justify-end">
                 <Star className="w-3 h-3" /> {fa(c.points)} امتیاز • {c.tier}
               </p>
             </div>
@@ -333,7 +333,7 @@ export default function CRMDashboard({ currentUser }: { currentUser: User }) {
         ))}
       </div>
 
-      <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-[11px] font-bold text-slate-500 leading-relaxed">
+      <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-xs font-bold text-slate-500 leading-relaxed">
         <b className="text-slate-700">روش بخش‌بندی:</b> هر مشتری بر اساس تازگی آخرین مراجعه (R)، تعداد مراجعات ۱۲ ماه اخیر (F) و میزان خرید (M) امتیاز می‌گیرد و در یکی از گروه‌های چرخه عمر قرار می‌گیرد.
         «موعد مراجعه گذشته» یعنی مشتری بیش از ۲۰٪ از فاصله همیشگی بین مراجعاتش عقب افتاده و نوبت آینده‌ای ندارد. هر ۱۰۰٬۰۰۰ تومان خرید = ۱ امتیاز باشگاه.
       </div>
@@ -479,10 +479,10 @@ function CustomerDrawer({ clientId, onClose, onChanged }: { clientId: string; on
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <p className="text-sm font-black text-slate-900">{detail.name}</p>
-                  <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-md border ${SEGMENT_STYLE[detail.segment]}`}>{detail.segmentLabel}</span>
+                  <span className={`text-caption font-bold px-1.5 py-0.5 rounded-md border ${SEGMENT_STYLE[detail.segment]}`}>{detail.segmentLabel}</span>
                 </div>
-                <p className="text-[11px] font-bold text-slate-500 mt-0.5" dir="ltr" style={{ textAlign: "right" }}>{fa(detail.phone)}</p>
-                <p className="text-[10px] font-bold text-amber-600 mt-0.5">{fa(detail.points)} امتیاز • سطح {detail.tier}</p>
+                <p className="text-xs font-bold text-slate-500 mt-0.5" dir="ltr" style={{ textAlign: "right" }}>{fa(detail.phone)}</p>
+                <p className="text-xs font-bold text-amber-600 mt-0.5">{fa(detail.points)} امتیاز • سطح {detail.tier}</p>
               </div>
             </div>
 
@@ -497,28 +497,28 @@ function CustomerDrawer({ clientId, onClose, onChanged }: { clientId: string; on
                 ["نرخ لغو", percent(detail.cancellationRate)],
               ].map(([k, v]) => (
                 <div key={k} className="bg-white rounded-xl border border-slate-200/80 p-2.5">
-                  <p className="text-[9px] font-bold text-slate-400">{k}</p>
-                  <p className="text-[11px] font-black text-slate-800 mt-0.5">{v}</p>
+                  <p className="text-caption font-bold text-slate-400">{k}</p>
+                  <p className="text-xs font-bold text-slate-800 mt-0.5">{v}</p>
                 </div>
               ))}
             </div>
 
             {/* Next best action */}
             <div className="bg-sky-50 border border-sky-200 rounded-2xl p-4 space-y-2">
-              <p className="text-[11px] font-black text-[#0369a1]">اقدام پیشنهادی بعدی</p>
+              <p className="text-xs font-bold text-primary-hover">اقدام پیشنهادی بعدی</p>
               <p className="text-xs font-bold text-slate-700 leading-relaxed">{detail.nextBestAction}</p>
-              <div className="bg-white rounded-xl p-3 text-[11px] font-bold text-slate-600 leading-relaxed border border-sky-100">{detail.suggestedMessage}</div>
-              <button onClick={copyMessage} className="text-[11px] font-black text-[#0284c7] flex items-center gap-1 cursor-pointer">
+              <div className="bg-white rounded-xl p-3 text-xs font-bold text-slate-600 leading-relaxed border border-sky-100">{detail.suggestedMessage}</div>
+              <button onClick={copyMessage} className="text-xs font-bold text-primary flex items-center gap-1 cursor-pointer">
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />} {copied ? "کپی شد" : "کپی متن پیام"}
               </button>
             </div>
 
             {/* Profile */}
             <div className="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3">
-              <p className="text-xs font-black text-slate-800 flex items-center gap-1.5"><Tag className="w-4 h-4 text-[#0284c7]" /> پروفایل و ترجیحات</p>
+              <p className="text-xs font-bold text-slate-800 flex items-center gap-1.5"><Tag className="w-4 h-4 text-primary" /> پروفایل و ترجیحات</p>
               <div className="flex flex-wrap gap-1.5">
                 {tags.map(t => (
-                  <span key={t} className="text-[10px] font-black bg-slate-100 text-slate-700 px-2 py-1 rounded-lg flex items-center gap-1">
+                  <span key={t} className="text-xs font-bold bg-slate-100 text-slate-700 px-2 py-1 rounded-lg flex items-center gap-1">
                     {t}
                     <button onClick={() => setTags(tags.filter(x => x !== t))} className="cursor-pointer" aria-label="حذف برچسب"><X className="w-3 h-3" /></button>
                   </span>
@@ -534,7 +534,7 @@ function CustomerDrawer({ clientId, onClose, onChanged }: { clientId: string; on
                     }
                   }}
                   placeholder="+ برچسب (Enter)"
-                  className="text-[10px] font-bold border border-dashed border-slate-300 rounded-lg px-2 py-1 w-28 focus:outline-none"
+                  className="text-xs font-bold border border-dashed border-slate-300 rounded-lg px-2 py-1 w-28 focus:outline-none"
                 />
               </div>
               <textarea
@@ -542,15 +542,15 @@ function CustomerDrawer({ clientId, onClose, onChanged }: { clientId: string; on
                 onChange={e => setNotes(e.target.value)}
                 rows={3}
                 placeholder="یادداشت داخلی: حساسیت‌ها، فرمول رنگ، سلیقه..."
-                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#0284c7]/30"
+                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary/30"
               />
               <div className="grid grid-cols-2 gap-2">
-                <label className="text-[10px] font-bold text-slate-500 space-y-1">
+                <label className="text-xs font-bold text-slate-500 space-y-1">
                   <span>تاریخ تولد (شمسی)</span>
                   <input value={birthday} onChange={e => setBirthday(e.target.value)} placeholder="1375/06/21" dir="ltr"
                     className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none" />
                 </label>
-                <label className="text-[10px] font-bold text-slate-500 space-y-1">
+                <label className="text-xs font-bold text-slate-500 space-y-1">
                   <span>آرتیست ترجیحی</span>
                   <select value={preferredArtistId} onChange={e => setPreferredArtistId(e.target.value)}
                     className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none bg-white">
@@ -559,23 +559,23 @@ function CustomerDrawer({ clientId, onClose, onChanged }: { clientId: string; on
                   </select>
                 </label>
               </div>
-              <label className="flex items-center gap-2 text-[11px] font-bold text-slate-700 cursor-pointer">
-                <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} className="accent-[#0284c7]" />
+              <label className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} className="accent-primary" />
                 مشتری با دریافت پیامک‌های تبلیغاتی موافقت کرده است
               </label>
               <button onClick={saveProfile} disabled={saving}
-                className="bg-[#0284c7] hover:bg-[#0369a1] disabled:opacity-60 text-white font-black text-xs px-4 py-2 rounded-xl cursor-pointer">
+                className="bg-primary hover:bg-primary-hover disabled:opacity-60 text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">
                 ذخیره پروفایل
               </button>
             </div>
 
             {/* Interactions */}
             <div className="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3">
-              <p className="text-xs font-black text-slate-800 flex items-center gap-1.5"><CalendarClock className="w-4 h-4 text-[#0284c7]" /> تعاملات و پیگیری‌ها</p>
+              <p className="text-xs font-bold text-slate-800 flex items-center gap-1.5"><CalendarClock className="w-4 h-4 text-primary" /> تعاملات و پیگیری‌ها</p>
               <div className="flex gap-1.5 flex-wrap">
                 {(["follow_up", "call", "sms", "note"] as const).map(t => (
                   <button key={t} onClick={() => setInteractionType(t)}
-                    className={`text-[10px] font-black px-2.5 py-1 rounded-lg border cursor-pointer ${interactionType === t ? "bg-[#0284c7] text-white border-[#0284c7]" : "bg-white text-slate-600 border-slate-200"}`}>
+                    className={`text-xs font-bold px-2.5 py-1 rounded-lg border cursor-pointer ${interactionType === t ? "bg-primary text-white border-primary" : "bg-white text-slate-600 border-slate-200"}`}>
                     {INTERACTION_LABEL[t].label}
                   </button>
                 ))}
@@ -586,7 +586,7 @@ function CustomerDrawer({ clientId, onClose, onChanged }: { clientId: string; on
                   className="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none" />
                 {interactionType === "follow_up" && (
                   <select value={dueInDays} onChange={e => setDueInDays(Number(e.target.value))}
-                    className="border border-slate-200 rounded-xl px-2 text-[11px] font-bold bg-white">
+                    className="border border-slate-200 rounded-xl px-2 text-xs font-bold bg-white">
                     <option value={1}>فردا</option>
                     <option value={3}>۳ روز دیگر</option>
                     <option value={7}>یک هفته</option>
@@ -599,7 +599,7 @@ function CustomerDrawer({ clientId, onClose, onChanged }: { clientId: string; on
                 </button>
               </div>
               <ul className="space-y-2">
-                {detail.interactions.length === 0 && <li className="text-[11px] font-bold text-slate-400">هنوز تعاملی ثبت نشده است.</li>}
+                {detail.interactions.length === 0 && <li className="text-xs font-bold text-slate-400">هنوز تعاملی ثبت نشده است.</li>}
                 {detail.interactions.map(i => {
                   const meta = INTERACTION_LABEL[i.type];
                   const Icon = meta.icon;
@@ -617,8 +617,8 @@ function CustomerDrawer({ clientId, onClose, onChanged }: { clientId: string; on
                         <Icon className="w-4 h-4 text-slate-400 mt-0.5" />
                       )}
                       <div className="flex-1 min-w-0">
-                        <p className={`text-[11px] font-bold ${done ? "line-through text-slate-400" : "text-slate-700"}`}>{i.content}</p>
-                        <p className="text-[9px] font-bold text-slate-400 mt-0.5">
+                        <p className={`text-xs font-bold ${done ? "line-through text-slate-400" : "text-slate-700"}`}>{i.content}</p>
+                        <p className="text-caption font-bold text-slate-400 mt-0.5">
                           {meta.label}{i.due_date ? ` • سررسید ${fa(i.due_date)}` : ""}
                         </p>
                       </div>
@@ -636,8 +636,8 @@ function CustomerDrawer({ clientId, onClose, onChanged }: { clientId: string; on
 
             {/* Loyalty */}
             <div className="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3">
-              <p className="text-xs font-black text-slate-800 flex items-center gap-1.5"><Gift className="w-4 h-4 text-amber-500" /> باشگاه وفاداری</p>
-              <p className="text-[11px] font-bold text-slate-500">موجودی: <b className="text-amber-600">{fa(detail.points)} امتیاز</b> (سطح {detail.tier})</p>
+              <p className="text-xs font-bold text-slate-800 flex items-center gap-1.5"><Gift className="w-4 h-4 text-amber-500" /> باشگاه وفاداری</p>
+              <p className="text-xs font-bold text-slate-500">موجودی: <b className="text-amber-600">{fa(detail.points)} امتیاز</b> (سطح {detail.tier})</p>
               <div className="flex gap-2">
                 <input value={pointsDelta} onChange={e => setPointsDelta(e.target.value)} placeholder="امتیاز" inputMode="numeric"
                   className="w-20 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none" />
@@ -645,11 +645,11 @@ function CustomerDrawer({ clientId, onClose, onChanged }: { clientId: string; on
                   className="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none" />
               </div>
               <div className="flex gap-2">
-                <button onClick={() => adjustPoints(1)} disabled={saving} className="flex-1 bg-emerald-600 text-white text-[11px] font-black py-2 rounded-xl cursor-pointer disabled:opacity-60">افزودن امتیاز</button>
-                <button onClick={() => adjustPoints(-1)} disabled={saving} className="flex-1 bg-amber-500 text-white text-[11px] font-black py-2 rounded-xl cursor-pointer disabled:opacity-60">استفاده از امتیاز</button>
+                <button onClick={() => adjustPoints(1)} disabled={saving} className="flex-1 bg-emerald-600 text-white text-xs font-bold py-2 rounded-xl cursor-pointer disabled:opacity-60">افزودن امتیاز</button>
+                <button onClick={() => adjustPoints(-1)} disabled={saving} className="flex-1 bg-amber-500 text-white text-xs font-bold py-2 rounded-xl cursor-pointer disabled:opacity-60">استفاده از امتیاز</button>
               </div>
               {detail.loyaltyLedger.length > 0 && (
-                <ul className="text-[10px] font-bold text-slate-500 space-y-1">
+                <ul className="text-xs font-bold text-slate-500 space-y-1">
                   {detail.loyaltyLedger.slice(0, 5).map(l => (
                     <li key={l.id} className="flex justify-between">
                       <span>{l.reason}</span>
@@ -662,17 +662,17 @@ function CustomerDrawer({ clientId, onClose, onChanged }: { clientId: string; on
 
             {/* History */}
             <div className="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-2">
-              <p className="text-xs font-black text-slate-800">سابقه نوبت‌ها</p>
-              {detail.history.length === 0 && <p className="text-[11px] font-bold text-slate-400">سابقه‌ای ثبت نشده است.</p>}
+              <p className="text-xs font-bold text-slate-800">سابقه نوبت‌ها</p>
+              {detail.history.length === 0 && <p className="text-xs font-bold text-slate-400">سابقه‌ای ثبت نشده است.</p>}
               {detail.history.map(h => (
-                <div key={h.id} className="flex items-center justify-between text-[11px] font-bold border-b border-slate-100 last:border-0 py-1.5">
+                <div key={h.id} className="flex items-center justify-between text-xs font-bold border-b border-slate-100 last:border-0 py-1.5">
                   <div>
                     <p className="text-slate-800">{h.serviceType}</p>
-                    <p className="text-[9px] text-slate-400">{fa(h.preferredDate || "")} • {h.staffName}</p>
+                    <p className="text-caption text-slate-400">{fa(h.preferredDate || "")} • {h.staffName}</p>
                   </div>
                   <div className="text-left">
                     <p className="text-slate-700">{formatToman(h.price)}</p>
-                    <p className={`text-[9px] ${h.status === "accepted" ? "text-emerald-600" : h.status === "cancelled" ? "text-rose-500" : "text-slate-400"}`}>
+                    <p className={`text-caption ${h.status === "accepted" ? "text-emerald-600" : h.status === "cancelled" ? "text-rose-500" : "text-slate-400"}`}>
                       {{ accepted: "انجام/تایید شده", pending: "در انتظار", declined: "رد شده", cancelled: "لغو شده" }[h.status] || h.status}
                     </p>
                   </div>
@@ -746,27 +746,27 @@ function CampaignModal({ segments, counts, onClose, onSent }: { segments: Segmen
     <div className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
       <div className="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl p-5 space-y-4 animate-fade-in" dir="rtl" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-black text-slate-900 flex items-center gap-1.5"><Megaphone className="w-4 h-4 text-[#0284c7]" /> کمپین هدفمند بر اساس بخش مشتری</h3>
+          <h3 className="text-sm font-black text-slate-900 flex items-center gap-1.5"><Megaphone className="w-4 h-4 text-primary" /> کمپین هدفمند بر اساس بخش مشتری</h3>
           <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer" aria-label="بستن"><X className="w-4 h-4" /></button>
         </div>
 
         <div className="flex flex-wrap gap-1.5">
           {segments.map(m => (
             <button key={m.key} onClick={() => setSegment(m.key)}
-              className={`text-[11px] font-black px-3 py-1.5 rounded-lg border cursor-pointer ${segment === m.key ? "ring-2 ring-[#0284c7]/40 " : ""}${SEGMENT_STYLE[m.key]}`}>
+              className={`text-xs font-bold px-3 py-1.5 rounded-lg border cursor-pointer ${segment === m.key ? "ring-2 ring-primary/40 " : ""}${SEGMENT_STYLE[m.key]}`}>
               {m.label} ({fa(counts[m.key] || 0)})
             </button>
           ))}
         </div>
 
         <div className="space-y-1">
-          <p className="text-[10px] font-bold text-slate-500">متن پیام — جای‌نگهدارها: {"{name}"} نام مشتری، {"{salon}"} نام سالن، {"{points}"} امتیاز</p>
+          <p className="text-xs font-bold text-slate-500">متن پیام — جای‌نگهدارها: {"{name}"} نام مشتری، {"{salon}"} نام سالن، {"{points}"} امتیاز</p>
           <textarea value={message} onChange={e => setMessage(e.target.value)} rows={4} maxLength={500}
-            className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#0284c7]/30" />
+            className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary/30" />
         </div>
 
         {preview && (
-          <div className="bg-slate-50 rounded-xl p-3 text-[11px] font-bold text-slate-600 space-y-1">
+          <div className="bg-slate-50 rounded-xl p-3 text-xs font-bold text-slate-600 space-y-1">
             <p>{fa(preview.recipients.length)} گیرنده از {fa(preview.segmentSize)} مشتری این بخش</p>
             {preview.excludedNoConsent > 0 && (
               <p className="text-amber-700">{fa(preview.excludedNoConsent)} نفر به دلیل نداشتن رضایت دریافت پیامک حذف شدند (قابل تنظیم در پرونده مشتری).</p>
@@ -781,7 +781,7 @@ function CampaignModal({ segments, counts, onClose, onSent }: { segments: Segmen
         {result && <p className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700">{result}</p>}
 
         <button onClick={send} disabled={sending || !preview || preview.recipients.length === 0 || !message.trim()}
-          className="w-full bg-[#0284c7] hover:bg-[#0369a1] disabled:opacity-50 text-white font-black text-xs py-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+          className="w-full bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
           <Send className="w-4 h-4" /> ارسال کمپین
         </button>
       </div>

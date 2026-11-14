@@ -157,7 +157,7 @@ export default function ArtistComparisonChart({
   return (
     <div className="flex flex-col items-center bg-slate-50/65 border border-slate-100 rounded-2xl p-4 shadow-xs">
       <div className="w-full text-center mb-1">
-        <span className="text-[10px] font-bold text-slate-400 bg-white border border-slate-100 px-3 py-1 rounded-full uppercase tracking-wider">
+        <span className="text-xs font-bold text-slate-400 bg-white border border-slate-100 px-3 py-1 rounded-full uppercase tracking-wider">
           تحلیل و ارزیابی شایستگی دوجانبه (D3 Engine)
         </span>
       </div>
@@ -193,7 +193,7 @@ export default function ArtistComparisonChart({
                 <text
                   x={cx + 3}
                   y={cy - r + 3}
-                  className="fill-slate-300 font-mono text-[8px] font-semibold"
+                  className="fill-slate-300 font-mono text-caption font-semibold"
                 >
                   {level}
                 </text>
@@ -296,7 +296,7 @@ export default function ArtistComparisonChart({
                   y={ty}
                   dy={dy}
                   textAnchor={textAnchor}
-                  className="fill-slate-700 text-[10px] font-extrabold"
+                  className="fill-slate-700 text-xs font-bold"
                 >
                   {m.axis}
                 </text>
@@ -306,7 +306,7 @@ export default function ArtistComparisonChart({
                   y={ty + (angle === Math.PI / 2 ? 22 : 12)}
                   dy={dy}
                   textAnchor={textAnchor}
-                  className="text-[9px] font-bold"
+                  className="text-caption font-bold"
                 >
                   <tspan fill="#0284c7">{m.displayValueA}</tspan>
                   <tspan fill="#64748b" dx="6"> | </tspan>
@@ -319,14 +319,14 @@ export default function ArtistComparisonChart({
       </div>
 
       {/* Legend */}
-      <div className="flex items-center justify-center gap-6 mt-2 border-t border-slate-150 pt-2.5 w-full max-w-sm">
+      <div className="flex items-center justify-center gap-6 mt-2 border-t border-slate-200 pt-2.5 w-full max-w-sm">
         <div className="flex items-center gap-1.5">
-          <span className="w-3.5 h-3.5 rounded-full bg-[#0284c7] inline-block" />
-          <span className="text-[11px] font-bold text-slate-800">{artistA.name}</span>
+          <span className="w-3.5 h-3.5 rounded-full bg-primary inline-block" />
+          <span className="text-xs font-bold text-slate-800">{artistA.name}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-3.5 h-3.5 rounded-full bg-[#0f172a] inline-block" />
-          <span className="text-[11px] font-bold text-slate-800">{artistB.name}</span>
+          <span className="text-xs font-bold text-slate-800">{artistB.name}</span>
         </div>
       </div>
     </div>

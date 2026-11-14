@@ -40,7 +40,7 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
 
           {/* Hiring Banner Requirement 5 */}
           {salonManager.openForHiring && (
-            <div className="absolute top-5 right-5 z-10 flex items-center gap-2 bg-emerald-500 text-white px-4 py-2 rounded-2xl text-xs font-black shadow-xl border border-emerald-300/40 animate-pulse">
+            <div className="absolute top-5 right-5 z-10 flex items-center gap-2 bg-emerald-500 text-white px-4 py-2 rounded-2xl text-xs font-bold shadow-xl border border-emerald-300/40 animate-pulse">
               <span className="w-2.5 h-2.5 rounded-full bg-white animate-ping" />
               <span>🟢 در حال جذب نیرو (We're Hiring - Join Our Team)</span>
             </div>
@@ -62,7 +62,7 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
             />
             <div className="text-white space-y-1 flex-1">
               <div className="flex items-center gap-2">
-                <span className="px-3 py-1 rounded-full bg-[#0284c7]/80 backdrop-blur-md text-white text-[11px] font-bold">
+                <span className="px-3 py-1 rounded-full bg-primary/80 backdrop-blur-md text-white text-xs font-bold">
                   مرکز زیبایی تایید شده
                 </span>
               </div>
@@ -81,7 +81,7 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
         <div className="p-6 sm:p-8 bg-gray-50/50 border-t border-gray-100 grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="space-y-2 md:col-span-2">
             <h2 className="text-base font-extrabold text-gray-900 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#0284c7]" />
+              <Sparkles className="w-4 h-4 text-primary" />
               <span>درباره سالن و امکانات</span>
             </h2>
             <p className="text-xs sm:text-sm text-gray-700 leading-relaxed font-normal">
@@ -91,11 +91,11 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
 
           {/* Social Media Links & Contact */}
           <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-xs space-y-3">
-            <h3 className="text-xs font-black text-gray-800 uppercase tracking-wider">راه‌های ارتباطی و شبکه‌ها</h3>
+            <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider">راه‌های ارتباطی و شبکه‌ها</h3>
             <div className="space-y-2 text-xs text-gray-600 font-medium">
               {salonManager.contactAllowed !== false && salonManager.phone && (
                 <div className="flex items-center gap-2.5">
-                  <Phone className="w-4 h-4 text-[#0284c7] shrink-0" />
+                  <Phone className="w-4 h-4 text-primary shrink-0" />
                   <span className="dir-ltr font-mono">{salonManager.phone}</span>
                 </div>
               )}
@@ -121,7 +121,7 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
         {/* Working Hours */}
         <div className="bg-white p-6 sm:p-7 rounded-3xl border border-gray-200/80 shadow-sm space-y-4">
           <h2 className="text-base font-extrabold text-gray-900 flex items-center gap-2">
-            <Clock className="w-5 h-5 text-[#0284c7]" />
+            <Clock className="w-5 h-5 text-primary" />
             <span>ساعات کاری سالن</span>
           </h2>
           <div className="space-y-3 pt-2 divide-y divide-gray-100">
@@ -132,7 +132,7 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
             ]).map((item, idx) => (
               <div key={idx} className="flex items-center justify-between pt-2.5 text-xs font-bold">
                 <span className="text-gray-700">{item.day}</span>
-                <span className="text-[#0284c7] bg-[#0284c7]/10 px-3 py-1 rounded-lg font-mono">
+                <span className="text-primary bg-primary/10 px-3 py-1 rounded-lg font-mono">
                   {item.hours}
                 </span>
               </div>
@@ -144,7 +144,7 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
         <div className="lg:col-span-2 bg-white p-6 sm:p-7 rounded-3xl border border-gray-200/80 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-extrabold text-gray-900 flex items-center gap-2">
-              <ImageIcon className="w-5 h-5 text-[#0284c7]" />
+              <ImageIcon className="w-5 h-5 text-primary" />
               <span>گالری تصاویر و محیط سالن</span>
             </h2>
             <span className="text-xs font-bold text-gray-400">
@@ -176,14 +176,14 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-100">
           <div>
             <h2 className="text-xl font-black text-gray-900 flex items-center gap-2.5">
-              <Users className="w-6 h-6 text-[#0284c7]" />
+              <Users className="w-6 h-6 text-primary" />
               <span>تیم آرتیست‌های متخصص سالن</span>
             </h2>
             <p className="text-xs text-gray-500 font-medium mt-1">
               برای مشاهده رزومه کامل، نمونه‌کارها و رزرو آنلاین نوبت، روی پروفایل آرتیست مورد نظر کلیک کنید.
             </p>
           </div>
-          <span className="px-4 py-1.5 rounded-full bg-gray-100 text-gray-700 text-xs font-extrabold self-start sm:self-auto">
+          <span className="px-4 py-1.5 rounded-full bg-gray-100 text-gray-700 text-xs font-bold self-start sm:self-auto">
             {salonArtists.length} آرتیست فعال
           </span>
         </div>
@@ -203,7 +203,7 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
                 <div
                   key={artist.id}
                   onClick={() => onSelectArtist(artist)}
-                  className="group bg-gray-50/70 hover:bg-white rounded-3xl border border-gray-200 hover:border-[#0284c7]/40 p-5 sm:p-6 shadow-xs hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col justify-between"
+                  className="group bg-gray-50/70 hover:bg-white rounded-3xl border border-gray-200 hover:border-primary/40 p-5 sm:p-6 shadow-xs hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col justify-between"
                 >
                   <div className="space-y-4">
                     {/* Header: Photo, Name, Specialty, Independent Rating */}
@@ -215,19 +215,19 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
                       />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
-                          <h3 className="text-base font-extrabold text-gray-900 truncate group-hover:text-[#0284c7] transition-colors">
+                          <h3 className="text-base font-extrabold text-gray-900 truncate group-hover:text-primary transition-colors">
                             {artist.name}
                           </h3>
                           {/* Independent Artist Rating */}
-                          <div className="flex items-center gap-1 bg-amber-50 text-amber-800 px-2.5 py-1 rounded-xl text-xs font-black border border-amber-200/60 shrink-0">
+                          <div className="flex items-center gap-1 bg-amber-50 text-amber-800 px-2.5 py-1 rounded-xl text-xs font-bold border border-amber-200/60 shrink-0">
                             <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                             <span>{artistRating}</span>
                           </div>
                         </div>
-                        <p className="text-xs font-bold text-[#0284c7] mt-1 truncate">
+                        <p className="text-xs font-bold text-primary mt-1 truncate">
                           {artist.title || "آرتیست ارشد زیبایی"}
                         </p>
-                        <div className="flex items-center gap-3 mt-2 text-[11px] text-gray-500 font-semibold">
+                        <div className="flex items-center gap-3 mt-2 text-xs text-gray-500 font-semibold">
                           <span className="flex items-center gap-1">
                             <Briefcase className="w-3.5 h-3.5 text-gray-400" />
                             <span>{artist.yearsOfExperience || 5} سال تجربه</span>
@@ -241,7 +241,7 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
                     {/* Services Preview */}
                     {artist.skills && artist.skills.length > 0 && (
                       <div className="space-y-1.5 pt-2 border-t border-gray-200/60">
-                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
+                        <span className="text-xs font-bold text-gray-400 uppercase tracking-wider block">
                           خدمات و تخصص‌ها:
                         </span>
                         <div className="flex flex-wrap gap-1.5">
@@ -260,7 +260,7 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
                     {/* Portfolio Preview Thumbnails Requirement 3 */}
                     {artist.portfolio && artist.portfolio.length > 0 && (
                       <div className="space-y-1.5 pt-2">
-                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
+                        <span className="text-xs font-bold text-gray-400 uppercase tracking-wider block">
                           نمونه کارهای آرتیست:
                         </span>
                         <div className="grid grid-cols-3 gap-2">
@@ -276,7 +276,7 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
 
                   {/* Action Button */}
                   <div className="mt-5 pt-3 border-t border-gray-200/60 flex items-center justify-end">
-                    <span className="text-xs font-extrabold text-[#0284c7] group-hover:translate-x-1 transition-transform flex items-center gap-1">
+                    <span className="text-xs font-bold text-primary group-hover:translate-x-1 transition-transform flex items-center gap-1">
                       <span>مشاهده رزومه و انتخاب خدمات آرتیست</span>
                       <ChevronLeft className="w-4 h-4" />
                     </span>

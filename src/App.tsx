@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { toPersianDigits, formatToman } from "./utils/shamsi";
 import { calculateEmployeeBalance } from "./utils/employeeBalance";
-import { FeedbackHost } from "./components/ui/feedback";
+import { FeedbackHost, toast } from "./components/ui/feedback";
 
 function safeLoadArray<T>(key: string, fallback: T[]): T[] {
   try {
@@ -78,7 +78,7 @@ export default function App() {
 
   const GuestViewPlaceholder = ({ title, description, icon: Icon }: { title: string, description: string, icon: any }) => (
     <div className="bg-white border border-slate-200/85 rounded-2xl p-8 md:p-12 text-center max-w-xl mx-auto my-8 space-y-6 shadow-xs animate-fade-in">
-      <div className="w-16 h-16 rounded-full bg-[#0284c7]/10 text-[#0284c7] flex items-center justify-center mx-auto shadow-inner">
+      <div className="w-16 h-16 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto shadow-inner">
         <Icon className="w-8 h-8" />
       </div>
       <div className="space-y-2">
@@ -90,7 +90,7 @@ export default function App() {
           setAuthActionWarning(`برای استفاده از این بخش ابتدا باید وارد حساب خود شوید.`);
           setIsAuthModalOpen(true);
         }}
-        className="bg-[#0284c7] hover:bg-[#0369a1] text-white font-black px-6 py-2.5 rounded-xl text-xs shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 mx-auto"
+        className="bg-primary hover:bg-primary-hover text-white font-bold px-6 py-2.5 rounded-xl text-xs shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 mx-auto"
       >
         <LogIn className="w-4 h-4" />
         ورود یا عضویت سریع
@@ -466,7 +466,7 @@ export default function App() {
 
   // 1. HEADER & GUEST REDIRECTS FOR GUEST USER STATE - RENDER RESPONSIVE INTERFACE DIRECTLY
   return (
-    <div className="min-h-screen bg-[#F7F5F0] flex flex-col font-sans selection:bg-[#0284c7]/25 text-slate-800 antialiased text-right" dir="rtl">
+    <div className="min-h-screen bg-[#F7F5F0] flex flex-col font-sans selection:bg-primary/25 text-slate-800 antialiased text-right" dir="rtl">
       
       {/* ========================================================= */}
       {/* RESPONSIVE HEADER (Unified Desktop & Mobile Header) */}
@@ -486,14 +486,14 @@ export default function App() {
             className="flex items-center gap-3 cursor-pointer hover:opacity-90 active:scale-[0.98] transition-all"
             title="بازگشت به صفحه اصلی"
           >
-            <div className="w-9 h-9 rounded-xl bg-[#0284c7] flex items-center justify-center shadow-md">
+            <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shadow-md">
               <Users className="w-5 h-5 text-white" />
             </div>
             <div>
               <h1 className="text-sm font-black text-slate-900 tracking-tight flex items-center gap-1.5">
-                لجندین <span className="text-[#0284c7] text-[9.5px] bg-[#0284c7]/10 px-2 py-0.5 rounded-md font-extrabold">شبکه بازار کار زیبایی</span>
+                لجندین <span className="text-primary text-caption bg-primary/10 px-2 py-0.5 rounded-md font-bold">شبکه بازار کار زیبایی</span>
               </h1>
-              <p className="text-[9px] text-slate-400 font-bold hidden sm:block mt-0.5">بزرگترین مجتمع فوق‌تخصصی اشتراک رزومه و استخدام آرتیست‌های زیبایی</p>
+              <p className="text-caption text-slate-400 font-bold hidden sm:block mt-0.5">بزرگترین مجتمع فوق‌تخصصی اشتراک رزومه و استخدام آرتیست‌های زیبایی</p>
             </div>
           </div>
 
@@ -504,11 +504,11 @@ export default function App() {
             {currentUser?.email === "fair.blizz@gmail.com" && (
               <button
                 onClick={handleResetData}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all cursor-pointer text-xs flex items-center gap-1 animate-pulse border border-[#0284c7]/25 bg-[#0284c7]/5"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all cursor-pointer text-xs flex items-center gap-1 animate-pulse border border-primary/25 bg-primary/5"
                 title="پاکسازی و بازنشانی به داده‌های اولیه (ویژه مدیر کل)"
               >
-                <RefreshCw className="w-3.5 h-3.5 text-[#0284c7]" />
-                <span className="hidden md:inline text-[9px] font-bold text-[#0284c7]">بازنشانی دیتابیس (مدیر کل)</span>
+                <RefreshCw className="w-3.5 h-3.5 text-primary" />
+                <span className="hidden md:inline text-caption font-bold text-primary">بازنشانی دیتابیس (مدیر کل)</span>
               </button>
             )}
 
@@ -518,7 +518,7 @@ export default function App() {
                   setAuthActionWarning(null);
                   setIsAuthModalOpen(true);
                 }}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-black shadow-md transition-all cursor-pointer active:scale-95"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-md transition-all cursor-pointer active:scale-95"
               >
                 <LogIn className="w-4 h-4" />
                 <span>ورود / عضویت</span>
@@ -536,8 +536,8 @@ export default function App() {
                     className="w-7 h-7 rounded-full object-cover border border-slate-200 cursor-pointer active:scale-95 transition-transform"
                   />
                   <div className="text-right hidden sm:block">
-                    <h4 className="text-[10.5px] font-black text-slate-800 leading-tight">{currentUser.name}</h4>
-                    <p className="text-[8.5px] text-[#0284c7] font-bold">
+                    <h4 className="text-xs font-bold text-slate-800 leading-tight">{currentUser.name}</h4>
+                    <p className="text-caption text-primary font-bold">
                       {currentUser.role === "manager" ? "مدیر سالن" : currentUser.role === "artist" ? "آرتیست زیبایی" : "مشتری عادی"}
                     </p>
                   </div>
@@ -545,7 +545,7 @@ export default function App() {
 
                 <button
                   onClick={handleLogout}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-150 bg-rose-50/50 hover:bg-rose-550/10 hover:border-rose-300 text-rose-700 text-[10.5px] font-black transition-all cursor-pointer active:scale-95"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50/50 hover:bg-rose-600/10 hover:border-rose-300 text-rose-700 text-xs font-bold transition-all cursor-pointer active:scale-95"
                   title="خروج از حساب کاربری"
                 >
                   <LogOut className="w-3.5 h-3.5" />
@@ -570,14 +570,14 @@ export default function App() {
                   onClick={() => setActiveTab("inbox")}
                   className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap relative cursor-pointer ${
                     activeTab === "inbox"
-                      ? "bg-[#0284c7]/10 text-[#0284c7]"
+                      ? "bg-primary/10 text-primary"
                       : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
                   }`}
                 >
                   <Inbox className="w-4 h-4" />
                   رزرو و نوبت‌های من
                   {pendingCount > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[8.5px] w-4.5 h-4.5 rounded-full flex items-center justify-center font-bold">
+                    <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-caption w-4.5 h-4.5 rounded-full flex items-center justify-center font-bold">
                       {toPersianDigits(pendingCount)}
                     </span>
                   )}
@@ -587,11 +587,11 @@ export default function App() {
                   onClick={() => setActiveTab("finance")}
                   className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                     activeTab === "finance"
-                      ? "bg-[#0284c7]/10 text-[#0284c7]"
+                      ? "bg-primary/10 text-primary"
                       : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
                   }`}
                 >
-                  <DollarSign className="w-4 h-4 text-[#0284c7]" />
+                  <DollarSign className="w-4 h-4 text-primary" />
                   حسابداری من
                 </button>
 
@@ -599,11 +599,11 @@ export default function App() {
                   onClick={() => setActiveTab("discount")}
                   className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap relative cursor-pointer ${
                     activeTab === "discount"
-                      ? "bg-[#0284c7]/10 text-[#0284c7]"
+                      ? "bg-primary/10 text-primary"
                       : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
                   }`}
                 >
-                  <Percent className="w-4 h-4 text-[#0284c7]" />
+                  <Percent className="w-4 h-4 text-primary" />
                   خدمات تخفیف‌دار
                 </button>
 
@@ -611,7 +611,7 @@ export default function App() {
                   onClick={() => setActiveTab("feed")}
                   className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                     activeTab === "feed"
-                      ? "bg-[#0284c7]/10 text-[#0284c7]"
+                      ? "bg-primary/10 text-primary"
                       : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
                   }`}
                 >
@@ -623,11 +623,11 @@ export default function App() {
                   onClick={() => setActiveTab("assistant")}
                   className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                     activeTab === "assistant"
-                      ? "bg-[#0284c7]/10 text-[#0284c7]"
+                      ? "bg-primary/10 text-primary"
                       : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
                   }`}
                 >
-                  <Sparkles className="w-4 h-4 text-[#0284c7]" />
+                  <Sparkles className="w-4 h-4 text-primary" />
                   دستیار هوشمند
                 </button>
 
@@ -638,7 +638,7 @@ export default function App() {
                   }}
                   className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                     activeTab === "profile" && profileUser.id === effectiveUser.id
-                      ? "bg-[#0284c7]/10 text-[#0284c7]"
+                      ? "bg-primary/10 text-primary"
                       : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
                   }`}
                 >
@@ -652,7 +652,7 @@ export default function App() {
                   onClick={() => setActiveTab("feed")}
                   className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                     activeTab === "feed"
-                      ? "bg-[#0284c7]/10 text-[#0284c7]"
+                      ? "bg-primary/10 text-primary"
                       : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
                   }`}
                 >
@@ -665,7 +665,7 @@ export default function App() {
                     onClick={() => setActiveTab("hiring")}
                     className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       activeTab === "hiring"
-                        ? "bg-[#0284c7]/10 text-[#0284c7]"
+                        ? "bg-primary/10 text-primary"
                         : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
                     }`}
                   >
@@ -679,7 +679,7 @@ export default function App() {
                     onClick={() => setActiveTab("community")}
                     className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       activeTab === "community"
-                        ? "bg-[#0284c7]/10 text-[#0284c7]"
+                        ? "bg-primary/10 text-primary"
                         : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
                     }`}
                   >
@@ -691,7 +691,7 @@ export default function App() {
                     onClick={() => setActiveTab("leaderboard")}
                     className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       activeTab === "leaderboard"
-                        ? "bg-[#0284c7]/10 text-[#0284c7]"
+                        ? "bg-primary/10 text-primary"
                         : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
                     }`}
                   >
@@ -704,11 +704,11 @@ export default function App() {
                   onClick={() => setActiveTab("assistant")}
                   className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                     activeTab === "assistant"
-                      ? "bg-[#0284c7]/10 text-[#0284c7]"
+                      ? "bg-primary/10 text-primary"
                       : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
                   }`}
                 >
-                  <Sparkles className="w-4 h-4 text-[#0284c7]" />
+                  <Sparkles className="w-4 h-4 text-primary" />
                   دستیار هوشمند لجندین
                 </button>
 
@@ -717,14 +717,14 @@ export default function App() {
                     onClick={() => setActiveTab("inbox")}
                     className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap relative cursor-pointer ${
                       activeTab === "inbox"
-                        ? "bg-[#0284c7]/10 text-[#0284c7]"
+                        ? "bg-primary/10 text-primary"
                         : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
                     }`}
                   >
                     <Inbox className="w-4 h-4" />
                     صندوق درخواست‌ها
                     {pendingCount > 0 && (
-                      <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[8.5px] w-4.5 h-4.5 rounded-full flex items-center justify-center font-bold">
+                      <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-caption w-4.5 h-4.5 rounded-full flex items-center justify-center font-bold">
                         {toPersianDigits(pendingCount)}
                       </span>
                     )}
@@ -735,11 +735,11 @@ export default function App() {
                   onClick={() => setActiveTab("discount")}
                   className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap relative cursor-pointer ${
                     activeTab === "discount"
-                      ? "bg-[#0284c7]/10 text-[#0284c7]"
+                      ? "bg-primary/10 text-primary"
                       : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
                   }`}
                 >
-                  <Percent className="w-4 h-4 text-[#0284c7]" />
+                  <Percent className="w-4 h-4 text-primary" />
                   خدمات تخفیف‌دار (Discount)
                 </button>
 
@@ -748,11 +748,11 @@ export default function App() {
                     onClick={() => setActiveTab("staff")}
                     className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       activeTab === "staff"
-                        ? "bg-[#0284c7]/10 text-[#0284c7]"
+                        ? "bg-primary/10 text-primary"
                         : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
                     }`}
                   >
-                    <Users className="w-4 h-4 text-[#0284c7]" />
+                    <Users className="w-4 h-4 text-primary" />
                     مدیریت پرسنل (Staff)
                   </button>
                 )}
@@ -762,11 +762,11 @@ export default function App() {
                     onClick={() => setActiveTab("finance")}
                     className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       activeTab === "finance"
-                        ? "bg-[#0284c7]/10 text-[#0284c7]"
+                        ? "bg-primary/10 text-primary"
                         : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
                     }`}
                   >
-                    <DollarSign className="w-4 h-4 text-[#0284c7]" />
+                    <DollarSign className="w-4 h-4 text-primary" />
                     بخش مالی (حسابداری)
                   </button>
                 )}
@@ -776,11 +776,11 @@ export default function App() {
                     onClick={() => setActiveTab("crm")}
                     className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       activeTab === "crm"
-                        ? "bg-[#0284c7]/10 text-[#0284c7]"
+                        ? "bg-primary/10 text-primary"
                         : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
                     }`}
                   >
-                    <HeartHandshake className="w-4 h-4 text-[#0284c7]" />
+                    <HeartHandshake className="w-4 h-4 text-primary" />
                     باشگاه مشتریان (CRM)
                   </button>
                 )}
@@ -797,7 +797,7 @@ export default function App() {
                   }}
                   className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                     activeTab === "profile" && profileUser.id === effectiveUser.id
-                      ? "bg-[#0284c7]/10 text-[#0284c7]"
+                      ? "bg-primary/10 text-primary"
                       : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
                   }`}
                 >
@@ -836,23 +836,23 @@ export default function App() {
         {activeTab === "feed" && isGuest && (
           <div className="mb-4 sm:mb-5 relative overflow-hidden bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950/40 border border-slate-800/80 rounded-xl sm:rounded-2xl p-3.5 sm:p-5 text-white shadow-md flex items-center justify-between gap-4 animate-fade-in">
             {/* Background absolute decor circles */}
-            <div className="absolute top-0 right-0 w-36 h-36 bg-[#0284c7]/10 rounded-full blur-2xl pointer-events-none" />
+            <div className="absolute top-0 right-0 w-36 h-36 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
             <div className="absolute bottom-0 left-0 w-48 h-48 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none" />
             
             <div className="space-y-1.5 relative z-10 w-full text-right" dir="rtl">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#0284c7]/20 text-sky-300 border border-[#0284c7]/30 rounded-full text-[8.5px] font-black tracking-wider">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-primary/20 text-sky-300 border border-primary/30 rounded-full text-caption font-bold tracking-wider">
                   <Sparkles className="w-2.5 h-2.5 text-amber-400" />
                   جامعه فوق‌تخصصی لجندین
                 </span>
-                <span className="text-[9.5px] text-slate-400 font-medium hidden sm:inline">• اولین پلتفرم یکپارچه صنعت زیبایی ایران</span>
+                <span className="text-caption text-slate-400 font-medium hidden sm:inline">• اولین پلتفرم یکپارچه صنعت زیبایی ایران</span>
               </div>
               
-              <h2 className="text-[11px] sm:text-xs md:text-sm font-black text-white leading-tight">
+              <h2 className="text-xs sm:text-xs md:text-sm font-bold text-white leading-tight">
                 آینده شغلی خود در صنعت زیبایی را با <span className="text-emerald-400">لجندین</span> رقم بزنید!
               </h2>
               
-              <p className="text-[9.5px] sm:text-[10.5px] md:text-xs text-slate-300 leading-relaxed font-medium">
+              <p className="text-caption sm:text-xs md:text-xs text-slate-300 leading-relaxed font-medium">
                 بزرگترین پلتفرم آرتیست‌ها و سالن‌های زیبایی کشور. رزومه هوشمند آنلاین بسازید، نمونه‌کارهای خود را متمایز کنید و به آسانی قراردادهای همکاری منعقد کنید.
               </p>
             </div>
@@ -866,17 +866,17 @@ export default function App() {
             
             {isGuest ? (
               <div className="bg-gradient-to-br from-white to-slate-50 border border-slate-200/80 rounded-2xl p-5 shadow-xs text-center space-y-4">
-                <div className="w-12 h-12 rounded-xl bg-[#0284c7]/10 flex items-center justify-center mx-auto text-[#0284c7]">
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mx-auto text-primary">
                   <Sparkles className="w-6 h-6 animate-pulse" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-xs font-black text-slate-800">خوش آمدید به لجندین</h3>
-                  <p className="text-[9.5px] text-[#0284c7] font-extrabold leading-normal">شبکه اشتراک رزومه و استخدام آرتیست‌های زیبایی</p>
+                  <h3 className="text-xs font-bold text-slate-800">خوش آمدید به لجندین</h3>
+                  <p className="text-caption text-primary font-bold leading-normal">شبکه اشتراک رزومه و استخدام آرتیست‌های زیبایی</p>
                 </div>
-                <p className="text-[10px] text-slate-500 font-bold leading-relaxed">برای ثبت پیشنهادهای کاریابی، ثبت نوبت و انتشار رزومه شخصی به ما بپیوندید.</p>
+                <p className="text-xs text-slate-500 font-bold leading-relaxed">برای ثبت پیشنهادهای کاریابی، ثبت نوبت و انتشار رزومه شخصی به ما بپیوندید.</p>
                 <button
                   onClick={() => setIsAuthModalOpen(true)}
-                  className="w-full py-2.5 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-[11px] font-black shadow-md transition-all cursor-pointer active:scale-95"
+                  className="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-md transition-all cursor-pointer active:scale-95"
                 >
                   ورود / عضویت سریع
                 </button>
@@ -884,7 +884,7 @@ export default function App() {
             ) : (
               /* Short Profile Widget */
               <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-xs">
-                <div className="h-16 bg-[#0284c7]/20 relative">
+                <div className="h-16 bg-primary/20 relative">
                   {currentUser && currentUser.coverImage && (
                     <img src={currentUser.coverImage} alt="Cover" className="w-full h-full object-cover opacity-30" />
                   )}
@@ -903,27 +903,27 @@ export default function App() {
                     }}
                   />
                   
-                  <h3 className="text-sm font-black text-slate-900 hover:text-[#0284c7] cursor-pointer" onClick={() => {
+                  <h3 className="text-sm font-black text-slate-900 hover:text-primary cursor-pointer" onClick={() => {
                     if (currentUser) {
                       setProfileUser(currentUser);
                       setActiveTab("profile");
                     }
                   }}>{currentUser?.name}</h3>
-                  <p className="text-[9.5px] text-slate-400 font-bold mt-0.5">{currentUser?.title}</p>
-                  <p className="text-[10px] text-slate-500 mt-1 flex items-center justify-center gap-1 font-bold">
-                    <MapPin className="w-3 h-3 text-[#0284c7]" />
+                  <p className="text-caption text-slate-400 font-bold mt-0.5">{currentUser?.title}</p>
+                  <p className="text-xs text-slate-500 mt-1 flex items-center justify-center gap-1 font-bold">
+                    <MapPin className="w-3 h-3 text-primary" />
                     {currentUser?.city}
                   </p>
 
                   <div className="w-full border-t border-slate-100 mt-4 pt-3.5 space-y-2 text-right text-xs">
-                    <div className="flex justify-between items-center text-[10px] text-slate-400 font-bold">
+                    <div className="flex justify-between items-center text-xs text-slate-400 font-bold">
                       <span>درخواست‌های معلق:</span>
-                      <span className="text-[#0284c7]">{toPersianDigits(pendingCount)} مورد</span>
+                      <span className="text-primary">{toPersianDigits(pendingCount)} مورد</span>
                     </div>
                     
                     {currentUser && currentUser.role === "artist" && artistBalance ? (
                       <>
-                        <div className="flex justify-between items-center text-[10px] text-slate-400 font-bold">
+                        <div className="flex justify-between items-center text-xs text-slate-400 font-bold">
                           <span>امتیاز رضایت مشتری:</span>
                           <span className="text-amber-600 flex items-center gap-0.5 font-bold">
                             <Star className="w-3 h-3 fill-amber-400 stroke-amber-400" />
@@ -932,15 +932,15 @@ export default function App() {
                         </div>
                         
                         <div className="border-t border-dashed border-slate-100 my-2 pt-2 space-y-1.5">
-                          <div className="flex justify-between items-center text-[9.5px] font-bold">
+                          <div className="flex justify-between items-center text-caption font-bold">
                             <span className="text-slate-400">کل کارکرد من:</span>
                             <span className="text-slate-700">{toPersianDigits(artistBalance.totalGeneratedIncome.toLocaleString())} ت</span>
                           </div>
-                          <div className="flex justify-between items-center text-[9.5px] font-bold">
+                          <div className="flex justify-between items-center text-caption font-bold">
                             <span className="text-slate-400">دریافتی کل:</span>
                             <span className="text-slate-700">{toPersianDigits(artistBalance.totalPaidOut.toLocaleString())} ت</span>
                           </div>
-                          <div className="flex justify-between items-center text-[9.5px] font-black">
+                          <div className="flex justify-between items-center text-caption font-bold">
                             <span className="text-slate-400">مانده معین من:</span>
                             <span className={artistBalance.netBalance > 0 ? "text-emerald-600 font-black" : artistBalance.netBalance < 0 ? "text-rose-500 font-black" : "text-slate-500 font-black"}>
                               {artistBalance.netBalance > 0 
@@ -953,7 +953,7 @@ export default function App() {
                         </div>
                       </>
                     ) : currentUser && currentUser.role === "artist" && currentUser.rating && (
-                      <div className="flex justify-between items-center text-[10px] text-slate-400 font-bold">
+                      <div className="flex justify-between items-center text-xs text-slate-400 font-bold">
                         <span>امتیاز رضایت مشتری:</span>
                         <span className="text-amber-600 flex items-center gap-0.5 font-bold">
                           <Star className="w-3 h-3 fill-amber-400 stroke-amber-400" />
@@ -964,8 +964,8 @@ export default function App() {
 
                     {currentUser && currentUser.role === "manager" && currentUser.salonName && (
                       <div className="bg-slate-50 rounded-lg p-2 mt-2 border border-slate-100">
-                        <p className="text-[8.5px] text-[#0284c7] font-black">مدیر فنی مجموعه:</p>
-                        <p className="text-[9.5px] text-slate-700 font-bold truncate mt-0.5">{currentUser.salonName}</p>
+                        <p className="text-caption text-primary font-bold">مدیر فنی مجموعه:</p>
+                        <p className="text-caption text-slate-700 font-bold truncate mt-0.5">{currentUser.salonName}</p>
                       </div>
                     )}
                   </div>
@@ -974,21 +974,21 @@ export default function App() {
             )}
 
             {/* AI Assistant Promo Sidebar Card */}
-            <div className="bg-gradient-to-br from-emerald-500/5 via-white to-slate-50/50 border border-[#0284c7]/20 rounded-2xl p-4.5 shadow-xs text-right space-y-3">
+            <div className="bg-gradient-to-br from-emerald-500/5 via-white to-slate-50/50 border border-primary/20 rounded-2xl p-4.5 shadow-xs text-right space-y-3">
               <div className="flex items-center gap-2">
-                <span className="p-1.5 bg-[#0284c7]/10 rounded-lg text-[#0284c7]">
+                <span className="p-1.5 bg-primary/10 rounded-lg text-primary">
                   <Sparkles className="w-4 h-4 animate-pulse" />
                 </span>
-                <span className="text-[10.5px] font-black text-[#0369a1]">دستیار هوشمند لجندین</span>
+                <span className="text-xs font-bold text-primary-hover">دستیار هوشمند لجندین</span>
               </div>
-              <p className="text-[9.5px] text-slate-500 leading-relaxed font-semibold">
+              <p className="text-caption text-slate-500 leading-relaxed font-semibold">
                 {currentUser?.role === "manager" 
                   ? "تحلیل خودکار نوبت‌ها، لود کاری آرتیست‌ها و برآورد زنده سود مالی کل سالن!"
                   : "به دنبال مدل خاص ناخن زیر ۲ میلیون تومان هستید؟ بهترین آرتیست‌ها و ترندها را بیابید!"}
               </p>
               <button
                 onClick={() => setActiveTab("assistant")}
-                className="w-full py-2 bg-[#0284c7] hover:bg-[#0369a1] text-white text-[9.5px] font-black rounded-lg transition-all active:scale-95 cursor-pointer shadow-3xs"
+                className="w-full py-2 bg-primary hover:bg-primary-hover text-white text-caption font-bold rounded-lg transition-all active:scale-95 cursor-pointer shadow-3xs"
               >
                 شروع گفتگو با مشاور AI ⚡
               </button>
@@ -996,7 +996,7 @@ export default function App() {
 
             {/* Quick Community Stats Widget */}
             <div className="bg-white border border-slate-200/80 rounded-2xl p-4.5 shadow-xs space-y-3.5">
-              <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wider">جامعه آماری بازار کار</h4>
+              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">جامعه آماری بازار کار</h4>
               
               <div className="space-y-2.5 text-xs text-slate-600 font-bold">
                 <div className="flex justify-between">
@@ -1086,10 +1086,10 @@ export default function App() {
                       onClick={() => {
                         if (currentUser) {
                           handleUpdateCurrentUser({ ...currentUser, isVip: true });
-                          alert("تبریک! حساب شما به سطح VIP ارتقا یافت و دسترسی به بخش استخدام فعال شد! ✨");
+                          toast("تبریک! حساب شما به سطح VIP ارتقا یافت و دسترسی به بخش استخدام فعال شد! ✨");
                         }
                       }}
-                      className="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-black px-6 py-3 rounded-xl text-xs shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+                      className="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-bold px-6 py-3 rounded-xl text-xs shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
                     >
                       <Sparkles className="w-4 h-4" />
                       خرید اشتراک ماهانه VIP و فعال‌سازی
@@ -1126,12 +1126,12 @@ export default function App() {
 
             {activeTab === "assistant" && (
               currentUser?.role === "client" && !currentUser?.isVip ? (
-                <div className="bg-gradient-to-br from-slate-900 via-slate-950 to-[#1e2418] border border-amber-500/30 rounded-3xl p-10 text-center max-w-xl mx-auto my-8 space-y-6 shadow-xl animate-fade-in text-white">
+                <div className="bg-gradient-to-br from-slate-900 via-slate-950 to-[#0f172a] border border-amber-500/30 rounded-3xl p-10 text-center max-w-xl mx-auto my-8 space-y-6 shadow-xl animate-fade-in text-white">
                   <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-400 text-slate-950 flex items-center justify-center mx-auto shadow-lg">
                     <Sparkles className="w-8 h-8 animate-pulse" />
                   </div>
                   <div className="space-y-2">
-                    <span className="bg-amber-400/10 text-amber-300 border border-amber-400/30 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
+                    <span className="bg-amber-400/10 text-amber-300 border border-amber-400/30 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
                       پرمیوم لجندین (VIP Only)
                     </span>
                     <h3 className="text-base font-black text-white mt-2">محدودسازی مشاور هوشمند (AI Agent)</h3>
@@ -1143,10 +1143,10 @@ export default function App() {
                     onClick={() => {
                       if (currentUser) {
                         handleUpdateCurrentUser({ ...currentUser, isVip: true });
-                        alert("تبریک! حساب کاربری شما به سطح VIP ارتقا یافت و دسترسی به مشاور هوشمند AI بلافاصله باز شد! ✨");
+                        toast("تبریک! حساب کاربری شما به سطح VIP ارتقا یافت و دسترسی به مشاور هوشمند AI بلافاصله باز شد! ✨");
                       }
                     }}
-                    className="w-full sm:w-auto bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-black px-8 py-3.5 rounded-xl text-xs shadow-lg shadow-amber-500/20 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2 mx-auto"
+                    className="w-full sm:w-auto bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-bold px-8 py-3.5 rounded-xl text-xs shadow-lg shadow-amber-500/20 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2 mx-auto"
                   >
                     <Sparkles className="w-4 h-4 text-slate-950" />
                     خرید اشتراک ماهانه VIP (ارتقای فوری)
@@ -1183,10 +1183,10 @@ export default function App() {
                     onClick={() => {
                       if (currentUser) {
                         handleUpdateCurrentUser({ ...currentUser, isVip: true });
-                        alert("تبریک! حساب کاربری شما به سطح VIP ارتقا یافت و دسترسی به صندوق پیام‌ها فعال شد! ✨");
+                        toast("تبریک! حساب کاربری شما به سطح VIP ارتقا یافت و دسترسی به صندوق پیام‌ها فعال شد! ✨");
                       }
                     }}
-                    className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black px-6 py-3 rounded-xl text-xs shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 mx-auto"
+                    className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-6 py-3 rounded-xl text-xs shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 mx-auto"
                   >
                     <Sparkles className="w-4 h-4" />
                     ارتقا به VIP جهت بازگشایی فوری
@@ -1219,10 +1219,10 @@ export default function App() {
                   setProfileUser(artist);
                   setActiveTab("profile");
                 }}
-                triggerToast={(msg) => alert(msg)}
+                triggerToast={(msg) => toast(msg)}
                 onClaim={async (slotId) => {
                   if (isGuest) {
-                    alert("برای رزرو نوبت تخفیف‌دار ابتدا وارد حساب کاربری خود شوید.");
+                    toast("برای رزرو نوبت تخفیف‌دار ابتدا وارد حساب کاربری خود شوید.");
                     return;
                   }
                   // One request: the server claims the slot and books it together,
@@ -1230,10 +1230,10 @@ export default function App() {
                   try {
                     await serverAction(`/api/discounted-slots/${encodeURIComponent(slotId)}/claim`);
                   } catch (err) {
-                    alert((err as Error).message);
+                    toast((err as Error).message);
                     return;
                   }
-                  alert("درخواست رزرو نوبت تخفیف‌دار با موفقیت ثبت شد و برای تایید به متخصص مربوطه ارسال گردید.");
+                  toast("درخواست رزرو نوبت تخفیف‌دار با موفقیت ثبت شد و برای تایید به متخصص مربوطه ارسال گردید.");
                 }}
               />
             )}
@@ -1339,13 +1339,13 @@ export default function App() {
               <button
                 onClick={() => setActiveTab("inbox")}
                 className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all relative cursor-pointer ${
-                  activeTab === "inbox" ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
+                  activeTab === "inbox" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
                 }`}
               >
                 <Inbox className="w-5 h-5" />
-                <span className="text-[8px] font-black">نوبت‌ها</span>
+                <span className="text-caption font-bold">نوبت‌ها</span>
                 {pendingCount > 0 && (
-                  <span className="absolute top-0.5 right-2 bg-rose-500 text-white text-[8px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
+                  <span className="absolute top-0.5 right-2 bg-rose-500 text-white text-caption w-4 h-4 rounded-full flex items-center justify-center font-bold">
                     {toPersianDigits(pendingCount)}
                   </span>
                 )}
@@ -1355,44 +1355,44 @@ export default function App() {
               <button
                 onClick={() => setActiveTab("finance")}
                 className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all relative cursor-pointer ${
-                  activeTab === "finance" ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
+                  activeTab === "finance" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
                 }`}
               >
-                <DollarSign className="w-5 h-5 text-[#0284c7]" />
-                <span className="text-[8px] font-black">حسابداری</span>
+                <DollarSign className="w-5 h-5 text-primary" />
+                <span className="text-caption font-bold">حسابداری</span>
               </button>
 
               {/* 3. Discount (خدمات تخفیف‌دار) */}
               <button
                 onClick={() => setActiveTab("discount")}
                 className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all relative cursor-pointer ${
-                  activeTab === "discount" ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
+                  activeTab === "discount" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
                 }`}
               >
                 <Percent className="w-5 h-5" />
-                <span className="text-[8px] font-black">تخفیف</span>
+                <span className="text-caption font-bold">تخفیف</span>
               </button>
 
               {/* 4. Home Feed (انجمن و برترین‌ها) */}
               <button
                 onClick={() => setActiveTab("feed")}
                 className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
-                  activeTab === "feed" ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
+                  activeTab === "feed" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
                 }`}
               >
                 <MessageSquare className="w-5 h-5" />
-                <span className="text-[8px] font-black">انجمن</span>
+                <span className="text-caption font-bold">انجمن</span>
               </button>
 
               {/* 5. AI Assistant (دستیار هوشمند) */}
               <button
                 onClick={() => setActiveTab("assistant")}
                 className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
-                  activeTab === "assistant" ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
+                  activeTab === "assistant" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
                 }`}
               >
-                <Sparkles className="w-5 h-5 text-[#0284c7]" />
-                <span className="text-[8px] font-black">دستیار</span>
+                <Sparkles className="w-5 h-5 text-primary" />
+                <span className="text-caption font-bold">دستیار</span>
               </button>
 
               {/* 6. Profile (پروفایل من) */}
@@ -1402,11 +1402,11 @@ export default function App() {
                   setActiveTab("profile");
                 }}
                 className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
-                  activeTab === "profile" && profileUser.id === effectiveUser.id ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
+                  activeTab === "profile" && profileUser.id === effectiveUser.id ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
                 }`}
               >
                 <UserCircle className="w-5 h-5" />
-                <span className="text-[8px] font-black">پروفایل</span>
+                <span className="text-caption font-bold">پروفایل</span>
               </button>
             </>
           ) : (
@@ -1414,22 +1414,22 @@ export default function App() {
               <button
                 onClick={() => setActiveTab("feed")}
                 className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
-                  activeTab === "feed" ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
+                  activeTab === "feed" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
                 }`}
               >
                 <MessageSquare className="w-5 h-5" />
-                <span className="text-[8px] font-black">{currentUser?.role === "client" ? "سالن‌ها" : "انجمن زیبایی"}</span>
+                <span className="text-caption font-bold">{currentUser?.role === "client" ? "سالن‌ها" : "انجمن زیبایی"}</span>
               </button>
 
               {(currentUser?.role !== "client" || currentUser?.isVip) && (
                 <button
                   onClick={() => setActiveTab("hiring")}
                   className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
-                    activeTab === "hiring" ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
+                    activeTab === "hiring" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
                   }`}
                 >
                   <Search className="w-5 h-5" />
-                  <span className="text-[8px] font-black">استخدام</span>
+                  <span className="text-caption font-bold">استخدام</span>
                 </button>
               )}
 
@@ -1437,45 +1437,45 @@ export default function App() {
                 <button
                   onClick={() => setActiveTab("community")}
                   className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
-                    activeTab === "community" ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
+                    activeTab === "community" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
                   }`}
                 >
                   <MessageSquare className="w-5 h-5" />
-                  <span className="text-[8px] font-black">انجمن</span>
+                  <span className="text-caption font-bold">انجمن</span>
                 </button>
               ) : (
                 <button
                   onClick={() => setActiveTab("leaderboard")}
                   className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
-                    activeTab === "leaderboard" ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
+                    activeTab === "leaderboard" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
                   }`}
                 >
                   <Award className="w-5 h-5" />
-                  <span className="text-[8px] font-black">برترین‌ها</span>
+                  <span className="text-caption font-bold">برترین‌ها</span>
                 </button>
               )}
 
               <button
                 onClick={() => setActiveTab("assistant")}
                 className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
-                  activeTab === "assistant" ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
+                  activeTab === "assistant" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
                 }`}
               >
-                <Sparkles className="w-5 h-5 text-[#0284c7]" />
-                <span className="text-[8px] font-black">دستیار</span>
+                <Sparkles className="w-5 h-5 text-primary" />
+                <span className="text-caption font-bold">دستیار</span>
               </button>
 
               {currentUser?.role !== "manager" && (currentUser?.role !== "client" || currentUser?.isLoyalClient || currentUser?.isVip) && (
                 <button
                   onClick={() => setActiveTab("inbox")}
                   className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all relative cursor-pointer ${
-                    activeTab === "inbox" ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
+                    activeTab === "inbox" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
                   }`}
                 >
                   <Inbox className="w-5 h-5" />
-                  <span className="text-[8px] font-black">صندوق</span>
+                  <span className="text-caption font-bold">صندوق</span>
                   {pendingCount > 0 && (
-                    <span className="absolute top-0.5 right-2 bg-rose-500 text-white text-[8px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
+                    <span className="absolute top-0.5 right-2 bg-rose-500 text-white text-caption w-4 h-4 rounded-full flex items-center justify-center font-bold">
                       {toPersianDigits(pendingCount)}
                     </span>
                   )}
@@ -1486,11 +1486,11 @@ export default function App() {
                 <button
                   onClick={() => setActiveTab("discount")}
                   className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all relative cursor-pointer ${
-                    activeTab === "discount" ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
+                    activeTab === "discount" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
                   }`}
                 >
                   <Percent className="w-5 h-5" />
-                  <span className="text-[8px] font-black">تخفیف</span>
+                  <span className="text-caption font-bold">تخفیف</span>
                 </button>
               )}
 
@@ -1498,11 +1498,11 @@ export default function App() {
                 <button
                   onClick={() => setActiveTab("staff")}
                   className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all relative cursor-pointer ${
-                    activeTab === "staff" ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
+                    activeTab === "staff" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
                   }`}
                 >
-                  <Users className="w-5 h-5 text-[#0284c7]" />
-                  <span className="text-[8px] font-black">پرسنل</span>
+                  <Users className="w-5 h-5 text-primary" />
+                  <span className="text-caption font-bold">پرسنل</span>
                 </button>
               )}
 
@@ -1510,11 +1510,11 @@ export default function App() {
                 <button
                   onClick={() => setActiveTab("finance")}
                   className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all relative cursor-pointer ${
-                    activeTab === "finance" ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
+                    activeTab === "finance" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
                   }`}
                 >
-                  <DollarSign className="w-5 h-5 text-[#0284c7]" />
-                  <span className="text-[8px] font-black">بخش مالی</span>
+                  <DollarSign className="w-5 h-5 text-primary" />
+                  <span className="text-caption font-bold">بخش مالی</span>
                 </button>
               )}
 
@@ -1522,11 +1522,11 @@ export default function App() {
                 <button
                   onClick={() => setActiveTab("crm")}
                   className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all relative cursor-pointer ${
-                    activeTab === "crm" ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
+                    activeTab === "crm" ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
                   }`}
                 >
-                  <HeartHandshake className="w-5 h-5 text-[#0284c7]" />
-                  <span className="text-[8px] font-black">مشتریان</span>
+                  <HeartHandshake className="w-5 h-5 text-primary" />
+                  <span className="text-caption font-bold">مشتریان</span>
                 </button>
               )}
 
@@ -1541,11 +1541,11 @@ export default function App() {
                   }
                 }}
                 className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
-                  activeTab === "profile" && profileUser.id === effectiveUser.id ? "text-[#0284c7] font-black scale-105" : "text-slate-400 hover:text-slate-700"
+                  activeTab === "profile" && profileUser.id === effectiveUser.id ? "text-primary font-black scale-105" : "text-slate-400 hover:text-slate-700"
                 }`}
               >
                 <UserCircle className="w-5 h-5" />
-                <span className="text-[8px] font-black">پروفایل من</span>
+                <span className="text-caption font-bold">پروفایل من</span>
               </button>
             </>
           )}
@@ -1562,14 +1562,14 @@ export default function App() {
             {/* Modal Header */}
             <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
               <div className="space-y-0.5 text-right">
-                <h3 className="text-xs font-black text-slate-800">ورود و عضویت در لجندین</h3>
+                <h3 className="text-xs font-bold text-slate-800">ورود و عضویت در لجندین</h3>
                 {authActionWarning ? (
-                  <p className="text-[10px] text-amber-600 font-extrabold flex items-center gap-1 mt-1 justify-end">
+                  <p className="text-xs text-amber-600 font-bold flex items-center gap-1 mt-1 justify-end">
                     <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                     {authActionWarning}
                   </p>
                 ) : (
-                  <p className="text-[10.5px] text-slate-400 font-bold mt-1">برای دسترسی به تمام امکانات وارد حساب خود شوید.</p>
+                  <p className="text-xs text-slate-400 font-bold mt-1">برای دسترسی به تمام امکانات وارد حساب خود شوید.</p>
                 )}
               </div>
               <button
@@ -1610,10 +1610,10 @@ export default function App() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-xs animate-fade-in text-right" dir="rtl">
           <div className="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl border border-slate-100 p-6 space-y-5 animate-scale-up">
             <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${appConfirm.isDanger ? 'bg-rose-50 text-rose-600' : 'bg-[#0284c7]/10 text-[#0284c7]'}`}>
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${appConfirm.isDanger ? 'bg-rose-50 text-rose-600' : 'bg-primary/10 text-primary'}`}>
                 <AlertTriangle className="w-5 h-5" />
               </div>
-              <h3 className="text-xs font-black text-slate-800">{appConfirm.title}</h3>
+              <h3 className="text-xs font-bold text-slate-800">{appConfirm.title}</h3>
             </div>
             
             <p className="text-xs text-slate-600 leading-relaxed font-medium">
@@ -1623,17 +1623,17 @@ export default function App() {
             <div className="flex gap-3 pt-2">
               <button
                 onClick={appConfirm.onConfirm}
-                className={`flex-1 py-2.5 rounded-xl text-[11px] font-black transition-all cursor-pointer shadow-sm active:scale-95 ${
+                className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm active:scale-95 ${
                   appConfirm.isDanger 
                     ? 'bg-rose-600 hover:bg-rose-700 text-white' 
-                    : 'bg-[#0284c7] hover:bg-[#0369a1] text-white'
+                    : 'bg-primary hover:bg-primary-hover text-white'
                 }`}
               >
                 {appConfirm.confirmText || "تایید"}
               </button>
               <button
                 onClick={() => setAppConfirm(null)}
-                className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold py-2.5 rounded-xl transition-all cursor-pointer active:scale-95"
+                className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 rounded-xl transition-all cursor-pointer active:scale-95"
               >
                 {appConfirm.cancelText || "انصراف"}
               </button>

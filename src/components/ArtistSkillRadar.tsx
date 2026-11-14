@@ -54,13 +54,13 @@ export default function ArtistSkillRadar({
         <div className="space-y-1">
           <div className="flex items-center gap-1.5">
             <TrendingUp className="w-5 h-5 text-indigo-600" />
-            <h3 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider">نمودار راداری پیشرفت و توسعه مهارت‌ها</h3>
+            <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">نمودار راداری پیشرفت و توسعه مهارت‌ها</h3>
           </div>
-          <p className="text-[10px] text-slate-400 font-bold leading-normal">
+          <p className="text-xs text-slate-400 font-bold leading-normal">
             تحلیل چندبعدی سطح تسلط بر روی تخصص‌های ثبت‌شده در مقایسه با استانداردهای پلتفرم.
           </p>
         </div>
-        <div className="bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-extrabold px-2.5 py-1.5 rounded-xl self-start sm:self-auto flex items-center gap-1">
+        <div className="bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-bold px-2.5 py-1.5 rounded-xl self-start sm:self-auto flex items-center gap-1">
           <Zap className="w-3.5 h-3.5" />
           <span>پویا و تعاملی</span>
         </div>
@@ -73,19 +73,19 @@ export default function ArtistSkillRadar({
             <HelpCircle className="w-5 h-5 text-slate-400" />
           </div>
           <div className="space-y-1">
-            <h4 className="text-xs font-extrabold text-slate-700">ترسیم نمودار راداری مهارت‌ها</h4>
-            <p className="text-[10.5px] text-slate-400 font-bold leading-normal max-w-sm mx-auto">
+            <h4 className="text-xs font-bold text-slate-700">ترسیم نمودار راداری مهارت‌ها</h4>
+            <p className="text-xs text-slate-400 font-bold leading-normal max-w-sm mx-auto">
               برای ترسیم و نمایش دقیق ابعاد مهارتی بر روی نمودار راداری، لطفا حداقل <span className="text-indigo-600 font-extrabold">۳ مهارت یا تخصص اصلی</span> در بخش بالا ثبت کنید.
             </p>
           </div>
           {skills.length > 0 && (
             <div className="pt-2 border-t border-slate-200/60 max-w-xs mx-auto text-right space-y-2">
-              <p className="text-[9.5px] text-slate-500 font-extrabold text-center">ویرایش سطح تسلط مهارت‌های فعلی:</p>
+              <p className="text-caption text-slate-500 font-bold text-center">ویرایش سطح تسلط مهارت‌های فعلی:</p>
               {skills.map((skill, sIdx) => (
-                <div key={sIdx} className="space-y-1 bg-white p-2 rounded-lg border border-slate-150">
-                  <div className="flex justify-between items-center text-[10px]">
+                <div key={sIdx} className="space-y-1 bg-white p-2 rounded-lg border border-slate-200">
+                  <div className="flex justify-between items-center text-xs">
                     <span className="text-slate-600 font-bold">{skill.name}</span>
-                    <span className="font-mono text-[#0284c7] font-extrabold">{toPersianDigits(skill.level !== undefined ? skill.level : 80)}٪</span>
+                    <span className="font-mono text-primary font-extrabold">{toPersianDigits(skill.level !== undefined ? skill.level : 80)}٪</span>
                   </div>
                   <input
                     type="range"
@@ -94,7 +94,7 @@ export default function ArtistSkillRadar({
                     step="5"
                     value={skill.level !== undefined ? skill.level : 80}
                     onChange={(e) => handleLevelChange(sIdx, parseInt(e.target.value))}
-                    className="w-full h-1 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-[#0284c7]"
+                    className="w-full h-1 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-primary"
                   />
                 </div>
               ))}
@@ -161,8 +161,8 @@ export default function ArtistSkillRadar({
           <div className="md:col-span-5 space-y-4">
             
             {/* Sliders for self-editing or manager auditing */}
-            <div className="bg-slate-50 border border-slate-150 rounded-xl p-3.5 space-y-3.5">
-              <h4 className="text-[11px] font-extrabold text-slate-800 flex items-center gap-1">
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3.5">
+              <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
                 {canEditProfile ? "تنظیم سطح تسلط تخصصی" : "جزئیات امتیاز مهارت‌ها"}
               </h4>
@@ -172,7 +172,7 @@ export default function ArtistSkillRadar({
                   const currentLvl = skill.level !== undefined ? skill.level : 80;
                   return (
                     <div key={sIdx} className="space-y-1">
-                      <div className="flex justify-between items-center text-[10px]">
+                      <div className="flex justify-between items-center text-xs">
                         <span className="text-slate-600 font-bold truncate max-w-[120px]" title={skill.name}>
                           {skill.name}
                         </span>
@@ -207,7 +207,7 @@ export default function ArtistSkillRadar({
             {/* Platform audit notice */}
             <div className="border border-slate-100 bg-white p-3 rounded-xl flex gap-2">
               <Award className="w-4.5 h-4.5 text-amber-500 shrink-0 mt-0.5" />
-              <p className="text-[9.5px] text-slate-400 leading-normal font-medium">
+              <p className="text-caption text-slate-400 leading-normal font-medium">
                 ارتقای مستمر سطح تسلط به افزایش اعتماد مراجعین و در نتیجه رشد تعداد نوبت‌ها و درآمد کلی سالن منجر می‌شود.
               </p>
             </div>

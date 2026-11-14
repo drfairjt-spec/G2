@@ -133,7 +133,7 @@ export default function PersianDatePicker({ value, onChange }: PersianDatePicker
       </div>
 
       {/* Weekday Labels (Iran order starts with Saturday) */}
-      <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400">
+      <div className="grid grid-cols-7 gap-1 text-center text-xs font-bold text-slate-400">
         {IR_WEEKDAYS_ORDER.map((wd, idx) => (
           <div key={idx} className={idx === 6 ? "text-rose-400" : ""}>
             {wd}
@@ -171,7 +171,7 @@ export default function PersianDatePicker({ value, onChange }: PersianDatePicker
       </div>
 
       {/* Footnote showing current selected date */}
-      <div className="bg-slate-850 p-2 rounded-xl text-[10px] text-slate-400 flex items-center justify-center gap-1.5 font-sans">
+      <div className="bg-slate-800 p-2 rounded-xl text-xs text-slate-400 flex items-center justify-center gap-1.5 font-sans">
         <CalendarIcon className="w-3.5 h-3.5 text-indigo-400" />
         تاریخ انتخابی: <span className="text-white font-bold">{toPersianDigits(selectedDay)} {PERSIAN_MONTHS[month - 1]} {toPersianDigits(year)}</span>
       </div>

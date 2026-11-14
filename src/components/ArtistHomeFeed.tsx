@@ -38,8 +38,8 @@ export default function ArtistHomeFeed({
       {/* 2. Leaderboard Section */}
       <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
         <div>
-          <h3 className="text-xs sm:text-sm font-black text-slate-800">برترین‌های این ماه</h3>
-          <p className="text-[9.5px] sm:text-[10px] text-slate-400 font-bold mt-0.5">آرتیست‌های دارای قوی‌ترین رزومه و بیشترین میزان رضایت در لجندین</p>
+          <h3 className="text-xs sm:text-sm font-bold text-slate-800">برترین‌های این ماه</h3>
+          <p className="text-caption sm:text-xs text-slate-400 font-bold mt-0.5">آرتیست‌های دارای قوی‌ترین رزومه و بیشترین میزان رضایت در لجندین</p>
         </div>
         
         <Leaderboard
