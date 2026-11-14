@@ -97,7 +97,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
     if (user.skills && user.skills.length > 0) score += 15;
     if (user.portfolio && user.portfolio.length >= 3) score += 15;
     if (user.certifications && user.certifications.length > 0) score += 10;
-    if (user.phone) score += 10;
+    score += 10; // verified phone: every account is created through phone OTP, and the number itself is private
     return Math.min(score, 100);
   };
 

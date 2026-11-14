@@ -15,6 +15,8 @@ interface HiringMarketplaceProps {
   onAddHiringOffer: (offer: HiringOffer) => void;
   clientRequests: ClientRequest[];
   onAddClientRequest: (request: ClientRequest) => void;
+  /** Taken slots from /api/booked-slots; other clients' bookings are not sent to this browser. */
+  bookedSlots?: { targetId: string; preferredDate: string; preferredTime: string }[];
   onAddJobApplication?: (application: JobApplication) => void;
 }
 
@@ -28,6 +30,7 @@ export default function HiringMarketplace({
   onAddHiringOffer,
   clientRequests = [],
   onAddClientRequest,
+  bookedSlots = [],
   onAddJobApplication
 }: HiringMarketplaceProps) {
   // Filters
@@ -109,7 +112,7 @@ export default function HiringMarketplace({
     if (user.skills && user.skills.length > 0) score += 15;
     if (user.portfolio && user.portfolio.length >= 3) score += 15;
     if (user.certifications && user.certifications.length > 0) score += 10;
-    if (user.phone) score += 10;
+    score += 10; // verified phone: every account is created through phone OTP, and the number itself is private
     return Math.min(score, 100);
   };
 
@@ -996,12 +999,18 @@ export default function HiringMarketplace({
                     
                     <div className="grid grid-cols-4 gap-2">
                       {TIME_SLOTS.map((slot) => {
-                        const isSlotBooked = clientRequests.some(
-                          r => r.targetId === selectedTargetForClientRequest.id &&
-                               r.preferredDate === preferredDate &&
-                               r.preferredTime === slot &&
-                               r.status !== "declined"
-                        );
+                        const isSlotBooked =
+                          bookedSlots.some(
+                            b => b.targetId === selectedTargetForClientRequest.id &&
+                                 b.preferredDate === preferredDate &&
+                                 b.preferredTime === slot
+                          ) ||
+                          clientRequests.some(
+                            r => r.targetId === selectedTargetForClientRequest.id &&
+                                 r.preferredDate === preferredDate &&
+                                 r.preferredTime === slot &&
+                                 (r.status === "pending" || r.status === "accepted")
+                          );
                         
                         const isSelected = preferredTime === slot;
 

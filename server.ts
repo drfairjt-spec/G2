@@ -9,10 +9,14 @@ import fs from 'fs';
 import { db } from './src/server/db';
 import { seedDatabase } from './src/server/seed';
 import { loadAllUsers, loadUser, saveUser, safeJson, mapClientRequestRow, mapTransactionRow } from './src/server/mappers';
-import { resolveActor, Actor, isOtpDevMode, devOtpCode } from './src/server/auth';
+import { resolveActor, requireActor, Actor, isOtpDevMode, devOtpCode } from './src/server/auth';
 import { authRouter } from './src/server/authRoutes';
 import { getSmsProvider } from './src/server/sms';
 import { crmRouter, getCrmSnapshot } from './src/server/crmRoutes';
+import {
+  HttpError, viewUser, applyProfileEdit, visibleClientRequests, bookedSlots,
+  bookingSide, assertBookingTransition, isManagerOf,
+} from './src/server/access';
 
 let aiClient: GoogleGenAI | null = null;
 function getGeminiClient(): GoogleGenAI {
@@ -29,11 +33,6 @@ function getGeminiClient(): GoogleGenAI {
   return aiClient;
 }
 
-class HttpError extends Error {
-  constructor(public status: number, message: string) {
-    super(message);
-  }
-}
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -88,7 +87,7 @@ const upload = multer({
   fileFilter: (_req: any, file: any, cb: any) => cb(null, file.mimetype in MIME_EXT),
 });
 
-app.post('/api/upload/:category', upload.single('file'), (req, res) => {
+app.post('/api/upload/:category', requireActor, upload.single('file'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'فایلی ارسال نشده یا نوع آن مجاز نیست' });
   const category = UPLOAD_CATEGORIES.includes(req.params.category) ? req.params.category : 'misc';
   res.json({ url: `/uploads/${category}/${req.file.filename}` });
@@ -132,14 +131,17 @@ app.use(authRouter);
 // ---------------------------------------------------------------------------
 // Users
 // ---------------------------------------------------------------------------
-app.get('/api/users', (_req, res) => {
-  res.json(loadAllUsers());
+// Private fields (phones, e-mail, contracts, documents) only go to the account
+// itself and its own salon manager; see src/server/access.ts.
+app.get('/api/users', (req, res) => {
+  const viewer = resolveActor(req);
+  res.json(loadAllUsers().map(u => viewUser(u, viewer)));
 });
 
 app.get('/api/users/:id', (req, res) => {
   const user = loadUser(req.params.id);
   if (!user) return res.status(404).json({ error: 'User not found' });
-  res.json(user);
+  res.json(viewUser(user, resolveActor(req)));
 });
 
 
@@ -152,18 +154,11 @@ app.put('/api/users/:id', (req, res) => {
   // Accounts are only created by /api/auth/verify-otp (verified phone).
   if (!existing) throw new HttpError(403, 'ثبت‌نام فقط از طریق تأیید شماره موبایل انجام می‌شود');
 
-  if (actor.id !== user.id) {
-    // Managers may update their own staff, clients (e.g. loyalty marks) and an
-    // artist they are hiring; nobody else may edit another account.
-    const current = safeJson<any>(existing.profile_json, {});
-    const allowed =
-      actor.role === 'manager' &&
-      (existing.role === 'client' || current.managerId === actor.id || user.managerId === actor.id);
-    if (!allowed) throw new HttpError(403, 'اجازه ویرایش این کاربر را ندارید');
-  }
-  // Identity fields never change through profile edits: the phone is verified
-  // by OTP and the role is fixed at registration.
-  saveUser({ ...user, phone: existing.phone, role: existing.role });
+  // Only the fields this editor may change are taken from the payload; the rest
+  // comes from the stored profile (see applyProfileEdit for the rules). The
+  // phone is verified by OTP and the role is fixed at registration.
+  const toSave = applyProfileEdit(loadUser(user.id)!, user, actor);
+  saveUser({ ...toSave, phone: existing.phone, role: existing.role });
   res.json({ id: user.id });
 });
 
@@ -235,23 +230,21 @@ app.delete('/api/transactions/:id', (req, res) => {
 // ---------------------------------------------------------------------------
 // Client requests (bookings)
 // ---------------------------------------------------------------------------
-app.get('/api/client-requests', (_req, res) => {
+// Bookings (with the client's phone) only go to the parties: the client, the
+// booked artist/salon, and that salon's manager. Anonymous callers get none.
+app.get('/api/client-requests', (req, res) => {
+  const actor = resolveActor(req);
+  if (!actor) return res.json([]);
   const users = userIndex();
-  const rows = db.prepare('SELECT * FROM client_requests').all() as any[];
-  res.json(rows.map(r => mapClientRequestRow(r, users)));
+  res.json(visibleClientRequests(actor).map(r => mapClientRequestRow(r, users)));
+});
+
+// Taken slots without client details, for the booking form's clash check.
+app.get('/api/booked-slots', (_req, res) => {
+  res.json(bookedSlots());
 });
 
 const REQUEST_STATUSES = ['pending', 'accepted', 'declined', 'cancelled'];
-
-/** Caller must be a party to the booking: the client, the target, or the target's salon manager. */
-function assertRequestParty(actor: Actor, clientId: string, targetId: string) {
-  if (actor.id === clientId || actor.id === targetId) return;
-  if (actor.role === 'manager') {
-    const target = db.prepare('SELECT profile_json FROM users WHERE id = ?').get(targetId) as any;
-    if (safeJson<any>(target?.profile_json, {}).managerId === actor.id) return;
-  }
-  throw new HttpError(403, 'اجازه دسترسی به این نوبت را ندارید');
-}
 
 function writeClientRequest(id: string, b: any, actor: Actor) {
   const clientId = b.clientId ?? b.client_id;
@@ -266,9 +259,19 @@ function writeClientRequest(id: string, b: any, actor: Actor) {
   const price = b.price ?? null;
   if (price !== null && !isNonNegativeInt(price)) throw new HttpError(400, 'price must be a non-negative integer');
 
-  const existing = db.prepare('SELECT client_id, target_id FROM client_requests WHERE id = ?').get(id) as any;
-  if (existing) assertRequestParty(actor, existing.client_id, existing.target_id);
-  else if (actor.id !== clientId) throw new HttpError(403, 'نوبت فقط توسط خود مشتری ثبت می‌شود');
+  const existing = db.prepare('SELECT * FROM client_requests WHERE id = ?').get(id) as any;
+  // What the client may not change once the booking exists: the price always,
+  // and the date, time, service and note once it is no longer pending.
+  let locked: any = null;
+  if (existing) {
+    const side = bookingSide(actor, existing.client_id, existing.target_id);
+    assertBookingTransition(side, existing.status, status);
+    if (side === 'client') locked = existing;
+  } else {
+    if (actor.id !== clientId) throw new HttpError(403, 'نوبت فقط توسط خود مشتری ثبت می‌شود');
+    if (status !== 'pending') throw new HttpError(400, 'نوبت جدید باید در وضعیت «در انتظار» ثبت شود');
+  }
+  const keepDetails = locked && locked.status !== 'pending';
 
   const serviceId = b.serviceId ?? b.service_id;
   const serviceExists = serviceId ? db.prepare('SELECT 1 FROM services WHERE id = ?').get(serviceId) : null;
@@ -283,9 +286,13 @@ function writeClientRequest(id: string, b: any, actor: Actor) {
       note = excluded.note, status = excluded.status, price = excluded.price,
       cancellation_json = excluded.cancellation_json, extra_json = excluded.extra_json
   `).run(
-    id, existing?.client_id ?? clientId, existing?.target_id ?? targetId, targetType, serviceType,
-    serviceExists ? serviceId : null, nz(b.preferredDate ?? b.preferred_date), nz(b.preferredTime ?? b.preferred_time),
-    nz(b.note), status, price, cancellation ? JSON.stringify(cancellation) : null,
+    id, existing?.client_id ?? clientId, existing?.target_id ?? targetId, existing?.target_type ?? targetType,
+    keepDetails ? locked.service_type : serviceType,
+    keepDetails ? locked.service_id : serviceExists ? serviceId : null,
+    keepDetails ? locked.preferred_date : nz(b.preferredDate ?? b.preferred_date),
+    keepDetails ? locked.preferred_time : nz(b.preferredTime ?? b.preferred_time),
+    keepDetails ? locked.note : nz(b.note), status, locked ? locked.price : price,
+    cancellation ? JSON.stringify(cancellation) : null,
     JSON.stringify({ clientName: b.clientName, clientPhone: b.clientPhone, targetName: b.targetName }),
     nz(b.createdAt),
   );
@@ -305,9 +312,12 @@ app.put('/api/client-requests/:id', (req, res) => {
 // ---------------------------------------------------------------------------
 // Hiring offers
 // ---------------------------------------------------------------------------
-app.get('/api/hiring-offers', (_req, res) => {
+// Offers (with salary amounts) are visible only to the manager and the artist.
+app.get('/api/hiring-offers', (req, res) => {
+  const actor = resolveActor(req);
+  if (!actor) return res.json([]);
   const users = userIndex();
-  const rows = db.prepare('SELECT * FROM hiring_offers').all() as any[];
+  const rows = db.prepare('SELECT * FROM hiring_offers WHERE manager_id = ? OR artist_id = ?').all(actor.id, actor.id) as any[];
   res.json(rows.map(o => ({
     id: o.id,
     managerId: o.manager_id,
@@ -328,15 +338,37 @@ function writeHiringOffer(id: string, b: any, actor: Actor) {
   const status = b.status || 'pending';
   if (!isNonEmptyString(managerId) || !isNonEmptyString(artistId)) throw new HttpError(400, 'managerId and artistId are required');
   if (!['pending', 'accepted', 'declined'].includes(status)) throw new HttpError(400, 'invalid status');
-  const existing = db.prepare('SELECT manager_id, artist_id FROM hiring_offers WHERE id = ?').get(id) as any;
-  const parties = existing ? [existing.manager_id, existing.artist_id] : [managerId];
-  if (!parties.includes(actor.id)) throw new HttpError(403, 'اجازه دسترسی به این پیشنهاد را ندارید');
+  const existing = db.prepare('SELECT * FROM hiring_offers WHERE id = ?').get(id) as any;
+  // The manager writes the offer; only the artist answers it. Before, a manager
+  // could mark their own offer accepted.
+  let message = nz(b.message);
+  let offerAmount = String(b.offerAmount ?? b.offer_amount ?? '');
+  if (!existing) {
+    if (actor.role !== 'manager' || actor.id !== managerId) throw new HttpError(403, 'پیشنهاد همکاری فقط توسط مدیر سالن ثبت می‌شود');
+    if (status !== 'pending') throw new HttpError(400, 'پیشنهاد جدید باید در وضعیت «در انتظار» باشد');
+    const artist = db.prepare('SELECT role FROM users WHERE id = ?').get(artistId) as any;
+    if (artist?.role !== 'artist') throw new HttpError(400, 'پیشنهاد فقط برای آرتیست قابل ارسال است');
+  } else if (actor.id === existing.artist_id) {
+    if (status !== existing.status && existing.status !== 'pending') {
+      throw new HttpError(403, 'به این پیشنهاد قبلاً پاسخ داده شده است');
+    }
+    message = existing.message;
+    offerAmount = existing.offer_amount;
+  } else if (actor.id === existing.manager_id) {
+    if (status !== existing.status) throw new HttpError(403, 'پاسخ پیشنهاد با آرتیست است');
+    if (existing.status !== 'pending') {
+      message = existing.message;
+      offerAmount = existing.offer_amount;
+    }
+  } else {
+    throw new HttpError(403, 'اجازه دسترسی به این پیشنهاد را ندارید');
+  }
   db.prepare(`
     INSERT INTO hiring_offers (id, manager_id, artist_id, salon_name, message, offer_amount, status, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, COALESCE(?, datetime('now')))
     ON CONFLICT(id) DO UPDATE SET message = excluded.message, offer_amount = excluded.offer_amount, status = excluded.status
   `).run(id, existing?.manager_id ?? managerId, existing?.artist_id ?? artistId, nz(b.salonName ?? b.salon_name),
-    nz(b.message), String(b.offerAmount ?? b.offer_amount ?? ''), status, nz(b.createdAt));
+    message, offerAmount, status, nz(b.createdAt));
 }
 
 app.post('/api/hiring-offers', (req, res) => {
@@ -384,8 +416,29 @@ function writeDiscountedSlot(id: string, b: any, actor: Actor) {
   const originalRequestId = b.originalRequestId ?? b.original_request_id;
   const reqExists = originalRequestId ? db.prepare('SELECT 1 FROM client_requests WHERE id = ?').get(originalRequestId) : null;
   const claimedBy = b.claimedByClientId ?? b.claimed_by_client_id;
-  if (claimedBy && claimedBy !== actor.id && actor.id !== artistId && actor.role !== 'manager') {
-    throw new HttpError(403, 'اجازه رزرو برای کاربر دیگر را ندارید');
+  const existing = db.prepare('SELECT * FROM discounted_slots WHERE id = ?').get(id) as any;
+  const ownerId = existing?.artist_id ?? artistId;
+  const isOwner = actor.id === ownerId || (actor.role === 'manager' && isManagerOf(actor.id, ownerId));
+
+  if (!existing) {
+    // Only the artist (or their salon manager) puts a slot on offer.
+    if (!isOwner) throw new HttpError(403, 'فقط آرتیست یا مدیر سالن او می‌تواند نوبت تخفیفی ثبت کند');
+    if (status !== 'available' || claimedBy) throw new HttpError(400, 'نوبت تخفیفی جدید باید آزاد باشد');
+  } else if (!isOwner) {
+    // Anyone else may only claim an available slot, for themselves. The
+    // conditional UPDATE makes a second claim of the same slot fail.
+    if (status === existing.status && (claimedBy || null) === existing.claimed_by_client_id) return;
+    if (status !== 'claimed' || claimedBy !== actor.id) throw new HttpError(403, 'فقط می‌توانید این نوبت را برای خودتان رزرو کنید');
+    const claimed = db.prepare(`UPDATE discounted_slots SET status = 'claimed', claimed_by_client_id = ? WHERE id = ? AND status = 'available'`).run(actor.id, id);
+    if (claimed.changes === 0) throw new HttpError(409, 'این نوبت قبلاً رزرو شده یا منقضی شده است');
+    return;
+  } else if (existing.status === 'claimed') {
+    // A claimed slot belongs to that client; the owner cannot reassign or reopen it.
+    if (status !== 'claimed' || (claimedBy || null) !== existing.claimed_by_client_id) {
+      throw new HttpError(409, 'این نوبت توسط مشتری رزرو شده و قابل تغییر نیست');
+    }
+  } else if (status === 'claimed') {
+    throw new HttpError(403, 'رزرو نوبت با مشتری است');
   }
   db.prepare(`
     INSERT INTO discounted_slots
@@ -500,8 +553,16 @@ app.get('/api/reviews', (_req, res) => {
   res.json(rows.map(r => ({ id: r.id, userId: r.user_id, reviewerName: r.reviewer_name, reviewerAvatar: r.reviewer_avatar, rating: r.rating, comment: r.comment, createdAt: r.created_at })));
 });
 
-app.get('/api/leave-requests', (_req, res) => {
+// Leave requests: staff see their own, a manager sees their staff's.
+function visibleLeaveRows(actor: Actor): any[] {
   const rows = db.prepare('SELECT * FROM leave_requests').all() as any[];
+  return rows.filter(l => l.staff_id === actor.id || (actor.role === 'manager' && isManagerOf(actor.id, l.staff_id)));
+}
+
+app.get('/api/leave-requests', (req, res) => {
+  const actor = resolveActor(req);
+  if (!actor) return res.json([]);
+  const rows = visibleLeaveRows(actor);
   res.json(rows.map(l => ({ id: l.id, staffId: l.staff_id, startDate: l.start_date, endDate: l.end_date, requiresApproval: Boolean(l.requires_approval), status: l.status, note: l.note ?? undefined })));
 });
 
@@ -512,7 +573,20 @@ app.post('/api/leave-requests', (req, res) => {
   const status = b.status || 'logged';
   if (!isNonEmptyString(staffId) || !isNonEmptyString(startDate, 20)) return res.status(400).json({ error: 'Missing required fields' });
   if (!['pending', 'accepted', 'declined', 'logged'].includes(status)) return res.status(400).json({ error: 'invalid status' });
+  const actor = requireActorOrThrow(req);
   const id = b.id || randomUUID();
+  const existing = db.prepare('SELECT * FROM leave_requests WHERE id = ?').get(id) as any;
+  const owner = existing?.staff_id ?? staffId;
+  if (owner !== staffId) throw new HttpError(403, 'اجازه تغییر این درخواست را ندارید');
+  const isManager = actor.role === 'manager' && isManagerOf(actor.id, owner);
+  if (actor.id !== owner && !isManager) throw new HttpError(403, 'اجازه ثبت مرخصی برای این شخص را ندارید');
+  // Staff file requests; approving or declining is the manager's decision.
+  if (!isManager) {
+    const decided = existing && ['accepted', 'declined'].includes(existing.status);
+    if (decided ? status !== existing.status : !['pending', 'logged'].includes(status)) {
+      throw new HttpError(403, 'تأیید یا رد مرخصی با مدیر سالن است');
+    }
+  }
   db.prepare(`
     INSERT OR REPLACE INTO leave_requests (id, staff_id, start_date, end_date, requires_approval, status, note)
     VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -521,16 +595,26 @@ app.post('/api/leave-requests', (req, res) => {
 });
 
 app.delete('/api/leave-requests/:id', (req, res) => {
+  const actor = requireActorOrThrow(req);
+  const row = db.prepare('SELECT staff_id FROM leave_requests WHERE id = ?').get(req.params.id) as any;
+  if (row && row.staff_id !== actor.id && !(actor.role === 'manager' && isManagerOf(actor.id, row.staff_id))) {
+    throw new HttpError(403, 'اجازه حذف این درخواست را ندارید');
+  }
   db.prepare('DELETE FROM leave_requests WHERE id = ?').run(req.params.id);
   res.json({ ok: true });
 });
 
-app.get('/api/job-applications', (_req, res) => {
-  res.json(db.prepare('SELECT * FROM job_applications').all());
+app.get('/api/job-applications', (req, res) => {
+  const actor = resolveActor(req);
+  if (!actor) return res.json([]);
+  res.json(db.prepare('SELECT * FROM job_applications WHERE applicant_id = ? OR salon_id = ?').all(actor.id, actor.id));
 });
 
-app.get('/api/discounts', (_req, res) => {
-  res.json(db.prepare('SELECT * FROM discounts').all());
+// A salon sees its own discounts; a client sees general ones and those addressed to them.
+app.get('/api/discounts', (req, res) => {
+  const actor = resolveActor(req);
+  if (!actor) return res.json([]);
+  res.json(db.prepare('SELECT * FROM discounts WHERE salon_id = ? OR target_client_id = ? OR target_client_id IS NULL').all(actor.id, actor.id));
 });
 
 // ---------------------------------------------------------------------------
@@ -544,8 +628,9 @@ app.post('/api/chat', asyncHandler(async (req, res) => {
   const { messages } = req.body || {};
   if (!Array.isArray(messages) || messages.length === 0) return res.status(400).json({ error: 'messages is required' });
 
-  const actor = resolveActor(req);
-  const role = actor?.role ?? 'client';
+  // Every message is a paid Gemini call, so anonymous callers are refused.
+  const actor = requireActorOrThrow(req);
+  const role = actor.role;
 
   // Ground the model in server-side data rather than whatever the client sends.
   let context = '';

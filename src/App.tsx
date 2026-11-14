@@ -168,6 +168,8 @@ export default function App() {
   ]));
 
   // In-memory discounted slots for vacant slot recovery (Cancellations)
+  // Taken booking slots (no client details), for the booking form's clash check.
+  const [bookedSlots, setBookedSlots] = useState<{ targetId: string; preferredDate: string; preferredTime: string }[]>([]);
   const [discountedSlots, setDiscountedSlots] = useState<DiscountedSlot[]>(() => safeLoadArray("legendin_discounted_slots", [
     {
       id: "slot-default-1",
@@ -237,7 +239,7 @@ export default function App() {
     async function loadSqlData() {
       try {
         const getJson = (url: string) => apiFetch(url).then(r => (r.ok ? r.json() : null));
-        const [usersRes, postsRes, offersRes, reqsRes, txsRes, leavesRes, slotsRes] = await enqueue(() =>
+        const [usersRes, postsRes, offersRes, reqsRes, txsRes, leavesRes, slotsRes, bookedRes] = await enqueue(() =>
           Promise.all([
             getJson("/api/users"),
             getJson("/api/posts"),
@@ -245,7 +247,8 @@ export default function App() {
             getJson("/api/client-requests"),
             getJson("/api/transactions"),
             getJson("/api/leave-requests"),
-            getJson("/api/discounted-slots")
+            getJson("/api/discounted-slots"),
+            getJson("/api/booked-slots")
           ])
         );
         if (cancelled) return;
@@ -256,6 +259,7 @@ export default function App() {
         if (Array.isArray(txsRes)) setTransactions(txsRes);
         if (Array.isArray(leavesRes)) setLeaveRequests(leavesRes);
         if (Array.isArray(slotsRes)) setDiscountedSlots(slotsRes);
+        if (Array.isArray(bookedRes)) setBookedSlots(bookedRes);
         setSyncGeneration(g => g + 1);
       } catch (err) {
         console.error("Failed to load SQL database data:", err);
@@ -1091,6 +1095,7 @@ export default function App() {
                   onAddHiringOffer={(newOffer) => setHiringOffers([newOffer, ...hiringOffers])}
                   clientRequests={clientRequests}
                   onAddClientRequest={(newReq) => setClientRequests([newReq, ...clientRequests])}
+                  bookedSlots={bookedSlots}
                   onAddJobApplication={(newApp) => setJobApplications([newApp, ...jobApplications])}
                 />
               )
