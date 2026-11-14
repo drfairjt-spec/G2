@@ -12,23 +12,43 @@ export interface EmployeeBalanceSummary {
   lastTransactionDate?: string;
 }
 
+export interface ContractTerms {
+  /** Money amount in toman (salary or rent), 0 if none. */
+  amount: number;
+  /** Commission percentage (0-100), null if none. */
+  percent: number | null;
+}
+
 /**
- * Extracts a numeric value from a Persian/English text string.
- * Used to parse commission rate, base salary, or rent from contract.amount.
+ * Reads contract text such as "۳۵,۰۰۰,۰۰۰ تومان + ۴۰٪", "۱۰ میلیون تومان"
+ * or "۴۵ درصد". Each number is read on its own; before, every digit in the
+ * text was joined, so the example above became 3,500,000,040.
  */
-export function parseContractAmount(amountStr: string | undefined): number {
-  if (!amountStr) return 0;
-  try {
-    // Convert Persian digits to English digits
-    const cleaned = toEnglishDigits(amountStr);
-    // Keep only digits and decimal point
-    const digitsOnly = cleaned.replace(/[^\d]/g, "");
-    const parsed = parseInt(digitsOnly, 10);
-    return isNaN(parsed) ? 0 : parsed;
-  } catch (error) {
-    console.error("Error parsing contract amount:", error);
-    return 0;
+export function parseContractTerms(text: string | undefined): ContractTerms {
+  const src = toEnglishDigits(text || "");
+  let percent: number | null = null;
+  let amount = 0;
+  // A number: digits with optional thousands separators and decimal part.
+  const re = /(\d[\d,٬]*(?:[.٫]\d+)?)\s*(%|٪|درصد|میلیارد|میلیون|هزار)?/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(src))) {
+    const value = parseFloat(m[1].replace(/[,٬]/g, "").replace("٫", "."));
+    if (!Number.isFinite(value)) continue;
+    const unit = m[2];
+    if (unit === "%" || unit === "٪" || unit === "درصد") {
+      if (percent === null && value <= 100) percent = value;
+      continue;
+    }
+    const scaled = unit === "میلیارد" ? value * 1e9 : unit === "میلیون" ? value * 1e6 : unit === "هزار" ? value * 1e3 : value;
+    if (scaled > amount) amount = Math.round(scaled);
   }
+  return { amount, percent };
+}
+
+/** Kept for callers that want one number: the money amount, else the percentage. */
+export function parseContractAmount(amountStr: string | undefined): number {
+  const t = parseContractTerms(amountStr);
+  return t.amount || t.percent || 0;
 }
 
 export function calculateEmployeeBalance(
@@ -73,27 +93,32 @@ export function calculateEmployeeBalance(
     };
   }
 
-  const parsedAmount = parseContractAmount(contract.amount);
+  const terms = parseContractTerms(contract.amount);
+  // A bare number up to 100 in a commission contract is the percentage.
+  const percent = terms.percent ?? (terms.amount > 0 && terms.amount <= 100 ? terms.amount : null);
+  const money = terms.amount > 100 ? terms.amount : 0;
   let netBalance = 0;
   let totalOwedByStaff = 0;
 
   switch (contract.contractType) {
     case "درصدی": {
       // Amount is commission percentage (e.g. 40 or 40%)
-      const rate = parsedAmount > 0 && parsedAmount <= 100 ? parsedAmount / 100 : 0.50; // default 50%
+      const rate = percent !== null ? percent / 100 : 0.5; // default 50%
       const earnedCommission = Math.round(totalGeneratedIncome * rate);
       netBalance = earnedCommission - totalPaidOut;
       break;
     }
     case "حقوق ثابت": {
       // Amount is fixed salary
-      const baseSalary = parsedAmount > 0 ? parsedAmount : 12000000; // default 12,000,000 if not parseable
-      netBalance = baseSalary - totalPaidOut;
+      const baseSalary = money > 0 ? money : 12000000; // default 12,000,000 if not parseable
+      // "salary + 40%": the commission is earned on top of the salary.
+      const commission = terms.percent !== null ? Math.round(totalGeneratedIncome * terms.percent / 100) : 0;
+      netBalance = baseSalary + commission - totalPaidOut;
       break;
     }
     case "اجاره‌ای": {
       // Amount is rent the staff owes to the salon
-      const rentOwed = parsedAmount > 0 ? parsedAmount : 5000000; // default 5,000,000 if not parseable
+      const rentOwed = money > 0 ? money : 5000000; // default 5,000,000 if not parseable
       totalOwedByStaff = rentOwed;
       // Net balance is: what they paid - what they owe. 
       // In this setup, totalPaidOut represents payments made by the artist for rent (or logged costs)

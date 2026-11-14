@@ -34,4 +34,4 @@ Status key: [ ] open, [x] done, [~] partly done (see note).
 - [x] 24. Header: logout in an avatar menu with a confirm; reset-database button only in development
 
 ## Found during the audit (not UI)
-- [ ] Staff balances: "۳۵,۰۰۰,۰۰۰ تومان + ۴۰٪" is parsed as 3,500,000,040 (every digit joined)
+- [x] Staff balances: "۳۵,۰۰۰,۰۰۰ تومان + ۴۰٪" is parsed as 3,500,000,040 (every digit joined)
