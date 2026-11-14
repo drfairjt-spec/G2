@@ -346,7 +346,7 @@ export default function FinanceDashboard({
             </span>
           </div>
 
-          <div className="h-[260px] w-full" aria-label="نمودار روند درآمد و هزینه در طول زمان">
+          <div dir="ltr" className="h-[260px] w-full" aria-label="نمودار روند درآمد و هزینه در طول زمان">
             {trendChartData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={trendChartData} margin={{ top: 10, right: 4, left: 4, bottom: 0 }}>
@@ -404,7 +404,7 @@ export default function FinanceDashboard({
                 </LineChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex flex-col items-center justify-center text-slate-400 gap-1 text-xs">
+              <div dir="rtl" className="h-full flex flex-col items-center justify-center text-slate-400 gap-1 text-xs">
                 <p>تراکنشی در این بازه زمانی ثبت نشده است.</p>
               </div>
             )}
@@ -420,7 +420,7 @@ export default function FinanceDashboard({
             <p className="text-xs text-slate-400 font-bold">بیشترین سرفصل هزینه‌های سالن</p>
           </div>
 
-          <div className="h-[180px] w-full" aria-label="نمودار میله‌ای افقی تفکیک هزینه‌ها">
+          <div dir="ltr" className="h-[180px] w-full" aria-label="نمودار میله‌ای افقی تفکیک هزینه‌ها">
             {costBreakdownData.some(d => d.value > 0) ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart 
@@ -452,7 +452,7 @@ export default function FinanceDashboard({
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex items-center justify-center text-slate-400 text-xs">
+              <div dir="rtl" className="h-full flex items-center justify-center text-slate-400 text-xs">
                 هیچ هزینه‌ای ثبت نشده است.
               </div>
             )}

@@ -76,6 +76,10 @@
   }
 }
 
+/* Charts render in an LTR box (so SVG text anchors are not flipped); each
+   label still orders its own Persian words right to left. */
+.recharts-text, .recharts-legend-item-text { unicode-bidi: plaintext; }
+
 @layer utilities {
   /* Horizontal chip rows scroll without a visible bar. */
   .no-scrollbar {
