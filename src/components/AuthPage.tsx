@@ -1,8 +1,10 @@
-import React, { useState } from "react";
-import { User, UserRole, Skill } from "../types";
+import React, { useEffect, useState } from "react";
+import { User, UserRole } from "../types";
+import { apiJson } from "../utils/api";
+import { toPersianDigits } from "../utils/shamsi";
 import { 
   LogIn, UserPlus, Phone, Lock, User as UserIcon, MapPin, 
-  Briefcase, Sparkles, Building, ChevronRight, CheckCircle2, AlertCircle
+  Briefcase, Sparkles, Building, ChevronRight, CheckCircle2, AlertCircle, KeyRound, RefreshCw
 } from "lucide-react";
 
 interface AuthPageProps {
@@ -18,13 +20,19 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
 
   // Login Form States
   const [loginPhone, setLoginPhone] = useState("");
-  const [loginPassword, setLoginPassword] = useState("");
+
+  // OTP step state (shared by login and registration)
+  const [otpPhone, setOtpPhone] = useState<string | null>(null); // normalised phone a code was sent to
+  const [otpCode, setOtpCode] = useState("");
+  const [resendIn, setResendIn] = useState(0);
+  const [devCode, setDevCode] = useState<string | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
+  const [devMode, setDevMode] = useState(false);
 
   // Registration Form States
   const [regName, setRegName] = useState("");
   const [regPhone, setRegPhone] = useState("");
   const [regCity, setRegCity] = useState("تهران");
-  const [regPassword, setRegPassword] = useState("");
   const [regRole, setRegRole] = useState<UserRole>("artist");
 
   // Manager-specific registration states
@@ -68,248 +76,215 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
     }
   ];
 
-  const handleDemoClick = (phone: string) => {
-    setLoginPhone(phone);
-    setLoginPassword("123456"); // Any dummy password for demo accounts
+  // Demo shortcuts are only offered while the server is in OTP dev mode
+  // (no SMS provider connected, not production).
+  useEffect(() => {
+    apiJson<{ devMode: boolean }>("/api/auth/config")
+      .then(c => setDevMode(c.devMode))
+      .catch(() => setDevMode(false));
+  }, []);
+
+  // Resend countdown
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const t = setTimeout(() => setResendIn(n => n - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendIn]);
+
+  const resetOtp = () => {
+    setOtpPhone(null);
+    setOtpCode("");
+    setDevCode(null);
+    setResendIn(0);
+  };
+
+  const switchTab = (tab: "login" | "register") => {
+    setActiveTab(tab);
     setErrorMsg("");
-    
-    // Auto submit or highlight
-    const found = allUsers.find(u => u.phone === phone);
-    if (found) {
-      setSuccessMsg(`حساب دمو ${found.name} انتخاب شد.`);
-      setTimeout(() => {
-        onLoginSuccess(found);
-      }, 500);
+    setSuccessMsg("");
+    resetOtp();
+  };
+
+  interface OtpRequestResult {
+    phone: string;
+    isRegistered: boolean;
+    resendInSeconds: number;
+    devMode?: boolean;
+    devCode?: string;
+  }
+
+  const sendCode = async (phone: string, mode: "login" | "register") => {
+    setErrorMsg("");
+    setSuccessMsg("");
+    setIsBusy(true);
+    try {
+      const r = await apiJson<OtpRequestResult>("/api/auth/request-otp", {
+        method: "POST",
+        body: JSON.stringify({ phone })
+      });
+      if (mode === "login" && !r.isRegistered) {
+        // New number: move to registration with the phone pre-filled.
+        setActiveTab("register");
+        setRegPhone(r.phone);
+        setSuccessMsg("این شماره هنوز ثبت‌نام نشده است. فرم زیر را تکمیل کنید؛ کد تأیید برایتان ارسال شد.");
+      } else if (mode === "register" && r.isRegistered) {
+        setActiveTab("login");
+        setLoginPhone(r.phone);
+        setSuccessMsg("این شماره قبلاً ثبت شده است. کد ورود برایتان ارسال شد.");
+      } else {
+        setSuccessMsg(`کد تأیید به شماره ${toPersianDigits(r.phone)} ارسال شد.`);
+      }
+      setOtpPhone(r.phone);
+      setOtpCode("");
+      setResendIn(r.resendInSeconds);
+      setDevCode(r.devMode ? r.devCode ?? null : null);
+    } catch (e: any) {
+      setErrorMsg(e.message);
+    } finally {
+      setIsBusy(false);
     }
+  };
+
+  const buildProfile = () => ({
+    name: regName.trim(),
+    role: regRole,
+    city: regCity,
+    salonName: salonName.trim(),
+    salonLocation: salonLocation.trim(),
+    artistTitle: artistTitle.trim(),
+    artistCategory,
+    artistSkillName: artistSkillName.trim()
+  });
+
+  const verifyCode = async (phone: string, code: string, withProfile: boolean) => {
+    setErrorMsg("");
+    setIsBusy(true);
+    try {
+      const r = await apiJson<{ user: User; isNew: boolean }>("/api/auth/verify-otp", {
+        method: "POST",
+        body: JSON.stringify({ phone, code, profile: withProfile ? buildProfile() : undefined })
+      });
+      setSuccessMsg(r.isNew ? "ثبت‌نام شما با موفقیت انجام شد! در حال ورود به پنل..." : `خوش آمدید، ${r.user.name}! در حال ورود...`);
+      setTimeout(() => {
+        if (r.isNew) {
+          onRegisterSuccess([r.user, ...allUsers.filter(u => u.id !== r.user.id)], r.user);
+        } else {
+          onLoginSuccess(r.user);
+        }
+      }, 600);
+    } catch (e: any) {
+      setErrorMsg(e.message);
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const handleDemoClick = (phone: string) => {
+    // Dev mode only: the fixed demo code logs in without requesting a code.
+    verifyCode(phone, "12345", false);
   };
 
   const handleLoginSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg("");
-    setSuccessMsg("");
-
-    if (!loginPhone.trim()) {
-      setErrorMsg("لطفاً شماره موبایل را وارد نمایید.");
-      return;
+    if (otpPhone) {
+      verifyCode(otpPhone, otpCode, false);
+    } else {
+      if (!loginPhone.trim()) {
+        setErrorMsg("لطفاً شماره موبایل را وارد نمایید.");
+        return;
+      }
+      sendCode(loginPhone, "login");
     }
-
-    // Clean phone number format (trim, standardize digits if necessary)
-    const normalizedPhone = loginPhone.trim();
-
-    // Match with user phone
-    const matchedUser = allUsers.find(
-      u => u.phone === normalizedPhone || u.phone.replace(/^0/, "") === normalizedPhone.replace(/^0/, "")
-    );
-
-    if (!matchedUser) {
-      setErrorMsg("کاربری با این شماره موبایل در سیستم یافت نشد. می‌توانید ثبت‌نام کنید.");
-      return;
-    }
-
-    // For simplicity, any non-empty password is accepted for testing, but let's encourage at least 4 chars
-    if (loginPassword.length < 4) {
-      setErrorMsg("رمز عبور باید حداقل ۴ کاراکتر باشد.");
-      return;
-    }
-
-    setSuccessMsg(`خوش آمدید، ${matchedUser.name}! در حال ورود...`);
-    setTimeout(() => {
-      onLoginSuccess(matchedUser);
-    }, 800);
   };
 
   const handleRegisterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg("");
-    setSuccessMsg("");
-
-    if (!regName.trim() || !regPhone.trim() || !regPassword.trim()) {
+    if (!regName.trim() || !regPhone.trim()) {
       setErrorMsg("لطفاً تمامی فیلدهای اجباری ستاره‌دار (*) را پر کنید.");
       return;
     }
-
-    // Check if phone already registered
-    const exists = allUsers.some(
-      u => u.phone === regPhone.trim() || u.phone.replace(/^0/, "") === regPhone.trim().replace(/^0/, "")
-    );
-
-    if (exists) {
-      setErrorMsg("این شماره موبایل قبلاً ثبت شده است. لطفاً وارد حساب خود شوید.");
+    if (regRole === "manager" && !salonName.trim()) {
+      setErrorMsg("لطفاً نام سالن زیبایی خود را وارد نمایید.");
       return;
     }
-
-    // Prepare custom attributes based on Role
-    let title = "کاربر لجندین";
-    let bioText = "عضو جدید جامعه متخصصین زیبایی کشور.";
-    let skills: Skill[] = [];
-
-    if (regRole === "manager") {
-      if (!salonName.trim()) {
-        setErrorMsg("لطفاً نام سالن زیبایی خود را وارد نمایید.");
-        return;
-      }
-      title = `مدیریت سالن ${salonName}`;
-      bioText = `مدیر و کارآفرین سالن زیبایی ${salonName} در شهر ${regCity}. آماده همکاری با آرتیست‌های خلاق و برتر کشور.`;
-    } else if (regRole === "artist") {
-      const actualTitle = artistTitle.trim() || "آرتیست تخصصی زیبایی";
-      title = actualTitle;
-      const mainSkill = artistSkillName.trim() || `تخصص لاین ${artistCategory}`;
-      skills = [{ name: mainSkill, category: artistCategory }];
-      bioText = `متخصص حرفه‌ای لاین ${artistCategory} در شهر ${regCity}. علاقه مند به همکاری با بهترین سالن‌های آرایشی و ارائه خدمات نوین.`;
+    if (otpPhone) {
+      verifyCode(otpPhone, otpCode, true);
     } else {
-      title = "مشتری عادی لجندین";
-      bioText = `مراجع گران‌قدر علاقه مند به دریافت خدمات زیبایی باکیفیت و باپرستیژ در شهر ${regCity}.`;
+      sendCode(regPhone, "register");
     }
-
-    // Beautiful stock avatar photos based on role/random
-    const randomSeed = Math.floor(Math.random() * 100);
-    const mockAvatars = [
-      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=150&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=150&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=150&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?q=80&w=150&auto=format&fit=crop"
-    ];
-    const chosenAvatar = mockAvatars[randomSeed % mockAvatars.length];
-
-    const newUser: User = {
-      id: "user-" + Date.now(),
-      name: regName.trim(),
-      role: regRole,
-      phone: regPhone.trim(),
-      email: `${Date.now()}@legendin.ir`,
-      avatar: chosenAvatar,
-      coverImage: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?q=80&w=800&auto=format&fit=crop",
-      title,
-      city: regCity,
-      bio: bioText,
-      
-      // Role specific fields
-      salonName: regRole === "manager" ? salonName.trim() : undefined,
-      salonLocation: regRole === "manager" ? (salonLocation.trim() || regCity) : undefined,
-      salonDescription: regRole === "manager" ? `مجموعه زیبایی تخصصی مدیریت شده توسط ${regName}` : undefined,
-      
-      skills: regRole === "artist" ? skills : [],
-      certifications: regRole === "artist" ? [`مدرک معتبر فنی و حرفه ای لاین ${artistCategory}`] : [],
-      portfolio: [],
-      reviews: [],
-      rating: regRole === "artist" ? 5.0 : undefined,
-      openForHiring: regRole !== "client",
-      acceptingRequests: true
-    };
-
-    const updatedList = [newUser, ...allUsers];
-    setSuccessMsg("ثبت‌نام شما با موفقیت انجام شد! در حال ورود به پنل...");
-    
-    setTimeout(() => {
-      onRegisterSuccess(updatedList, newUser);
-    }, 1000);
   };
 
+  // Code entry block, shown under the form once a code has been sent.
+  const renderOtpStep = (mode: "login" | "register") =>
+    otpPhone && (
+      <div className="space-y-2 p-3 bg-sky-50 border border-sky-200 rounded-2xl animate-fade-in">
+        <label className="block text-xs text-slate-600 font-bold mr-1">
+          کد ۵ رقمی ارسال‌شده به {toPersianDigits(otpPhone)} *
+        </label>
+        <div className="relative">
+          <input
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={5}
+            required
+            autoFocus
+            placeholder="- - - - -"
+            value={otpCode}
+            onChange={(e) => setOtpCode(e.target.value.replace(/[^\d۰-۹]/g, ""))}
+            className="w-full bg-white border border-slate-200 focus:border-primary outline-none text-base rounded-xl p-3 pl-10 text-slate-800 font-black tracking-[0.5em] text-center"
+            dir="ltr"
+          />
+          <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-4" />
+        </div>
+        {devCode && (
+          <p className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">
+            حالت آزمایشی (سرور پیامک هنوز متصل نیست): کد {toPersianDigits(devCode)} است.
+          </p>
+        )}
+        <div className="flex items-center justify-between text-xs font-bold">
+          <button type="button" onClick={resetOtp} className="text-slate-500 hover:text-slate-800 cursor-pointer">
+            تغییر شماره
+          </button>
+          <button
+            type="button"
+            disabled={resendIn > 0 || isBusy}
+            onClick={() => sendCode(otpPhone, mode)}
+            className="text-primary disabled:text-slate-400 flex items-center gap-1 cursor-pointer disabled:cursor-default"
+          >
+            <RefreshCw className="w-3 h-3" />
+            {resendIn > 0 ? `ارسال مجدد تا ${toPersianDigits(resendIn)} ثانیه` : "ارسال مجدد کد"}
+          </button>
+        </div>
+      </div>
+    );
+
   return (
-    <div className="min-h-screen bg-[#F7F5F0] flex flex-col justify-between text-right" dir="rtl">
-      
-      {/* Visual Landing Banner Header */}
-      <header className="bg-white border-b border-slate-200/80 px-4 py-4.5 shadow-3xs">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-[#0284c7] flex items-center justify-center shadow-md">
-              <Sparkles className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <h1 className="text-base font-black text-slate-900 tracking-tight flex items-center gap-1.5">
-                لجندین <span className="text-[#0284c7] text-[10px] bg-[#0284c7]/10 px-2 py-0.5 rounded-md font-bold">بستر بازار کار زیبایی</span>
-              </h1>
-              <p className="text-[10px] text-slate-400 font-bold mt-0.5">بزرگترین شبکه تعاملی، کاریابی و استخدام متخصصین سالن‌های زیبایی</p>
-            </div>
-          </div>
-          <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-500 font-bold">
-            <span>نسخه نهایی پلتفرم</span>
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Grid View */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-8 flex flex-col md:flex-row items-center justify-center gap-8 lg:gap-12">
-        
-        {/* Left Column: Brand Pitch / Features (Visible on larger screens) */}
-        <div className="flex-1 space-y-6 text-right max-w-md hidden md:block">
-          <div className="space-y-2">
-            <span className="text-xs bg-[#0284c7]/10 text-[#0284c7] px-3 py-1.5 rounded-full font-extrabold tracking-wide">جامعه متخصصین زیبایی ایران</span>
-            <h2 className="text-2xl font-black text-slate-800 leading-tight">شبکه اجتماعی لجندین چیست؟</h2>
-            <p className="text-xs text-slate-500 leading-relaxed font-medium">
-              لجندین اولین پلتفرم دوطرفه مجهز به ابزار راداری تخصص‌هاست که مستقیماً آرتیست‌های خلاق را به برترین کارفرمایان سالن‌های لوکس متصل می‌کند.
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            <div className="flex items-start gap-3 bg-white p-4 rounded-2xl border border-slate-100 shadow-3xs">
-              <div className="p-2 bg-[#0284c7]/10 rounded-xl text-[#0284c7]">
-                <Briefcase className="w-5 h-5" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-slate-800">صندوق پیشنهادات و استخدام مستقیم</h4>
-                <p className="text-[10px] text-slate-400 font-medium mt-1">مدیران سالن‌ها می‌توانند با بررسی رزومه‌ها به آرتیست‌ها آفر کاری مستقیم ارسال کنند.</p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 bg-white p-4 rounded-2xl border border-slate-100 shadow-3xs">
-              <div className="p-2 bg-[#0284c7]/10 rounded-xl text-[#0284c7]">
-                <Building className="w-5 h-5" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-slate-800">ماتریکس ارزیابی مهارت‌های فنی</h4>
-                <p className="text-[10px] text-slate-400 font-medium mt-1">نمودارهای راداری اختصاصی برای سنجش عادلانه ابعاد تخصصی و رضایت‌مندی مراجعین.</p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 bg-white p-4 rounded-2xl border border-slate-100 shadow-3xs">
-              <div className="p-2 bg-[#0284c7]/10 rounded-xl text-[#0284c7]">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-slate-800">خوراک تعاملی همکاران (Feed)</h4>
-                <p className="text-[10px] text-slate-400 font-medium mt-1">به اشتراک‌گذاری روزانه تصاویر، نمونه کارهای جدید، فرصت‌های فورس‌ماژور و تجربیات همکاران.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Column: Authentication Form Card */}
-        <div className="w-full max-w-md bg-white border border-slate-200/80 rounded-3xl shadow-lg overflow-hidden flex flex-col shrink-0">
+    <div className="flex flex-col text-right" dir="rtl">
           
           {/* Tab selectors */}
-          <div className="flex border-b border-slate-100 bg-slate-50/50">
+          <div role="tablist" className="flex border-b border-slate-100 bg-slate-50/50 sticky top-0 z-10">
             <button
-              onClick={() => {
-                setActiveTab("login");
-                setErrorMsg("");
-                setSuccessMsg("");
-              }}
-              className={`flex-1 text-center py-4 text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+              onClick={() => switchTab("login")}
+              className={`flex-1 text-center py-4 text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
                 activeTab === "login"
-                  ? "bg-white text-[#0284c7] border-b-2 border-[#0284c7]"
+                  ? "bg-white text-primary border-b-2 border-primary"
                   : "text-slate-400 hover:text-slate-700 hover:bg-slate-50/80"
               }`}
             >
               <LogIn className="w-4 h-4" />
-              ورود به سیستم
+              ورود
             </button>
             <button
-              onClick={() => {
-                setActiveTab("register");
-                setErrorMsg("");
-                setSuccessMsg("");
-              }}
-              className={`flex-1 text-center py-4 text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+              onClick={() => switchTab("register")}
+              className={`flex-1 text-center py-4 text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
                 activeTab === "register"
-                  ? "bg-white text-[#0284c7] border-b-2 border-[#0284c7]"
+                  ? "bg-white text-primary border-b-2 border-primary"
                   : "text-slate-400 hover:text-slate-700 hover:bg-slate-50/80"
               }`}
             >
               <UserPlus className="w-4 h-4" />
-              عضویت آرتیست / سالن جدید
+              ساخت حساب
             </button>
           </div>
 
@@ -317,14 +292,14 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
             
             {/* Feedback Notifications */}
             {errorMsg && (
-              <div className="bg-rose-50 border border-rose-200 text-rose-700 p-3.5 rounded-2xl text-[11px] font-bold flex items-center gap-2 animate-fade-in">
+              <div className="bg-rose-50 border border-rose-200 text-rose-700 p-3.5 rounded-2xl text-xs font-bold flex items-center gap-2 animate-fade-in">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{errorMsg}</span>
               </div>
             )}
 
             {successMsg && (
-              <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 p-3.5 rounded-2xl text-[11px] font-bold flex items-center gap-2 animate-fade-in">
+              <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 p-3.5 rounded-2xl text-xs font-bold flex items-center gap-2 animate-fade-in">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>{successMsg}</span>
               </div>
@@ -333,65 +308,55 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
             {/* LOGIN PANEL */}
             {activeTab === "login" && (
               <form onSubmit={handleLoginSubmit} className="space-y-4">
-                <div className="text-center pb-2">
-                  <h3 className="text-sm font-black text-slate-800">خوش آمدید! وارد لجندین شوید</h3>
-                  <p className="text-[10px] text-slate-400 font-bold mt-1">با شماره موبایل دمو یا شماره ثبت‌نامی خود لاگین کنید.</p>
-                </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[10px] text-slate-500 font-extrabold mr-1">شماره موبایل دمو یا ثبت‌نامی *</label>
+                  <label className="block text-xs text-slate-500 font-bold mr-1">شماره موبایل *</label>
                   <div className="relative">
                     <input
-                      type="text"
                       required
-                      placeholder="مثال: 09121111111"
+                      aria-label="شماره موبایل"
+                      placeholder="۰۹۱۲۱۲۳۴۵۶۷"
                       value={loginPhone}
+                      readOnly={Boolean(otpPhone)}
+                      type="tel" inputMode="tel" autoComplete="tel" dir="ltr"
                       onChange={(e) => setLoginPhone(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-[#0284c7] outline-none text-xs rounded-xl p-3 pl-10 text-slate-800 font-bold tracking-wider"
+                      className="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-primary outline-none text-xs rounded-xl p-3 pl-10 text-slate-800 font-bold tracking-wider"
                     />
                     <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
                   </div>
                 </div>
 
-                <div className="space-y-1">
-                  <label className="block text-[10px] text-slate-500 font-extrabold mr-1">رمز عبور امنیتی *</label>
-                  <div className="relative">
-                    <input
-                      type="password"
-                      required
-                      placeholder="حداقل ۴ کاراکتر (مثال: ۱۲۳۴۵۶)"
-                      value={loginPassword}
-                      onChange={(e) => setLoginPassword(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-[#0284c7] outline-none text-xs rounded-xl p-3 pl-10 text-slate-800 font-bold tracking-wider"
-                    />
-                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                  </div>
-                </div>
+                {renderOtpStep("login")}
 
                 <button
                   type="submit"
-                  className="w-full bg-[#0284c7] hover:bg-[#0369a1] text-white py-3 rounded-xl text-xs font-black shadow-md transition-all active:scale-98 cursor-pointer flex items-center justify-center gap-1.5"
+                  disabled={isBusy}
+                  className="w-full bg-primary hover:bg-primary-hover disabled:opacity-60 text-white py-3 rounded-xl text-xs font-bold shadow-md transition-all active:scale-98 cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   <LogIn className="w-4 h-4" />
-                  ورود امن به سیستم بازار کار
+                  {otpPhone ? "تأیید کد و ورود" : "دریافت کد ورود"}
                 </button>
+                <p className="text-center text-xs text-slate-500">
+                  حساب ندارید؟{" "}
+                  <button type="button" onClick={() => switchTab("register")} className="text-primary font-bold underline-offset-2 hover:underline cursor-pointer">ساخت حساب</button>
+                </p>
               </form>
             )}
 
             {/* REGISTER PANEL */}
             {activeTab === "register" && (
-              <form onSubmit={handleRegisterSubmit} className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+              <form onSubmit={handleRegisterSubmit} className="space-y-3">
                 
                 {/* Role Switcher in registration */}
                 <div className="space-y-1.5">
-                  <label className="block text-[10px] text-slate-500 font-extrabold mr-1">نوع کاربری خود را انتخاب کنید *</label>
+                  <label className="block text-xs text-slate-500 font-bold mr-1">نوع کاربری خود را انتخاب کنید *</label>
                   <div className="grid grid-cols-3 gap-2">
                     <button
                       type="button"
                       onClick={() => setRegRole("artist")}
-                      className={`py-2 rounded-xl text-[10px] font-black border text-center cursor-pointer transition-all ${
+                      className={`py-2 rounded-xl text-xs font-bold border text-center cursor-pointer transition-all ${
                         regRole === "artist"
-                          ? "bg-[#0284c7]/10 border-[#0284c7] text-[#0284c7] font-black"
+                          ? "bg-primary/10 border-primary text-primary font-bold"
                           : "bg-white border-slate-200 text-slate-500 hover:bg-slate-50"
                       }`}
                     >
@@ -400,9 +365,9 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
                     <button
                       type="button"
                       onClick={() => setRegRole("manager")}
-                      className={`py-2 rounded-xl text-[10px] font-black border text-center cursor-pointer transition-all ${
+                      className={`py-2 rounded-xl text-xs font-bold border text-center cursor-pointer transition-all ${
                         regRole === "manager"
-                          ? "bg-[#0284c7]/10 border-[#0284c7] text-[#0284c7] font-black"
+                          ? "bg-primary/10 border-primary text-primary font-bold"
                           : "bg-white border-slate-200 text-slate-500 hover:bg-slate-50"
                       }`}
                     >
@@ -411,9 +376,9 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
                     <button
                       type="button"
                       onClick={() => setRegRole("client")}
-                      className={`py-2 rounded-xl text-[10px] font-black border text-center cursor-pointer transition-all ${
+                      className={`py-2 rounded-xl text-xs font-bold border text-center cursor-pointer transition-all ${
                         regRole === "client"
-                          ? "bg-[#0284c7]/10 border-[#0284c7] text-[#0284c7] font-black"
+                          ? "bg-primary/10 border-primary text-primary font-bold"
                           : "bg-white border-slate-200 text-slate-500 hover:bg-slate-50"
                       }`}
                     >
@@ -423,7 +388,7 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[10px] text-slate-500 font-extrabold mr-1">نام و نام خانوادگی *</label>
+                  <label className="block text-xs text-slate-500 font-bold mr-1">نام و نام خانوادگی *</label>
                   <div className="relative">
                     <input
                       type="text"
@@ -431,112 +396,95 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
                       placeholder="مثال: الناز راد"
                       value={regName}
                       onChange={(e) => setRegName(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-[#0284c7] outline-none text-xs rounded-xl p-2.5 pl-9 text-slate-800 font-bold"
+                      className="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-primary outline-none text-xs rounded-xl p-2.5 pl-9 text-slate-800 font-bold"
                     />
                     <UserIcon className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[10px] text-slate-500 font-extrabold mr-1">شماره موبایل *</label>
+                  <label className="block text-xs text-slate-500 font-bold mr-1">شماره موبایل *</label>
                   <div className="relative">
                     <input
-                      type="text"
                       required
-                      placeholder="مثال: 09121234567"
+                      aria-label="شماره موبایل"
+                      placeholder="۰۹۱۲۱۲۳۴۵۶۷"
                       value={regPhone}
+                      readOnly={Boolean(otpPhone)}
+                      type="tel" inputMode="tel" autoComplete="tel" dir="ltr"
                       onChange={(e) => setRegPhone(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-[#0284c7] outline-none text-xs rounded-xl p-2.5 pl-9 text-slate-800 font-bold tracking-wider"
+                      className="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-primary outline-none text-xs rounded-xl p-2.5 pl-9 text-slate-800 font-bold tracking-wider"
                     />
                     <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="space-y-1">
-                    <label className="block text-[10px] text-slate-500 font-extrabold mr-1">شهر محل فعالیت *</label>
-                    <div className="relative">
-                      <select
-                        value={regCity}
-                        onChange={(e) => setRegCity(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-[#0284c7] outline-none text-xs rounded-xl p-2.5 text-slate-800 font-bold"
-                      >
-                        <option value="تهران">تهران</option>
-                        <option value="اصفهان">اصفهان</option>
-                        <option value="شیراز">شیراز</option>
-                        <option value="مشهد">مشهد</option>
-                        <option value="تبریز">تبریز</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="block text-[10px] text-slate-500 font-extrabold mr-1">رمز عبور دلخواه *</label>
-                    <div className="relative">
-                      <input
-                        type="password"
-                        required
-                        placeholder="حداقل ۴ حرف"
-                        value={regPassword}
-                        onChange={(e) => setRegPassword(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-[#0284c7] outline-none text-xs rounded-xl p-2.5 pl-9 text-slate-800 font-bold"
-                      />
-                      <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                    </div>
-                  </div>
+                <div className="space-y-1">
+                  <label className="block text-xs text-slate-500 font-bold mr-1">شهر محل فعالیت *</label>
+                  <select
+                    value={regCity}
+                    onChange={(e) => setRegCity(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-primary outline-none text-xs rounded-xl p-2.5 text-slate-800 font-bold"
+                  >
+                    <option value="تهران">تهران</option>
+                    <option value="اصفهان">اصفهان</option>
+                    <option value="شیراز">شیراز</option>
+                    <option value="مشهد">مشهد</option>
+                    <option value="تبریز">تبریز</option>
+                  </select>
                 </div>
 
                 {/* ROLE-SPECIFIC ADDITIONAL FIELDS */}
                 {regRole === "manager" && (
-                  <div className="p-3 bg-slate-50 border border-slate-150 rounded-2xl space-y-2.5 animate-fade-in">
-                    <span className="text-[9px] text-[#0284c7] font-black block">🏢 اطلاعات تکمیلی سالن‌دار:</span>
+                  <div className="p-3 bg-slate-50 border border-slate-200 rounded-2xl space-y-2.5 animate-fade-in">
+                    <span className="text-caption text-primary font-bold block">🏢 اطلاعات تکمیلی سالن‌دار:</span>
                     
                     <div className="space-y-1">
-                      <label className="block text-[9px] text-slate-400 font-extrabold">نام تجاری سالن زیبایی *</label>
+                      <label className="block text-caption text-slate-400 font-bold">نام تجاری سالن زیبایی *</label>
                       <input
                         type="text"
                         placeholder="مثال: سالن زیبایی شیک‌رخ"
                         value={salonName}
                         onChange={(e) => setSalonName(e.target.value)}
-                        className="w-full bg-white border border-slate-200 focus:border-[#0284c7] outline-none text-xs rounded-lg p-2 text-slate-800 font-bold"
+                        className="w-full bg-white border border-slate-200 focus:border-primary outline-none text-xs rounded-lg p-2 text-slate-800 font-bold"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="block text-[9px] text-slate-400 font-extrabold">آدرس پستی سالن</label>
+                      <label className="block text-caption text-slate-400 font-bold">آدرس پستی سالن</label>
                       <input
                         type="text"
                         placeholder="مثال: جردن، خیابان گلفام، پلاک ۱۰"
                         value={salonLocation}
                         onChange={(e) => setSalonLocation(e.target.value)}
-                        className="w-full bg-white border border-slate-200 focus:border-[#0284c7] outline-none text-xs rounded-lg p-2 text-slate-800 font-medium"
+                        className="w-full bg-white border border-slate-200 focus:border-primary outline-none text-xs rounded-lg p-2 text-slate-800 font-medium"
                       />
                     </div>
                   </div>
                 )}
 
                 {regRole === "artist" && (
-                  <div className="p-3 bg-slate-50 border border-slate-150 rounded-2xl space-y-2.5 animate-fade-in">
-                    <span className="text-[9px] text-[#0284c7] font-black block">🎨 اطلاعات تخصصی آرتیست:</span>
+                  <div className="p-3 bg-slate-50 border border-slate-200 rounded-2xl space-y-2.5 animate-fade-in">
+                    <span className="text-caption text-primary font-bold block">🎨 اطلاعات تخصصی آرتیست:</span>
                     
                     <div className="grid grid-cols-2 gap-2">
                       <div className="space-y-1">
-                        <label className="block text-[9px] text-slate-400 font-extrabold">عنوان تخصص شما *</label>
+                        <label className="block text-caption text-slate-400 font-bold">عنوان تخصص شما *</label>
                         <input
                           type="text"
                           placeholder="مثال: مستر هیرکات"
                           value={artistTitle}
                           onChange={(e) => setArtistTitle(e.target.value)}
-                          className="w-full bg-white border border-slate-200 focus:border-[#0284c7] outline-none text-xs rounded-lg p-2 text-slate-800 font-bold"
+                          className="w-full bg-white border border-slate-200 focus:border-primary outline-none text-xs rounded-lg p-2 text-slate-800 font-bold"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="block text-[9px] text-slate-400 font-extrabold">لاین اصلی فعالیت</label>
+                        <label className="block text-caption text-slate-400 font-bold">لاین اصلی فعالیت</label>
                         <select
                           value={artistCategory}
                           onChange={(e) => setArtistCategory(e.target.value)}
-                          className="w-full bg-white border border-slate-200 focus:border-[#0284c7] outline-none text-xs rounded-lg p-2 text-slate-800 font-bold"
+                          className="w-full bg-white border border-slate-200 focus:border-primary outline-none text-xs rounded-lg p-2 text-slate-800 font-bold"
                         >
                           <option value="رنگ مو">رنگ مو</option>
                           <option value="ناخن">لاین ناخن</option>
@@ -548,33 +496,37 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
                     </div>
 
                     <div className="space-y-1">
-                      <label className="block text-[9px] text-slate-400 font-extrabold">اولین مهارت شاخص و کلیدی شما *</label>
+                      <label className="block text-caption text-slate-400 font-bold">اولین مهارت شاخص و کلیدی شما *</label>
                       <input
                         type="text"
                         placeholder="مثال: تکنیک ایرتاچ روسی"
                         value={artistSkillName}
                         onChange={(e) => setArtistSkillName(e.target.value)}
-                        className="w-full bg-white border border-slate-200 focus:border-[#0284c7] outline-none text-xs rounded-lg p-2 text-slate-800 font-bold"
+                        className="w-full bg-white border border-slate-200 focus:border-primary outline-none text-xs rounded-lg p-2 text-slate-800 font-bold"
                       />
                     </div>
                   </div>
                 )}
 
+                {renderOtpStep("register")}
+
                 <button
                   type="submit"
-                  className="w-full bg-[#0284c7] hover:bg-[#0369a1] text-white py-2.5 rounded-xl text-xs font-black shadow-md transition-all active:scale-98 cursor-pointer mt-3"
+                  disabled={isBusy}
+                  className="w-full bg-primary hover:bg-primary-hover disabled:opacity-60 text-white py-2.5 rounded-xl text-xs font-bold shadow-md transition-all active:scale-98 cursor-pointer mt-3"
                 >
-                  تکمیل ثبت‌نام و ورود به پنل کاربری
+                  {otpPhone ? "تکمیل ثبت‌نام و ورود به پنل کاربری" : "دریافت کد تأیید شماره"}
                 </button>
               </form>
             )}
 
           </div>
 
-          {/* DEMO ACCOUNTS DRAWER / ACCORDION */}
+          {/* DEMO ACCOUNTS — only while the server is in OTP dev mode */}
+          {import.meta.env.DEV && devMode && (
           <div className="bg-slate-50 border-t border-slate-100 p-4.5">
-            <span className="text-[10px] text-slate-400 font-extrabold uppercase tracking-wide block mb-3 text-center">
-              🔐 ورود سریع آزمایشی (فقط با یک کلیک)
+            <span className="text-xs text-slate-400 font-bold uppercase tracking-wide block mb-3 text-center">
+              ورود آزمایشی (فقط در محیط توسعه)
             </span>
             <div className="grid grid-cols-2 gap-2">
               {demoAccounts.map((demo) => (
@@ -584,28 +536,20 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
                   onClick={() => handleDemoClick(demo.phone)}
                   className="flex items-center gap-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl p-2 transition-all cursor-pointer text-right group"
                 >
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={demo.avatar}
                     alt={demo.name}
                     className="w-7 h-7 rounded-full object-cover border border-slate-100 shrink-0"
                   />
                   <div className="min-w-0 flex-1">
-                    <h5 className="text-[9.5px] font-black text-slate-800 truncate group-hover:text-[#0284c7]">{demo.name}</h5>
-                    <p className="text-[8px] text-[#0284c7] font-extrabold truncate">{demo.role}</p>
+                    <h5 className="text-caption font-bold text-slate-800 truncate group-hover:text-primary">{demo.name}</h5>
+                    <p className="text-caption text-primary font-bold truncate">{demo.role}</p>
                   </div>
                 </button>
               ))}
             </div>
           </div>
-
-        </div>
-
-      </main>
-
-      {/* Decorative footer details */}
-      <footer className="bg-white border-t border-slate-150 py-4 px-4 text-center">
-        <p className="text-[10px] text-slate-400 font-bold">لجندین، شبکه کاریابی سالن‌های زیبایی کشور. طراحی شده بر پایه استاندارد مدرن و پرسونای بازار.</p>
-      </footer>
+          )}
 
     </div>
   );

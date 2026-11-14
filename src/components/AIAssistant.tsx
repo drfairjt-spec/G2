@@ -14,6 +14,7 @@ import {
   ArrowLeft,
   Scissors
 } from "lucide-react";
+import { apiFetch } from "../utils/api";
 import { User, ClientRequest } from "../types";
 import { toPersianDigits } from "../utils/shamsi";
 import Markdown from "react-markdown";
@@ -103,17 +104,12 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
         content: m.content
       }));
 
-      const response = await fetch("/api/chat", {
+      // The server grounds the model in its own data (CRM snapshot for
+      // managers, service catalogue for others) instead of receiving every
+      // user's phone number and the whole ledger from the browser.
+      const response = await apiFetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: chatHistory,
-          role: currentUser.role,
-          userName: currentUser.name,
-          allUsers,
-          clientRequests,
-          transactions
-        })
+        body: JSON.stringify({ messages: chatHistory })
       });
 
       if (!response.ok) {
@@ -155,14 +151,14 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
   return (
     <div className="bg-white border border-slate-200/80 rounded-3xl overflow-hidden shadow-xs flex flex-col h-[70vh] md:h-[75vh] text-right font-sans" dir="rtl">
       {/* Header Banner */}
-      <div className="bg-gradient-to-l from-[#0284c7] to-[#0369a1] p-4.5 text-white flex items-center justify-between shadow-sm shrink-0">
+      <div className="bg-gradient-to-l from-primary to-primary-hover p-4.5 text-white flex items-center justify-between shadow-sm shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white ring-2 ring-white/10 shadow-inner">
             {isManager ? <TrendingUp className="w-5 h-5 animate-pulse" /> : <Sparkles className="w-5 h-5 animate-pulse" />}
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] bg-emerald-500/30 text-emerald-300 font-extrabold px-1.5 py-0.5 rounded-full border border-emerald-500/20">
+              <span className="text-xs bg-emerald-500/30 text-emerald-300 font-bold px-1.5 py-0.5 rounded-full border border-emerald-500/20">
                 برخط • هوش مصنوعی
               </span>
             </div>
@@ -174,19 +170,19 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
 
         {messages.length > 1 && (
           isConfirmingClear ? (
-            <div className="flex items-center gap-1.5 bg-white/10 p-1 px-2 rounded-xl text-[10px] text-white">
+            <div className="flex items-center gap-1.5 bg-white/10 p-1 px-2 rounded-xl text-xs text-white">
               <span className="font-bold">پاک شود؟</span>
               <button
                 type="button"
                 onClick={handleClearChat}
-                className="bg-rose-600 hover:bg-rose-700 text-white font-bold px-2 py-0.5 rounded-md cursor-pointer text-[9px]"
+                className="bg-rose-600 hover:bg-rose-700 text-white font-bold px-2 py-0.5 rounded-md cursor-pointer text-caption"
               >
                 بله
               </button>
               <button
                 type="button"
                 onClick={() => setIsConfirmingClear(false)}
-                className="bg-white/20 hover:bg-white/30 text-white font-bold px-2 py-0.5 rounded-md cursor-pointer text-[9px]"
+                className="bg-white/20 hover:bg-white/30 text-white font-bold px-2 py-0.5 rounded-md cursor-pointer text-caption"
               >
                 خیر
               </button>
@@ -216,7 +212,7 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
               {/* Avatar Icon */}
               <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-2xs ${
                 isUser 
-                  ? "bg-[#0284c7] text-white" 
+                  ? "bg-primary text-white" 
                   : isManager 
                   ? "bg-amber-100 text-amber-700 border border-amber-200" 
                   : "bg-emerald-100 text-emerald-700 border border-emerald-200"
@@ -233,8 +229,8 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
               {/* Message Content Bubble */}
               <div className={`rounded-2xl px-4 py-3 text-right text-xs leading-relaxed ${
                 isUser 
-                  ? "bg-[#0284c7] text-white rounded-tl-none shadow-xs" 
-                  : "bg-white text-slate-800 border border-slate-150/80 rounded-tr-none shadow-2xs"
+                  ? "bg-primary text-white rounded-tl-none shadow-xs" 
+                  : "bg-white text-slate-800 border border-slate-200/80 rounded-tr-none shadow-2xs"
               }`}>
                 {isUser ? (
                   <p className="whitespace-pre-line font-medium">{msg.content}</p>
@@ -245,7 +241,7 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
                 )}
                 
                 {/* Time Indicator */}
-                <p className={`text-[8.5px] mt-2 ${isUser ? "text-white/60 text-left" : "text-slate-400 text-right"} font-mono font-bold`}>
+                <p className={`text-caption mt-2 ${isUser ? "text-white/60 text-left" : "text-slate-400 text-right"} font-bold`}>
                   {msg.timestamp.toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" })}
                 </p>
               </div>
@@ -259,13 +255,13 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
             <div className="w-8 h-8 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center shrink-0 border border-slate-300">
               <Loader2 className="w-4 h-4 animate-spin" />
             </div>
-            <div className="bg-white border border-slate-150 rounded-2xl rounded-tr-none px-4 py-3 flex items-center gap-2 shadow-2xs">
+            <div className="bg-white border border-slate-200 rounded-2xl rounded-tr-none px-4 py-3 flex items-center gap-2 shadow-2xs">
               <span className="flex gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce delay-75"></span>
                 <span className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce delay-150"></span>
                 <span className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce delay-300"></span>
               </span>
-              <span className="text-[10.5px] text-slate-400 font-bold">لجندین در حال تحلیل و پاسخ...</span>
+              <span className="text-xs text-slate-400 font-bold">لجندین در حال تحلیل و پاسخ...</span>
             </div>
           </div>
         )}
@@ -276,8 +272,8 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
       {/* Suggestion Presets */}
       {messages.length <= 2 && (
         <div className="px-4.5 py-3 border-t border-slate-100 bg-slate-50/30 shrink-0">
-          <p className="text-[9.5px] text-slate-400 font-black mb-2 flex items-center gap-1">
-            <Compass className="w-3.5 h-3.5 text-[#0284c7]" /> سوالات پیشنهادی و سریع:
+          <p className="text-caption text-slate-400 font-bold mb-2 flex items-center gap-1">
+            <Compass className="w-3.5 h-3.5 text-primary" /> سوالات پیشنهادی و سریع:
           </p>
           <div className="flex flex-wrap gap-1.5">
             {currentSuggestions.map((item, idx) => (
@@ -286,7 +282,7 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
                 type="button"
                 onClick={() => handleSendMessage(item.query)}
                 disabled={isLoading}
-                className="text-[9.5px] font-extrabold bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 px-3 py-1.5 rounded-xl transition-all cursor-pointer shadow-3xs disabled:opacity-50"
+                className="text-caption font-bold bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 px-3 py-1.5 rounded-xl transition-all cursor-pointer shadow-3xs disabled:opacity-50"
               >
                 {item.text}
               </button>
@@ -305,10 +301,11 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
       >
         <button
           type="submit"
+          aria-label="ارسال پیام"
           disabled={!input.trim() || isLoading}
           className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
             input.trim() && !isLoading
-              ? "bg-[#0284c7] hover:bg-[#0369a1] text-white cursor-pointer active:scale-95"
+              ? "bg-primary hover:bg-primary-hover text-white cursor-pointer active:scale-95"
               : "bg-slate-100 text-slate-400 cursor-not-allowed"
           }`}
         >
@@ -320,7 +317,7 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={isManager ? "از من بپرسید... مثلا: گزارش درآمد نوبت‌های تایید شده" : "سوالی داری؟ مثلا: مدل کاشت ناخن تا رنج قیمت ۲ میلیون تومن..."}
-          className="flex-1 bg-slate-50 hover:bg-slate-100/70 focus:bg-white text-xs text-slate-800 placeholder-slate-400 border border-slate-200 focus:border-[#0284c7] rounded-xl px-4 py-3 text-right outline-none transition-all font-semibold"
+          className="flex-1 bg-slate-50 hover:bg-slate-100/70 focus:bg-white text-xs text-slate-800 placeholder-slate-400 border border-slate-200 focus:border-primary rounded-xl px-4 py-3 text-right outline-none transition-all font-semibold"
           disabled={isLoading}
         />
       </form>

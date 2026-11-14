@@ -1,9 +1,11 @@
-import { jalaliToGregorian } from "./shamsi";
+import { jalaliToGregorian, toEnglishDigits } from "./shamsi";
 import { ClientRequest } from "../types";
 
 export function calculateCancellationFee(request: ClientRequest): { feeApplied: boolean; feeAmount?: number } {
   try {
-    const dateParts = request.preferredDate.split("/");
+    // Dates may be stored with Persian digits ("۱۴۰۵/۰۸/۲۳"); parseInt on those
+    // returns NaN, which silently disabled the fee.
+    const dateParts = toEnglishDigits(request.preferredDate || "").split("/");
     if (dateParts.length !== 3) {
       return { feeApplied: false };
     }
@@ -16,7 +18,7 @@ export function calculateCancellationFee(request: ClientRequest): { feeApplied: 
     let hours = 12;
     let minutes = 0;
     if (request.preferredTime) {
-      const timeParts = request.preferredTime.split(":");
+      const timeParts = toEnglishDigits(request.preferredTime).split(":");
       if (timeParts.length === 2) {
         hours = parseInt(timeParts[0], 10);
         minutes = parseInt(timeParts[1], 10);
@@ -24,6 +26,9 @@ export function calculateCancellationFee(request: ClientRequest): { feeApplied: 
     }
 
     const requestDate = new Date(gy, gm - 1, gd, hours, minutes);
+    if (Number.isNaN(requestDate.getTime())) {
+      return { feeApplied: false };
+    }
     const now = new Date();
 
     const diffMs = requestDate.getTime() - now.getTime();

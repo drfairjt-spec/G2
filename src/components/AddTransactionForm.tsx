@@ -1,7 +1,9 @@
 import React, { useState } from "react";
+import { DialogShell } from "./ui/Modal";
 import { User, Transaction, TransactionDirection, TransactionCategory } from "../types";
-import { PERSIAN_MONTHS, getCurrentJalaliDateString, toPersianDigits } from "../utils/shamsi";
+import { PERSIAN_MONTHS, getCurrentJalaliDateString, toPersianDigits, formatNumber, toEnglishDigits } from "../utils/shamsi";
 import { X, Calendar, DollarSign, User as UserIcon, FileText, Check } from "lucide-react";
+import { toast } from "./ui/feedback";
 
 interface AddTransactionFormProps {
   artists: User[];
@@ -38,7 +40,7 @@ export default function AddTransactionForm({ artists, salonId, onClose, onSubmit
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     // Keep only numeric digits
-    const cleanVal = e.target.value.replace(/[^\d]/g, "");
+    const cleanVal = toEnglishDigits(e.target.value).replace(/[^\d]/g, "");
     setAmount(cleanVal);
   };
 
@@ -55,7 +57,7 @@ export default function AddTransactionForm({ artists, salonId, onClose, onSubmit
     e.preventDefault();
     const parsedAmount = parseInt(amount, 10);
     if (isNaN(parsedAmount) || parsedAmount <= 0) {
-      alert("لطفاً مبلغ معتبری وارد نمایید.");
+      toast("لطفاً مبلغ معتبری وارد نمایید.");
       return;
     }
 
@@ -97,13 +99,13 @@ export default function AddTransactionForm({ artists, salonId, onClose, onSubmit
   const activeCategories = direction === "income" ? incomeCategories : costCategories;
 
   return (
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 font-sans" dir="rtl">
+    <DialogShell onClose={onClose} label="ثبت تراکنش" className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 font-sans">
       <div className="bg-white rounded-3xl w-full max-w-lg border border-slate-100 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         
         {/* Header */}
-        <div className="p-5 border-b border-slate-50 flex items-center justify-between bg-[#0284c7]/5">
+        <div className="p-5 border-b border-slate-50 flex items-center justify-between bg-primary/5">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-[#0284c7]/15 flex items-center justify-center text-[#0284c7]">
+            <div className="w-8 h-8 rounded-xl bg-primary/15 flex items-center justify-center text-primary">
               <DollarSign className="w-4 h-4" />
             </div>
             <h3 className="text-sm font-black text-slate-900">ثبت تراکنش مالی جدید</h3>
@@ -120,14 +122,14 @@ export default function AddTransactionForm({ artists, salonId, onClose, onSubmit
           
           {/* Direction Toggle */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-slate-500">نوع تراکنش</label>
+            <label className="text-xs font-bold text-slate-500">نوع تراکنش</label>
             <div className="grid grid-cols-2 gap-2 bg-slate-50 p-1 rounded-2xl border border-slate-100">
               <button
                 type="button"
                 onClick={() => handleDirectionChange("income")}
-                className={`py-2 px-3 rounded-xl text-xs font-black transition-all cursor-pointer text-center ${
+                className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer text-center ${
                   direction === "income"
-                    ? "bg-[#0284c7] text-white shadow-sm"
+                    ? "bg-primary text-white shadow-sm"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -136,7 +138,7 @@ export default function AddTransactionForm({ artists, salonId, onClose, onSubmit
               <button
                 type="button"
                 onClick={() => handleDirectionChange("cost")}
-                className={`py-2 px-3 rounded-xl text-xs font-black transition-all cursor-pointer text-center ${
+                className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer text-center ${
                   direction === "cost"
                     ? "bg-rose-600 text-white shadow-sm"
                     : "text-slate-500 hover:text-slate-800"
@@ -151,17 +153,19 @@ export default function AddTransactionForm({ artists, salonId, onClose, onSubmit
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Amount */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-slate-500">مبلغ تراکنش (تومان)</label>
+              <label className="text-xs font-bold text-slate-500">مبلغ تراکنش (تومان)</label>
               <div className="relative">
                 <input
                   type="text"
+                  inputMode="numeric"
+                  aria-label="مبلغ تراکنش (تومان)"
                   required
-                  value={amount ? parseInt(amount, 10).toLocaleString() : ""}
+                  value={amount ? formatNumber(parseInt(amount, 10)) : ""}
                   onChange={handleAmountChange}
-                  placeholder="مثال: ۱,۲۰۰,۰۰۰"
-                  className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0284c7]/20 focus:border-[#0284c7] text-left font-black"
+                  placeholder="مثال: ۱٬۲۰۰٬۰۰۰"
+                  className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-left font-bold"
                 />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 font-bold pointer-events-none">
+                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-bold pointer-events-none">
                   تومان
                 </span>
               </div>
@@ -169,11 +173,11 @@ export default function AddTransactionForm({ artists, salonId, onClose, onSubmit
 
             {/* Category */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-slate-500">دسته‌بندی</label>
+              <label className="text-xs font-bold text-slate-500">دسته‌بندی</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as TransactionCategory)}
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0284c7]/20 focus:border-[#0284c7] font-bold"
+                className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary font-bold"
               >
                 {activeCategories.map((cat) => (
                   <option key={cat} value={cat}>
@@ -186,7 +190,7 @@ export default function AddTransactionForm({ artists, salonId, onClose, onSubmit
 
           {/* Date Selector */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-slate-500 flex items-center gap-1">
+            <label className="text-xs font-bold text-slate-500 flex items-center gap-1">
               <Calendar className="w-3.5 h-3.5 text-slate-400" /> تاریخ ثبت (شمسی)
             </label>
             <div className="grid grid-cols-3 gap-2">
@@ -237,13 +241,13 @@ export default function AddTransactionForm({ artists, salonId, onClose, onSubmit
 
           {/* Related Staff linkage */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-slate-500 flex items-center gap-1">
+            <label className="text-xs font-bold text-slate-500 flex items-center gap-1">
               <UserIcon className="w-3.5 h-3.5 text-slate-400" /> پرسنل مرتبط (اختیاری)
             </label>
             <select
               value={relatedStaffId}
               onChange={(e) => setRelatedStaffId(e.target.value)}
-              className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0284c7]/20 focus:border-[#0284c7] font-bold"
+              className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary font-bold"
             >
               <option value="">هیچ کدام (هزینه/درآمد کل سالن)</option>
               {artists.map((art) => (
@@ -256,7 +260,7 @@ export default function AddTransactionForm({ artists, salonId, onClose, onSubmit
 
           {/* Description */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-slate-500 flex items-center gap-1">
+            <label className="text-xs font-bold text-slate-500 flex items-center gap-1">
               <FileText className="w-3.5 h-3.5 text-slate-400" /> توضیحات
             </label>
             <textarea
@@ -264,13 +268,13 @@ export default function AddTransactionForm({ artists, salonId, onClose, onSubmit
               onChange={(e) => setDescription(e.target.value)}
               placeholder="شرح جزئیات تراکنش..."
               rows={2}
-              className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0284c7]/20 focus:border-[#0284c7]"
+              className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
             />
           </div>
 
           {/* Mock Receipt Upload */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-slate-500">پیوست فیش یا فاکتور</label>
+            <label className="text-xs font-bold text-slate-500">پیوست فیش یا فاکتور</label>
             <div className="flex items-center gap-3">
               <label className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl cursor-pointer transition-colors border border-slate-200">
                 انتخاب فایل
@@ -281,7 +285,7 @@ export default function AddTransactionForm({ artists, salonId, onClose, onSubmit
                   className="hidden"
                 />
               </label>
-              <span className="text-[10px] text-slate-500 truncate max-w-[250px] font-bold">
+              <span className="text-xs text-slate-500 truncate max-w-[250px] font-bold">
                 {receiptName || "فایلی انتخاب نشده است"}
               </span>
             </div>
@@ -291,7 +295,7 @@ export default function AddTransactionForm({ artists, salonId, onClose, onSubmit
           <div className="pt-2 flex items-center gap-3">
             <button
               type="submit"
-              className="flex-1 py-3 bg-[#0284c7] hover:bg-[#5C6B43] text-white text-xs font-black rounded-2xl transition-all cursor-pointer text-center shadow-lg shadow-[#0284c7]/20"
+              className="flex-1 py-3 bg-primary hover:bg-primary text-white text-xs font-bold rounded-2xl transition-all cursor-pointer text-center shadow-lg shadow-primary/20"
             >
               ثبت نهایی تراکنش
             </button>
@@ -306,6 +310,6 @@ export default function AddTransactionForm({ artists, salonId, onClose, onSubmit
 
         </form>
       </div>
-    </div>
+    </DialogShell>
   );
 }

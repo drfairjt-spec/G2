@@ -11,11 +11,24 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    build: {
+      rollupOptions: {
+        output: {
+          // Long-lived vendor chunks: app changes don't bust the React or chart caches.
+          manualChunks(id: string) {
+            if (!id.includes('node_modules')) return undefined;
+            if (/[\/](recharts|d3-[^\/]+|d3|victory-vendor|internmap)[\/]/.test(id)) return 'charts';
+            if (/[\/](react-markdown|remark-[^\/]+|micromark[^\/]*|mdast-[^\/]+|unified|hast-[^\/]+)[\/]/.test(id)) return 'markdown';
+            if (/[\/](react|react-dom|scheduler)[\/]/.test(id)) return 'react';
+            return undefined;
+          },
+        },
+      },
+    },
     server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
+      // Set DISABLE_HMR=true to turn off hot reload and file watching (e.g. in a
+      // container where watching is expensive).
       hmr: process.env.DISABLE_HMR !== 'true',
-      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
   };

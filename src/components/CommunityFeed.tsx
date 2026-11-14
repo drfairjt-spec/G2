@@ -1,7 +1,10 @@
 import React, { useState } from "react";
+import { DialogShell } from "./ui/Modal";
 import { Post, Comment, User, UserRole, ColleagueMessage } from "../types";
 import { MessageSquare, Heart, Send, Tag, Image, Sparkles, AlertCircle, Compass, Scissors, Layers, MapPin, Briefcase, Award, ShieldCheck, Star, Users, Phone, Calendar, ArrowLeft, Mail, Upload } from "lucide-react";
-import { toPersianDigits } from "../utils/shamsi";
+import { toPersianDigits, getCurrentJalaliDateString, formatRelativeTime } from "../utils/shamsi";
+import { serverAction } from "../utils/api";
+import { toast } from "./ui/feedback";
 
 interface CommunityFeedProps {
   currentUser: User;
@@ -10,7 +13,6 @@ interface CommunityFeedProps {
   allUsers: User[];
   onSelectUser?: (user: User) => void;
   colleagueMessages: ColleagueMessage[];
-  onUpdateColleagueMessages: React.Dispatch<React.SetStateAction<ColleagueMessage[]>>;
 }
 
 const PRESET_POST_IMAGES = [
@@ -28,10 +30,10 @@ const TAG_TRANSLATIONS: Record<string, string> = {
 };
 
 const TAG_COLORS: Record<string, string> = {
-  "تجربه": "bg-indigo-50 text-indigo-700 border-indigo-100",
+  "تجربه": "bg-sky-50 text-sky-700 border-sky-100",
   "استخدام": "bg-amber-50 text-amber-700 border-amber-100",
   "ترند": "bg-emerald-50 text-emerald-700 border-emerald-100",
-  "آموزش": "bg-purple-50 text-purple-700 border-purple-100"
+  "آموزش": "bg-violet-50 text-violet-700 border-violet-100"
 };
 
 // Beauty skill categories for the Skills sub-tab
@@ -44,12 +46,12 @@ const BEAUTY_CATEGORIES = [
   { id: "تاتو و ابرو", title: "میکروبلیدینگ و ابرو", icon: Scissors, desc: "متدهای نچرال نانوبروز، فیبروز و تاتو ایمن" }
 ];
 
-export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, allUsers = [], onSelectUser, colleagueMessages = [], onUpdateColleagueMessages }: CommunityFeedProps) {
+export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, allUsers = [], onSelectUser, colleagueMessages = [] }: CommunityFeedProps) {
   const handleImageBrowse = (e: React.ChangeEvent<HTMLInputElement>, callback: (base64: string) => void) => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      alert("لطفاً فقط فایل‌های تصویری انتخاب کنید.");
+      toast("لطفاً فقط فایل‌های تصویری انتخاب کنید.");
       return;
     }
     const reader = new FileReader();
@@ -97,7 +99,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
     if (user.skills && user.skills.length > 0) score += 15;
     if (user.portfolio && user.portfolio.length >= 3) score += 15;
     if (user.certifications && user.certifications.length > 0) score += 10;
-    if (user.phone) score += 10;
+    score += 10; // verified phone: every account is created through phone OTP, and the number itself is private
     return Math.min(score, 100);
   };
 
@@ -130,7 +132,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
   const handleCreatePost = (e: React.FormEvent) => {
     e.preventDefault();
     if (currentUser.id === "guest") {
-      alert("کاربر گرامی، برای انتشار پست جدید ابتدا باید وارد حساب کاربری خود شوید یا ثبت‌نام کنید.");
+      toast("کاربر گرامی، برای انتشار پست جدید ابتدا باید وارد حساب کاربری خود شوید یا ثبت‌نام کنید.");
       return;
     }
     if (!newPostText.trim()) return;
@@ -144,7 +146,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
       content: newPostText,
       image: postImageUrl || undefined,
       tag: selectedTag,
-      createdAt: "همین الان",
+      createdAt: new Date().toISOString(),
       likesCount: 0,
       likedBy: [],
       comments: []
@@ -157,30 +159,25 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
     triggerToast("پست شما با موفقیت در خوراک همگانی منتشر شد! ✨");
   };
 
-  const handleSendColleagueMessage = (e: React.FormEvent) => {
+  // Sent to the server so the other salon actually receives it.
+  const handleSendColleagueMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeMessageRecipient) return;
     if (!msgSubject.trim() || !msgBody.trim()) {
-      alert("لطفاً موضوع و متن پیام را وارد کنید.");
+      toast("لطفاً موضوع و متن پیام را وارد کنید.");
       return;
     }
 
-    const newMessage: ColleagueMessage = {
-      id: "msg-" + Math.random().toString(36).substr(2, 9),
-      senderId: currentUser.id,
-      senderName: currentUser.name,
-      senderSalonName: currentUser.salonName || "سالن همکار",
-      receiverId: activeMessageRecipient.id,
-      receiverName: activeMessageRecipient.name,
-      receiverSalonName: activeMessageRecipient.salonName || "سالن همکار",
-      subject: msgSubject.trim(),
-      body: msgBody.trim(),
-      createdAt: "1405/04/12",
-      isRead: false,
-      replies: []
-    };
-
-    onUpdateColleagueMessages(prev => [newMessage, ...prev]);
+    try {
+      await serverAction("/api/colleague-messages", {
+        receiverId: activeMessageRecipient.id,
+        subject: msgSubject.trim(),
+        body: msgBody.trim()
+      });
+    } catch (err) {
+      toast((err as Error).message);
+      return;
+    }
     setActiveMessageRecipient(null);
     setMsgSubject("");
     setMsgBody("");
@@ -189,7 +186,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
 
   const handleLikePost = (postId: string) => {
     if (currentUser.id === "guest") {
-      alert("کاربر گرامی، برای لایک کردن پست‌ها ابتدا باید وارد حساب کاربری خود شوید یا ثبت‌نام کنید.");
+      toast("کاربر گرامی، برای لایک کردن پست‌ها ابتدا باید وارد حساب کاربری خود شوید یا ثبت‌نام کنید.");
       return;
     }
     const updated = (posts || []).map(p => {
@@ -213,7 +210,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
   const handleAddComment = (postId: string, e: React.FormEvent) => {
     e.preventDefault();
     if (currentUser.id === "guest") {
-      alert("کاربر گرامی، برای ثبت نظر ابتدا باید وارد حساب کاربری خود شوید یا ثبت‌نام کنید.");
+      toast("کاربر گرامی، برای ثبت نظر ابتدا باید وارد حساب کاربری خود شوید یا ثبت‌نام کنید.");
       return;
     }
     const text = commentInputs[postId] || "";
@@ -228,7 +225,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
           authorAvatar: currentUser.avatar,
           authorRole: currentUser.role,
           content: text,
-          createdAt: "همین الان",
+          createdAt: new Date().toISOString(),
           likesCount: 0,
           likedBy: []
         };
@@ -246,7 +243,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
 
   const handleLikeComment = (postId: string, commentId: string) => {
     if (currentUser.id === "guest") {
-      alert("کاربر گرامی، برای لایک کردن دیدگاه‌ها ابتدا باید وارد حساب کاربری خود شوید یا ثبت‌نام کنید.");
+      toast("کاربر گرامی، برای لایک کردن دیدگاه‌ها ابتدا باید وارد حساب کاربری خود شوید یا ثبت‌نام کنید.");
       return;
     }
     const updated = (posts || []).map(p => {
@@ -276,12 +273,12 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
   const getRoleBadge = (role?: UserRole | string) => {
     switch (role) {
       case "manager":
-        return { label: "مدیر سالن", color: "text-purple-700 bg-purple-50 border-purple-100" };
+        return { label: "مدیر سالن", color: "text-violet-700 bg-violet-50 border-violet-100" };
       case "artist":
         return { label: "آرتیست متخصص", color: "text-emerald-700 bg-emerald-50 border-emerald-100" };
       case "client":
       default:
-        return { label: "عضو جامعه", color: "text-blue-700 bg-blue-50 border-blue-100" };
+        return { label: "عضو جامعه", color: "text-sky-700 bg-sky-50 border-sky-100" };
     }
   };
 
@@ -318,9 +315,9 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
             <button
               key={item.id}
               onClick={() => setSubTab(item.id)}
-              className={`flex-1 min-w-[90px] text-center py-2.5 sm:py-3 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 truncate ${
+              className={`flex-1 min-w-[90px] text-center py-2.5 sm:py-3 px-1.5 rounded-xl text-xs sm:text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 truncate ${
                 active
-                  ? "bg-[#0284c7] text-white shadow-xs font-extrabold"
+                  ? "bg-primary text-white shadow-xs font-bold"
                   : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
               }`}
             >
@@ -341,7 +338,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
             {currentUser.id !== "guest" && (
               <div className="bg-white border border-slate-100 rounded-2xl p-3.5 sm:p-5 shadow-sm min-w-0">
                 <div className="flex gap-2.5 sm:gap-3.5 items-start min-w-0">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={currentUser.avatar}
                     alt={currentUser.name}
                     className="w-9 h-9 sm:w-11 sm:h-11 rounded-full object-cover border border-slate-100 shrink-0"
@@ -352,13 +349,13 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                       onChange={(e) => setNewPostText(e.target.value)}
                       placeholder={`${currentUser.name} عزیز، یک نمونه کار، فرصت شغلی یا تجربه جدید به اشتراک بگذارید...`}
                       rows={3}
-                      className="w-full text-xs sm:text-sm text-slate-800 placeholder-slate-400 bg-slate-50 border border-slate-200/80 rounded-xl p-3 sm:p-3.5 focus:outline-none focus:border-olive-300 focus:bg-white transition-all resize-none break-words"
+                      className="w-full text-xs sm:text-sm text-slate-800 placeholder-slate-400 bg-slate-50 border border-slate-200/80 rounded-xl p-3 sm:p-3.5 focus:outline-none focus:border-sky-300 focus:bg-white transition-all resize-none break-words"
                     />
 
                     {/* Attached Image Preview */}
                     {postImageUrl && (
                       <div className="relative rounded-xl overflow-hidden border border-slate-200 aspect-[2/1] max-h-48 group">
-                        <img src={postImageUrl} alt="Attachment" className="w-full h-full object-cover" />
+                        <img loading="lazy" decoding="async" src={postImageUrl} alt="Attachment" className="w-full h-full object-cover" />
                         <button
                           type="button"
                           onClick={() => setPostImageUrl("")}
@@ -392,13 +389,13 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                         <button
                           type="button"
                           onClick={() => setShowImageSelector(!showImageSelector)}
-                          className="flex items-center gap-1 text-slate-500 hover:text-[#0284c7] hover:bg-slate-50 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-bold transition-all cursor-pointer shrink-0"
+                          className="flex items-center gap-1 text-slate-500 hover:text-primary hover:bg-slate-50 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-bold transition-all cursor-pointer shrink-0"
                         >
                           <Image className="w-4 h-4 shrink-0" />
                           <span>تصویر پیش‌فرض</span>
                         </button>
 
-                        <label className="flex items-center gap-1 text-slate-500 hover:text-[#0284c7] hover:bg-slate-50 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-bold transition-all cursor-pointer shrink-0">
+                        <label className="flex items-center gap-1 text-slate-500 hover:text-primary hover:bg-slate-50 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-bold transition-all cursor-pointer shrink-0">
                           <Upload className="w-4 h-4 shrink-0" />
                           <span>بارگذاری تصویر</span>
                           <input
@@ -414,7 +411,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                       <button
                         type="submit"
                         disabled={!newPostText.trim()}
-                        className="bg-[#0284c7] hover:bg-[#0369a1] disabled:opacity-50 text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer w-full sm:w-auto shrink-0"
+                        className="bg-primary hover:bg-primary-hover disabled:opacity-50 text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer w-full sm:w-auto shrink-0"
                       >
                         <Send className="w-3.5 h-3.5" />
                         انتشار پست
@@ -423,8 +420,8 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
 
                     {/* Quick Image Selector */}
                     {showImageSelector && (
-                      <div className="p-3 bg-slate-50 border border-slate-150 rounded-xl space-y-2">
-                        <p className="text-[10px] text-slate-400 font-bold">انتخاب یکی از پروژه‌های زیبایی پیش‌فرض:</p>
+                      <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                        <p className="text-xs text-slate-400 font-bold">انتخاب یکی از پروژه‌های زیبایی پیش‌فرض:</p>
                         <div className="grid grid-cols-4 gap-2">
                           {PRESET_POST_IMAGES.map((url, i) => (
                             <button
@@ -434,9 +431,9 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                                 setPostImageUrl(url);
                                 setShowImageSelector(false);
                               }}
-                              className="aspect-square rounded-lg overflow-hidden border-2 border-transparent hover:border-[#0284c7] transition-all cursor-pointer"
+                              className="aspect-square rounded-lg overflow-hidden border-2 border-transparent hover:border-primary transition-all cursor-pointer"
                             >
-                              <img src={url} alt={`Preset ${i}`} className="w-full h-full object-cover" />
+                              <img loading="lazy" decoding="async" src={url} alt={`Preset ${i}`} className="w-full h-full object-cover" />
                             </button>
                           ))}
                         </div>
@@ -460,14 +457,14 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                     {/* Post Header */}
                     <div className="flex flex-wrap items-start sm:items-center justify-between gap-2">
                       <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={post.authorAvatar}
                           alt={post.authorName}
                           onClick={() => {
                             const author = allUsers.find(u => u.id === post.authorId);
                             if (author && onSelectUser) onSelectUser(author);
                           }}
-                          className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover border border-slate-100 cursor-pointer hover:ring-2 hover:ring-[#0284c7]/25 transition-all shrink-0"
+                          className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover border border-slate-100 cursor-pointer hover:ring-2 hover:ring-primary/25 transition-all shrink-0"
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
@@ -476,37 +473,37 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                                 const author = allUsers.find(u => u.id === post.authorId);
                                 if (author && onSelectUser) onSelectUser(author);
                               }}
-                              className="text-xs sm:text-[13px] font-bold text-slate-900 cursor-pointer hover:text-[#0284c7] transition-colors truncate max-w-full"
+                              className="text-xs sm:text-sm font-bold text-slate-900 cursor-pointer hover:text-primary transition-colors truncate max-w-full"
                             >
                               {post.authorName}
                             </h4>
-                            <span className={`text-[8px] sm:text-[8.5px] px-1.5 py-0.5 rounded-full font-bold border shrink-0 ${badge.color}`}>
+                            <span className={`text-caption sm:text-caption px-1.5 py-0.5 rounded-full font-bold border shrink-0 ${badge.color}`}>
                               {badge.label}
                             </span>
                           </div>
-                          <p className="text-[9px] sm:text-[9.5px] text-slate-400 mt-0.5">{toPersianDigits(post.createdAt)}</p>
+                          <p className="text-caption sm:text-caption text-slate-400 mt-0.5">{formatRelativeTime(post.createdAt)}</p>
                         </div>
                       </div>
 
                       {post.tag && (
-                        <span className={`text-[9px] sm:text-[9.5px] font-bold px-2 py-0.5 rounded-lg border shrink-0 ${TAG_COLORS[post.tag] || "bg-slate-50 text-slate-600"}`}>
+                        <span className={`text-caption sm:text-caption font-bold px-2 py-0.5 rounded-lg border shrink-0 ${TAG_COLORS[post.tag] || "bg-slate-50 text-slate-600"}`}>
                           {TAG_TRANSLATIONS[post.tag] || post.tag}
                         </span>
                       )}
                     </div>
 
                     {/* Post Content */}
-                    <p className="text-xs sm:text-[12.5px] text-slate-700 leading-relaxed whitespace-pre-line break-words">{post.content}</p>
+                    <p className="text-xs sm:text-xs text-slate-700 leading-relaxed whitespace-pre-line break-words">{post.content}</p>
 
                     {/* Post Image */}
                     {post.image && (
                       <div className="rounded-xl overflow-hidden border border-slate-100 max-h-72">
-                        <img src={post.image} alt="Post Attachment" className="w-full h-full object-cover" />
+                        <img loading="lazy" decoding="async" src={post.image} alt="Post Attachment" className="w-full h-full object-cover" />
                       </div>
                     )}
 
                     {/* Like & Comments Summary Stats */}
-                    <div className="flex items-center justify-between text-[10.5px] text-slate-400 font-bold border-y border-slate-50 py-2 px-1">
+                    <div className="flex items-center justify-between text-xs text-slate-400 font-bold border-y border-slate-50 py-2 px-1">
                       <span className="flex items-center gap-1">
                         <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500/20" />
                         {toPersianDigits(post.likesCount)} پسند
@@ -534,32 +531,33 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                         type="button"
                         onClick={() => toggleComments(post.id)}
                         className={`flex items-center gap-1.5 py-1 px-2.5 rounded-lg transition-all cursor-pointer ${
-                          isExpanded ? "text-[#0284c7] bg-[#0284c7]/5" : "text-slate-500 hover:text-[#0284c7] hover:bg-slate-50"
+                          isExpanded ? "text-primary bg-primary/5" : "text-slate-500 hover:text-primary hover:bg-slate-50"
                         }`}
                       >
                         <MessageSquare className="w-4 h-4" />
-                        <span>{isExpanded ? "بستن دیدگاه‌ها" : "دیدگاه‌ها"}</span>
+                        <span>{isExpanded ? "بستن دیدگاه‌ها" : post.comments.length > 0 ? `دیدگاه‌ها (${toPersianDigits(post.comments.length)})` : "دیدگاه بنویسید"}</span>
                       </button>
                     </div>
 
-                    {/* Threaded Comments Section */}
+                    {/* Threaded Comments Section: collapsed until opened */}
+                    {isExpanded && (
                     <div className="bg-slate-50/50 rounded-xl p-3.5 space-y-4 border border-slate-100/50">
                       {post.comments.length > 0 ? (
                         <div className="space-y-3.5">
-                          {(isExpanded ? post.comments : post.comments.slice(0, 1)).map((comment) => {
+                          {post.comments.map((comment) => {
                             const cBadge = getRoleBadge(comment.authorRole);
                             const isCommentLikedByMe = comment.likedBy.includes(currentUser.id);
 
                             return (
                               <div key={comment.id} className="flex gap-2.5 text-right items-start group">
-                                <img
+                                <img loading="lazy" decoding="async"
                                   src={comment.authorAvatar}
                                   alt={comment.authorName}
                                   onClick={() => {
                                     const author = allUsers.find(u => u.id === comment.authorId);
                                     if (author && onSelectUser) onSelectUser(author);
                                   }}
-                                  className="w-8 h-8 rounded-full object-cover shrink-0 border border-slate-100 mt-1 cursor-pointer hover:ring-2 hover:ring-[#0284c7]/25 transition-all"
+                                  className="w-8 h-8 rounded-full object-cover shrink-0 border border-slate-100 mt-1 cursor-pointer hover:ring-2 hover:ring-primary/25 transition-all"
                                 />
                                 <div className="flex-1 min-w-0 bg-white border border-slate-100 rounded-2xl p-3 shadow-2xs">
                                   <div className="flex flex-wrap items-center justify-between gap-1 sm:gap-2">
@@ -569,28 +567,28 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                                           const author = allUsers.find(u => u.id === comment.authorId);
                                           if (author && onSelectUser) onSelectUser(author);
                                         }}
-                                        className="text-[11px] sm:text-xs font-bold text-slate-800 cursor-pointer hover:text-[#0284c7] transition-colors truncate max-w-full"
+                                        className="text-xs sm:text-xs font-bold text-slate-800 cursor-pointer hover:text-primary transition-colors truncate max-w-full"
                                       >
                                         {comment.authorName}
                                       </span>
-                                      <span className={`text-[8px] px-1.5 py-0.2 rounded-full font-extrabold border shrink-0 ${cBadge.color}`}>
+                                      <span className={`text-caption px-1.5 py-0.2 rounded-full font-bold border shrink-0 ${cBadge.color}`}>
                                         {cBadge.label}
                                       </span>
                                     </div>
-                                    <span className="text-[8.5px] sm:text-[9px] text-slate-400 font-bold shrink-0">{toPersianDigits(comment.createdAt)}</span>
+                                    <span className="text-caption sm:text-caption text-slate-400 font-bold shrink-0">{formatRelativeTime(comment.createdAt)}</span>
                                   </div>
                                   <p className="text-xs text-slate-600 mt-1.5 leading-relaxed break-words">{comment.content}</p>
                                   
                                   {/* Comment like count & button */}
                                   <div className="flex items-center gap-3 mt-2 pt-2 border-t border-slate-50 justify-between">
-                                    <span className="text-[9px] text-slate-400 font-bold flex items-center gap-0.5">
+                                    <span className="text-caption text-slate-400 font-bold flex items-center gap-0.5">
                                       <Heart className="w-2.5 h-2.5 text-rose-500 fill-rose-500/20" />
                                       {toPersianDigits(comment.likesCount)} پسند
                                     </span>
                                     
                                     <button
                                       onClick={() => handleLikeComment(post.id, comment.id)}
-                                      className={`text-[10px] font-bold px-2 py-0.5 rounded-md transition-all cursor-pointer ${
+                                      className={`text-xs font-bold px-2 py-0.5 rounded-md transition-all cursor-pointer ${
                                         isCommentLikedByMe 
                                           ? "text-rose-600 bg-rose-50" 
                                           : "text-slate-400 hover:text-rose-600 hover:bg-slate-100"
@@ -603,24 +601,9 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                               </div>
                             );
                           })}
-
-                          {post.comments.length > 1 && (
-                            <button
-                              type="button"
-                              onClick={() => toggleComments(post.id)}
-                              className="w-full text-center py-2 text-[10.5px] font-black text-[#0284c7] hover:text-[#0369a1] bg-white border border-slate-100 rounded-xl transition-all hover:bg-slate-50 cursor-pointer flex items-center justify-center gap-1.5 mt-2 shadow-3xs"
-                            >
-                              <MessageSquare className="w-3.5 h-3.5" />
-                              {isExpanded ? (
-                                "بستن دیدگاه‌های اضافی"
-                              ) : (
-                                `مشاهده تمام دیدگاه‌ها (نمایش ${toPersianDigits(post.comments.length - 1)} دیدگاه دیگر)`
-                              )}
-                            </button>
-                          )}
                         </div>
                       ) : (
-                        <p className="text-[10px] text-slate-400 text-center font-bold">اولین نفری باشید که دیدگاهی ثبت می‌کند...</p>
+                        <p className="text-xs text-slate-400 text-center font-bold">اولین نفری باشید که دیدگاهی ثبت می‌کند...</p>
                       )}
 
                       {/* Add Comment Input Form */}
@@ -630,20 +613,24 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                       >
                         <input
                           type="text"
+                          aria-label="متن دیدگاه"
+                          autoFocus
                           value={commentInputs[post.id] || ""}
                           onChange={(e) => setCommentInputs({ ...commentInputs, [post.id]: e.target.value })}
                           placeholder="دیدگاه خود را بنویسید..."
-                          className="flex-1 bg-white border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-slate-700 outline-none focus:border-olive-300 transition-colors"
+                          className="flex-1 bg-white border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-slate-700 outline-none focus:border-sky-300 transition-colors"
                         />
                         <button
                           type="submit"
                           disabled={!(commentInputs[post.id] || "").trim()}
-                          className="p-2 bg-[#0284c7] hover:bg-[#0369a1] disabled:opacity-50 text-white rounded-xl transition-all shadow-sm shrink-0 cursor-pointer"
+                          className="h-10 px-3.5 bg-primary hover:bg-primary-hover disabled:opacity-50 text-white text-xs font-bold rounded-xl transition-colors shrink-0 cursor-pointer flex items-center gap-1.5"
                         >
-                          <Send className="w-3.5 h-3.5 transform -rotate-45" />
+                          <Send className="w-4 h-4" aria-hidden />
+                          ارسال
                         </button>
                       </form>
                     </div>
+                    )}
 
                   </div>
                 );
@@ -656,10 +643,10 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
             {currentUser.role !== "manager" && (
               <div className="bg-white border border-slate-100 rounded-2xl p-3.5 sm:p-5 shadow-sm space-y-4 min-w-0">
                 <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-                  <Award className="w-5 h-5 text-[#0284c7] shrink-0" />
+                  <Award className="w-5 h-5 text-primary shrink-0" />
                   <div>
-                    <h3 className="text-xs font-black text-slate-900">صدرنشینان هفته لجندین</h3>
-                    <p className="text-[9px] text-slate-400 font-bold">آرتیست‌های برتر تایید شده جامعه</p>
+                    <h3 className="text-xs font-bold text-slate-900">صدرنشینان هفته لجندین</h3>
+                    <p className="text-caption text-slate-400 font-bold">آرتیست‌های برتر تایید شده جامعه</p>
                   </div>
                 </div>
 
@@ -672,7 +659,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           {/* Rank Badge */}
-                          <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold border shrink-0 ${
+                          <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border shrink-0 ${
                             idx === 0 ? "bg-amber-50 text-amber-600 border-amber-200" :
                             idx === 1 ? "bg-slate-50 text-slate-500 border-slate-200" :
                             idx === 2 ? "bg-orange-50 text-orange-600 border-orange-200" :
@@ -682,13 +669,13 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                           </div>
 
                           {/* Avatar */}
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={artist.avatar}
                             alt={artist.name}
                             onClick={() => {
                               if (onSelectUser) onSelectUser(artist);
                             }}
-                            className="w-8 h-8 rounded-xl object-cover border border-slate-100 shrink-0 cursor-pointer hover:ring-2 hover:ring-[#0284c7]/25 transition-all"
+                            className="w-8 h-8 rounded-xl object-cover border border-slate-100 shrink-0 cursor-pointer hover:ring-2 hover:ring-primary/25 transition-all"
                           />
 
                           {/* Name and Specialty */}
@@ -697,11 +684,11 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                               onClick={() => {
                                 if (onSelectUser) onSelectUser(artist);
                               }}
-                              className="text-[11px] font-black text-slate-800 hover:text-[#0284c7] cursor-pointer truncate transition-colors"
+                              className="text-xs font-bold text-slate-800 hover:text-primary cursor-pointer truncate transition-colors"
                             >
                               {artist.name}
                             </h4>
-                            <p className="text-[8.5px] text-slate-400 truncate font-bold mt-0.5">{artist.title}</p>
+                            <p className="text-caption text-slate-400 truncate font-bold mt-0.5">{artist.title}</p>
                           </div>
                         </div>
 
@@ -709,7 +696,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                         <div className="flex items-center gap-1.5 shrink-0 text-left">
                           <div className="flex items-center gap-0.5 text-amber-500 justify-end">
                             <Star className="w-3.5 h-3.5 fill-amber-400 stroke-amber-400" />
-                            <span className="text-xs font-extrabold text-slate-700">{toPersianDigits(artist.rating || 4.5)}</span>
+                            <span className="text-xs font-bold text-slate-700">{toPersianDigits(artist.rating || 4.5)}</span>
                           </div>
                         </div>
                       </div>
@@ -726,7 +713,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                         onSelectUser(topArtists[0]);
                       }
                     }}
-                    className="text-[9.5px] font-extrabold text-[#0284c7] hover:text-[#0369a1] flex items-center justify-center gap-1 mx-auto transition-colors cursor-pointer"
+                    className="text-caption font-bold text-primary hover:text-primary-hover flex items-center justify-center gap-1 mx-auto transition-colors cursor-pointer"
                   >
                     <span>مشاهده جزئیات رتبه‌بندی مشاهیر</span>
                     <ArrowLeft className="w-3 h-3" />
@@ -736,12 +723,12 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
             )}
 
             {/* A small elegant card for the community rules / values */}
-            <div className="bg-gradient-to-br from-[#0284c7]/5 to-slate-50 border border-[#0284c7]/15 rounded-2xl p-4 shadow-3xs space-y-2.5">
-              <h4 className="text-[10px] font-black text-[#0369a1] flex items-center gap-1.5">
+            <div className="bg-gradient-to-br from-primary/5 to-slate-50 border border-primary/15 rounded-2xl p-4 shadow-3xs space-y-2.5">
+              <h4 className="text-xs font-bold text-primary-hover flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 تایید کیفیت و ممیزی هنرمندان
               </h4>
-              <p className="text-[9px] text-slate-500 leading-relaxed font-semibold">
+              <p className="text-caption text-slate-500 leading-relaxed font-semibold">
                 تمامی اعضای تالار صدرنشینان لجندین، پیشتر سابقه ممیزی کارهای فیزیکی، مهارت‌ها و نظرات مراجعین واقعی خود را تکمیل نموده‌اند.
               </p>
             </div>
@@ -754,10 +741,10 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
         <div className="space-y-6">
           <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-2">
             <h3 className="text-sm font-extrabold text-slate-950 flex items-center gap-2">
-              <Compass className="w-4 h-4 text-[#0284c7]" />
+              <Compass className="w-4 h-4 text-primary" />
               تالار سالن‌های مجلل عضو لجندین (Legendin Elite Salons)
             </h3>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-xs text-slate-500">
               با برترین عمارت‌های زیبایی، سالن‌های فوق‌تخصصی و سالن‌های زنجیره‌ای لوکس کشور آشنا شوید و آگهی‌های شغلی فعال آن‌ها را رصد کنید.
             </p>
           </div>
@@ -768,14 +755,14 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
               .map((manager) => (
                 <div key={manager.id} className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col">
                   {/* Cover Image Banner */}
-                  <div className="h-24 bg-[#0284c7]/10 relative">
+                  <div className="h-24 bg-primary/10 relative">
                     {manager.coverImage ? (
-                      <img src={manager.coverImage} alt="Salon Cover" className="w-full h-full object-cover" />
+                      <img loading="lazy" decoding="async" src={manager.coverImage} alt="Salon Cover" className="w-full h-full object-cover" />
                     ) : (
-                      <div className="w-full h-full bg-[#0284c7]/20" />
+                      <div className="w-full h-full bg-primary/20" />
                     )}
-                    {manager.openForHiring && (
-                      <span className="absolute top-2.5 right-2.5 bg-emerald-600 text-white text-[8px] font-black px-2.5 py-1 rounded-full shadow-xs uppercase tracking-wider">
+                    {manager.openForHiring && currentUser.role !== "client" && currentUser.id !== "guest" && (
+                      <span className="absolute top-2.5 right-2.5 bg-emerald-600 text-white text-caption font-bold px-2.5 py-1 rounded-full shadow-xs uppercase tracking-wider">
                         در حال جذب نیرو
                       </span>
                     )}
@@ -784,26 +771,26 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                   {/* Profile Meta Body */}
                   <div className="p-3.5 sm:p-4 flex-1 flex flex-col space-y-3.5 text-right relative min-w-0">
                     {/* Floating Salon Logo Avatar */}
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={manager.avatar}
                       alt={manager.salonName}
                       className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover border-2 border-white shadow-md absolute -top-6 sm:-top-8 right-3.5 sm:right-4 shrink-0"
                     />
 
                     <div className="pt-5 min-w-0">
-                      <h4 className="text-xs sm:text-[13px] font-black text-slate-900 break-words">{manager.salonName}</h4>
-                      <p className="text-[9.5px] sm:text-[10px] text-slate-400 font-bold mt-0.5 flex flex-wrap items-center gap-1 break-words">
-                        <Users className="w-3.5 h-3.5 text-[#0284c7] shrink-0" />
+                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 break-words">{manager.salonName}</h4>
+                      <p className="text-caption sm:text-xs text-slate-400 font-bold mt-0.5 flex flex-wrap items-center gap-1 break-words">
+                        <Users className="w-3.5 h-3.5 text-primary shrink-0" />
                         <span>با مدیریت: {manager.name} ({manager.title})</span>
                       </p>
                     </div>
 
-                    <p className="text-xs sm:text-[10.5px] text-slate-600 leading-relaxed flex-1 break-words">
+                    <p className="text-xs sm:text-xs text-slate-600 leading-relaxed flex-1 break-words">
                       {manager.salonDescription || manager.bio}
                     </p>
 
                     <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-100 space-y-1.5 min-w-0">
-                      <div className="flex items-center gap-1.5 text-[10px] text-slate-500 font-bold break-words">
+                      <div className="flex items-center gap-1.5 text-xs text-slate-500 font-bold break-words">
                         <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                         <span className="break-words">{manager.salonLocation || "تهران"}</span>
                       </div>
@@ -815,12 +802,12 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                         <button
                           onClick={() => {
                             if (currentUser.id === "guest") {
-                              alert("لطفاً ابتدا وارد حساب کاربری خود شوید.");
+                              toast("لطفاً ابتدا وارد حساب کاربری خود شوید.");
                               return;
                             }
                             setActiveMessageRecipient(manager);
                           }}
-                          className="w-full bg-[#0284c7] hover:bg-[#0369a1] text-white text-[10px] sm:text-[10.5px] font-black py-2.5 px-2 rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer text-center break-words"
+                          className="w-full bg-primary hover:bg-primary-hover text-white text-xs sm:text-xs font-bold py-2.5 px-2 rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer text-center break-words"
                         >
                           <Mail className="w-3.5 h-3.5 shrink-0" />
                           <span>مکاتبه مستقیم با سالن</span>
@@ -829,14 +816,14 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                         <div className="flex flex-wrap sm:flex-nowrap gap-2">
                           <button
                             onClick={() => triggerToast(`درخواست استخدام و سابقه کاری شما به صورت زنده برای مدیریت سالن (${manager.name}) ارسال شد! 📬`)}
-                            className="flex-1 min-w-[140px] bg-[#0284c7] hover:bg-[#0369a1] text-white text-[10px] sm:text-[10.5px] font-bold py-2.5 px-2 rounded-xl transition-all flex items-center justify-center gap-1 shadow-2xs cursor-pointer text-center break-words"
+                            className="flex-1 min-w-[140px] bg-primary hover:bg-primary-hover text-white text-xs sm:text-xs font-bold py-2.5 px-2 rounded-xl transition-all flex items-center justify-center gap-1 shadow-2xs cursor-pointer text-center break-words"
                           >
                             <Briefcase className="w-3.5 h-3.5 shrink-0" />
                             <span>ارسال رزومه سریع</span>
                           </button>
                           <button
                             onClick={() => triggerToast(`شماره تماس موقت جهت هماهنگی با مدیریت سالن: ${manager.phone}`)}
-                            className="bg-slate-50 hover:bg-slate-100 text-slate-700 text-[10.5px] px-3.5 py-2.5 rounded-xl border border-slate-200 transition-all flex items-center justify-center cursor-pointer shrink-0"
+                            className="bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 transition-all flex items-center justify-center cursor-pointer shrink-0"
                           >
                             <Phone className="w-4 h-4 text-slate-400 shrink-0" />
                           </button>
@@ -855,10 +842,10 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
         <div className="space-y-6">
           <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-2">
             <h3 className="text-sm font-extrabold text-slate-950 flex items-center gap-2">
-              <Scissors className="w-4 h-4 text-[#0284c7]" />
+              <Scissors className="w-4 h-4 text-primary" />
               اطلس تخصص‌های زیبایی (Beauty Skill Atlas)
             </h3>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-xs text-slate-500">
               یک تخصص فنی را انتخاب کرده و برترین آرتیست‌های تایید شده که دارای مدال‌ها و مهارت‌های معتبر در آن لاین کاری هستند را فوراً ارزیابی نمایید.
             </p>
           </div>
@@ -877,20 +864,20 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                   onClick={() => setSelectedSkillCategory(cat.id)}
                   className={`p-4 rounded-2xl border text-right transition-all cursor-pointer relative overflow-hidden group ${
                     isSelected
-                      ? "bg-[#0284c7] border-[#0284c7] text-white shadow-md"
-                      : "bg-white border-slate-150 text-slate-800 hover:border-[#0284c7] hover:shadow-xs"
+                      ? "bg-primary border-primary text-white shadow-md"
+                      : "bg-white border-slate-200 text-slate-800 hover:border-primary hover:shadow-xs"
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <div className={`p-2 rounded-xl ${isSelected ? "bg-white/20 text-white" : "bg-slate-50 text-[#0284c7] group-hover:bg-[#0284c7]/10"}`}>
+                    <div className={`p-2 rounded-xl ${isSelected ? "bg-white/20 text-white" : "bg-slate-50 text-primary group-hover:bg-primary/10"}`}>
                       <IconComp className="w-4 h-4" />
                     </div>
-                    <span className={`text-[9px] font-black px-2 py-0.5 rounded-full ${isSelected ? "bg-white/30 text-white" : "bg-slate-100 text-slate-500"}`}>
+                    <span className={`text-caption font-bold px-2 py-0.5 rounded-full ${isSelected ? "bg-white/30 text-white" : "bg-slate-100 text-slate-500"}`}>
                       {toPersianDigits(count)} نفر
                     </span>
                   </div>
-                  <h4 className="text-xs font-black">{cat.title}</h4>
-                  <p className={`text-[9px] leading-tight mt-1 line-clamp-1 ${isSelected ? "text-white/80" : "text-slate-400"}`}>
+                  <h4 className="text-xs font-bold">{cat.title}</h4>
+                  <p className={`text-caption leading-tight mt-1 line-clamp-1 ${isSelected ? "text-white/80" : "text-slate-400"}`}>
                     {cat.desc}
                   </p>
                 </button>
@@ -901,10 +888,10 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
           {/* Result Artists Title */}
           <div className="pt-2">
             <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-slate-100 pb-2.5 mb-4">
-              <span className="text-xs font-black text-slate-800 break-words">
+              <span className="text-xs font-bold text-slate-800 break-words">
                 متخصصین لاین "{selectedSkillCategory}" ({toPersianDigits(artistsBySkillCategory.length)} آرتیست فعال)
               </span>
-              <span className="text-[10px] text-[#0284c7] font-bold shrink-0">تایید شده توسط ائتلاف Legendin</span>
+              <span className="text-xs text-primary font-bold shrink-0">تایید شده توسط ائتلاف Legendin</span>
             </div>
 
             {/* List of matching specialists */}
@@ -914,7 +901,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                   <div key={artist.id} className="bg-white border border-slate-100 rounded-2xl p-3.5 sm:p-4.5 shadow-xs flex flex-col sm:flex-row items-center sm:items-start gap-3.5 sm:gap-4 hover:shadow-xs transition-all text-center sm:text-right min-w-0">
                     
                     {/* Left: Avatar */}
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={artist.avatar}
                       alt={artist.name}
                       className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover border-2 border-slate-100 shrink-0 shadow-2xs"
@@ -924,24 +911,24 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                     <div className="flex-1 space-y-1.5 min-w-0 w-full">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                         <div className="min-w-0">
-                          <h4 className="text-xs sm:text-[13px] font-black text-slate-900 break-words">{artist.name}</h4>
-                          <p className="text-[10px] text-[#0284c7] font-bold break-words">{artist.title}</p>
+                          <h4 className="text-xs sm:text-sm font-bold text-slate-900 break-words">{artist.name}</h4>
+                          <p className="text-xs text-primary font-bold break-words">{artist.title}</p>
                         </div>
                         <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1">
                           <span className="text-amber-500 text-xs shrink-0">⭐</span>
-                          <span className="text-xs font-black text-slate-800">{toPersianDigits(artist.rating || 4.5)}</span>
+                          <span className="text-xs font-bold text-slate-800">{toPersianDigits(artist.rating || 4.5)}</span>
                           <span className="text-slate-300">|</span>
-                          <span className="text-[10px] sm:text-[10.5px] font-bold text-slate-500">{toPersianDigits(artist.yearsOfExperience || 0)} سال سابقه</span>
+                          <span className="text-xs sm:text-xs font-bold text-slate-500">{toPersianDigits(artist.yearsOfExperience || 0)} سال سابقه</span>
                         </div>
                       </div>
 
-                      <p className="text-xs sm:text-[10.5px] text-slate-600 leading-relaxed line-clamp-2 break-words">
+                      <p className="text-xs sm:text-xs text-slate-600 leading-relaxed line-clamp-2 break-words">
                         {artist.bio}
                       </p>
 
                       <div className="flex flex-wrap justify-center sm:justify-start gap-1 pt-1">
                         {artist.skills?.map((sk, sIdx) => (
-                          <span key={sIdx} className="bg-slate-50 border border-slate-150 text-slate-600 text-[8.5px] font-bold px-2 py-0.5 rounded-lg break-words">
+                          <span key={sIdx} className="bg-slate-50 border border-slate-200 text-slate-600 text-caption font-bold px-2 py-0.5 rounded-lg break-words">
                             {sk.name}
                           </span>
                         ))}
@@ -952,7 +939,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                     <div className="flex sm:flex-col gap-2 shrink-0 w-full sm:w-auto pt-2 sm:pt-0">
                       <button
                         onClick={() => triggerToast(`یک سیگنال همکاری فوری از طرف شما برای آرتیست ${artist.name} فرستاده شد! 🚀`)}
-                        className="flex-1 sm:w-28 bg-slate-950 hover:bg-slate-800 text-white text-[10px] font-bold py-2 px-3 rounded-xl transition-all text-center cursor-pointer break-words"
+                        className="flex-1 sm:w-28 bg-slate-950 hover:bg-slate-800 text-white text-xs font-bold py-2 px-3 rounded-xl transition-all text-center cursor-pointer break-words"
                       >
                         مذاکره مستقیم
                       </button>
@@ -962,7 +949,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                 ))}
               </div>
             ) : (
-              <div className="bg-slate-50 border border-slate-150 rounded-2xl p-8 text-center">
+              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-8 text-center">
                 <AlertCircle className="w-8 h-8 text-slate-400 mx-auto mb-2" />
                 <p className="text-xs text-slate-500 font-bold">هیچ آرتیست ثبت شده‌ای در این لاین فعلاً فعال نیست.</p>
               </div>
@@ -973,9 +960,9 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
 
       {/* Compose Colleague Message Modal */}
       {activeMessageRecipient && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <DialogShell onClose={() => setActiveMessageRecipient(null)} label="ارسال پیام به همکار" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-100 overflow-hidden text-right" dir="rtl">
-            <div className="bg-gradient-to-l from-[#0284c7] to-[#0369a1] p-4 text-white flex items-center justify-between">
+            <div className="bg-gradient-to-l from-primary to-primary-hover p-4 text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Mail className="w-5 h-5 animate-pulse" />
                 <h3 className="text-sm font-black">ارسال پیام مستقیم بین‌سالنی (مکاتبه همکار)</h3>
@@ -990,44 +977,44 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
 
             <form onSubmit={handleSendColleagueMessage} className="p-5 space-y-4">
               <div className="bg-slate-50 p-3 rounded-xl border border-slate-100 space-y-1">
-                <p className="text-[10px] text-slate-400 font-bold">گیرنده:</p>
-                <p className="text-xs font-black text-slate-800">
-                  {activeMessageRecipient.salonName} <span className="text-[10px] text-slate-500 font-bold">(به مدیریت: {activeMessageRecipient.name})</span>
+                <p className="text-xs text-slate-400 font-bold">گیرنده:</p>
+                <p className="text-xs font-bold text-slate-800">
+                  {activeMessageRecipient.salonName} <span className="text-xs text-slate-500 font-bold">(به مدیریت: {activeMessageRecipient.name})</span>
                 </p>
-                <p className="text-[10px] text-slate-400 font-bold mt-1">فرستنده:</p>
-                <p className="text-xs font-black text-slate-800">
-                  {currentUser.salonName} <span className="text-[10px] text-slate-500 font-bold">(به مدیریت: {currentUser.name})</span>
+                <p className="text-xs text-slate-400 font-bold mt-1">فرستنده:</p>
+                <p className="text-xs font-bold text-slate-800">
+                  {currentUser.salonName} <span className="text-xs text-slate-500 font-bold">(به مدیریت: {currentUser.name})</span>
                 </p>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-black text-slate-700">موضوع مکاتبه:</label>
+                <label className="text-xs font-bold text-slate-700">موضوع مکاتبه:</label>
                 <input
                   type="text"
                   required
                   placeholder="مثلاً: هماهنگی جهت انتقال پرسنل یا تهاتر ابزار..."
                   value={msgSubject}
                   onChange={(e) => setMsgSubject(e.target.value)}
-                  className="w-full text-xs text-slate-800 placeholder-slate-400 bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-[#0284c7] focus:bg-white transition-all font-bold"
+                  className="w-full text-xs text-slate-800 placeholder-slate-400 bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-primary focus:bg-white transition-all font-bold"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-black text-slate-700">متن پیام (مانند ایمیل داخلی):</label>
+                <label className="text-xs font-bold text-slate-700">متن پیام (مانند ایمیل داخلی):</label>
                 <textarea
                   required
                   rows={5}
                   placeholder="پیام خود را با جزئیات وارد کنید..."
                   value={msgBody}
                   onChange={(e) => setMsgBody(e.target.value)}
-                  className="w-full text-xs text-slate-800 placeholder-slate-400 bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 focus:outline-none focus:border-[#0284c7] focus:bg-white transition-all resize-none font-medium"
+                  className="w-full text-xs text-slate-800 placeholder-slate-400 bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 focus:outline-none focus:border-primary focus:bg-white transition-all resize-none font-medium"
                 />
               </div>
 
               <div className="flex gap-2.5 pt-2">
                 <button
                   type="submit"
-                  className="flex-1 bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-black py-3 rounded-xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="flex-1 bg-primary hover:bg-primary-hover text-white text-xs font-bold py-3 rounded-xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
                   ارسال نهایی پیام
@@ -1042,7 +1029,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
               </div>
             </form>
           </div>
-        </div>
+        </DialogShell>
       )}
 
     </div>

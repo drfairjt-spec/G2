@@ -2,14 +2,19 @@
   "name": "legendin",
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22 <27"
+  },
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
-    "start": "node dist/server.cjs",
+    "build": "vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --define:process.env.NODE_ENV=\\\"production\\\" --outfile=build/server.cjs && node -e \"require('fs').copyFileSync('src/server/schema.sql','build/schema.sql')\"",
+    "start": "node build/server.cjs",
     "lint": "tsc --noEmit",
-    "db:seed": "tsx src/server/seed.ts"
+    "test": "tsx --test src/server/*.test.ts src/utils/*.test.ts",
+    "db:seed": "tsx src/server/seedCli.ts"
   },
   "dependencies": {
+    "@fontsource-variable/vazirmatn": "^5.3.0",
     "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.1.14",
     "@vitejs/plugin-react": "^5.0.4",
@@ -17,7 +22,6 @@
     "d3": "^7.9.0",
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
-    "firebase": "^12.15.0",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
     "multer": "^1.4.5-lts.1",
@@ -40,5 +44,8 @@
     "tsx": "^4.21.0",
     "typescript": "~5.8.2",
     "vite": "^6.2.3"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true
   }
 }

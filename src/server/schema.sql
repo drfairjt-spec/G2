@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS users (
   contract_file_url TEXT,
   guarantee_type TEXT,
   guarantee_file_url TEXT,
+  profile_json TEXT, -- every User field without a dedicated column (managerId, isVip, jobOpenings, ...)
   created_at TEXT DEFAULT (datetime('now'))
 );
 
@@ -86,6 +87,7 @@ CREATE TABLE IF NOT EXISTS client_requests (
   status TEXT NOT NULL CHECK(status IN ('pending','accepted','declined','cancelled')),
   price INTEGER,
   cancellation_json TEXT,
+  extra_json TEXT, -- denormalised display fields (targetName, clientName) for rows whose users are not synced yet
   created_at TEXT DEFAULT (datetime('now'))
 );
 
@@ -106,6 +108,7 @@ CREATE TABLE IF NOT EXISTS job_applications (
   salon_id TEXT NOT NULL REFERENCES users(id),
   message TEXT,
   status TEXT NOT NULL CHECK(status IN ('pending','accepted','declined')),
+  extra_json TEXT, -- positionTitle, applicantPhone, resume summary and file
   created_at TEXT DEFAULT (datetime('now'))
 );
 
@@ -169,7 +172,25 @@ CREATE TABLE IF NOT EXISTS colleague_messages (
   id TEXT PRIMARY KEY,
   sender_id TEXT NOT NULL REFERENCES users(id),
   recipient_id TEXT NOT NULL REFERENCES users(id),
+  subject TEXT,
   content TEXT NOT NULL,
+  read_at TEXT,                -- set when the recipient opens or answers it
+  created_at TEXT DEFAULT (datetime('now'))
+);
+
+-- A salon's training courses; salon_id is the manager's user id.
+CREATE TABLE IF NOT EXISTS training_courses (
+  id TEXT PRIMARY KEY,
+  salon_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT,
+  is_online INTEGER NOT NULL DEFAULT 0,
+  meet_url TEXT,
+  enrolled_json TEXT NOT NULL DEFAULT '[]',
+  status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','completed')),
+  completed_at TEXT,
+  manager_signature TEXT,
+  graduated_json TEXT,
   created_at TEXT DEFAULT (datetime('now'))
 );
 
@@ -186,3 +207,94 @@ CREATE INDEX IF NOT EXISTS idx_transactions_salon ON transactions(salon_id);
 CREATE INDEX IF NOT EXISTS idx_requests_client ON client_requests(client_id);
 CREATE INDEX IF NOT EXISTS idx_requests_target ON client_requests(target_id);
 CREATE INDEX IF NOT EXISTS idx_posts_author ON posts(author_id);
+CREATE INDEX IF NOT EXISTS idx_job_applications_salon ON job_applications(salon_id);
+CREATE INDEX IF NOT EXISTS idx_job_applications_applicant ON job_applications(applicant_id);
+CREATE INDEX IF NOT EXISTS idx_messages_sender ON colleague_messages(sender_id);
+CREATE INDEX IF NOT EXISTS idx_messages_recipient ON colleague_messages(recipient_id);
+CREATE INDEX IF NOT EXISTS idx_replies_message ON message_replies(message_id);
+CREATE INDEX IF NOT EXISTS idx_courses_salon ON training_courses(salon_id);
+
+-- ---------------------------------------------------------------------------
+-- CRM (customer relationship management) — every table is salon-scoped.
+-- salon_id is the manager's user id (a salon is owned by exactly one manager).
+-- It is always taken from the resolved actor on the server, never from input.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS crm_customer_profiles (
+  salon_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  client_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  tags_json TEXT NOT NULL DEFAULT '[]',
+  notes TEXT,
+  birthday TEXT,               -- Shamsi "MM/DD" or "YYYY/MM/DD"
+  preferred_artist_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+  marketing_consent INTEGER NOT NULL DEFAULT 0, -- opt-in required before any campaign SMS
+  updated_at TEXT DEFAULT (datetime('now')),
+  PRIMARY KEY (salon_id, client_id)
+);
+
+CREATE TABLE IF NOT EXISTS crm_interactions (
+  id TEXT PRIMARY KEY,
+  salon_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  client_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  type TEXT NOT NULL CHECK(type IN ('note','call','sms','visit','follow_up','campaign')),
+  content TEXT NOT NULL,
+  due_date TEXT,               -- Shamsi, only for follow_up
+  completed_at TEXT,
+  created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS crm_loyalty_ledger (
+  id TEXT PRIMARY KEY,
+  salon_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  client_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  points INTEGER NOT NULL,     -- positive = bonus, negative = redemption
+  reason TEXT NOT NULL,
+  idempotency_key TEXT,        -- a retried request never double-credits (unique per salon)
+  created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS crm_campaigns (
+  id TEXT PRIMARY KEY,
+  salon_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  segment TEXT NOT NULL,
+  channel TEXT NOT NULL CHECK(channel IN ('sms','in_app')),
+  message TEXT NOT NULL,
+  recipient_count INTEGER NOT NULL DEFAULT 0,
+  created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_crm_profiles_salon ON crm_customer_profiles(salon_id);
+CREATE INDEX IF NOT EXISTS idx_crm_interactions_salon_client ON crm_interactions(salon_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_crm_loyalty_idempotency ON crm_loyalty_ledger(salon_id, idempotency_key);
+CREATE INDEX IF NOT EXISTS idx_crm_loyalty_salon_client ON crm_loyalty_ledger(salon_id, client_id);
+CREATE INDEX IF NOT EXISTS idx_crm_campaigns_salon ON crm_campaigns(salon_id);
+
+-- ---------------------------------------------------------------------------
+-- Authentication: phone OTP login + server-side sessions.
+-- Codes and session tokens are stored only as hashes.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS otp_codes (
+  id TEXT PRIMARY KEY,
+  phone TEXT NOT NULL,          -- normalised "09xxxxxxxxx"
+  code_hash TEXT NOT NULL,      -- HMAC-SHA256(phone:code)
+  expires_at INTEGER NOT NULL,  -- epoch ms
+  attempts INTEGER NOT NULL DEFAULT 0,
+  consumed_at INTEGER,
+  ip TEXT,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,  -- SHA-256 of the cookie token
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at INTEGER NOT NULL,  -- epoch ms
+  created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_otp_phone ON otp_codes(phone, created_at);
+CREATE INDEX IF NOT EXISTS idx_otp_ip ON otp_codes(ip, created_at);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);

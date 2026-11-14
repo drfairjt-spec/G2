@@ -1,7 +1,94 @@
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap');
+/* Vazirmatn is bundled with the app (no Google Fonts request, which is slow
+   or blocked for many users in Iran). The variable font covers weights 100-900. */
+@import "@fontsource-variable/vazirmatn";
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Vazirmatn", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Vazirmatn Variable", "Vazirmatn", Tahoma, system-ui, sans-serif;
+
+  /* Type scale. Nothing smaller than `caption` (11px), and that only for
+     badges and counters; body copy is `sm`. */
+  --text-caption: 11px;
+  --text-caption--line-height: 1.6;
+  --text-xs: 12px;
+  --text-xs--line-height: 1.7;
+  --text-sm--line-height: 1.8;
+  --text-base--line-height: 1.9;
+
+  /* Colour tokens: one primary, neutral surfaces, semantic states.
+     Amber is for VIP and ratings only, emerald for success and money in. */
+  --color-primary: #0284c7;
+  --color-primary-hover: #0369a1;
+  --color-primary-soft: #e0f2fe;
+  --color-canvas: #f7f5f0;
+  --color-surface: #ffffff;
+  --color-line: #e2e8f0;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-danger: #e11d48;
+
+  --animate-toast-in: toast-in 180ms ease-out;
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    /* Safety net: no screen may scroll sideways on a phone. */
+    overflow-x: clip;
+    font-feature-settings: "ss01";
+  }
+  /* A visible focus ring for keyboard users everywhere (mouse clicks do not
+     show it). Many controls still carry `outline-none`; this restores a ring
+     for them on keyboard focus. */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  .outline-none:focus-visible,
+  .focus\:outline-none:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  img {
+    /* Broken or slow images never push the layout wider than the screen. */
+    max-width: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Charts render in an LTR box (so SVG text anchors are not flipped); each
+   label still orders its own Persian words right to left. */
+.recharts-text, .recharts-legend-item-text { unicode-bidi: plaintext; }
+
+@layer utilities {
+  /* Horizontal chip rows scroll without a visible bar. */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 }
