@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { toPersianDigits, formatToman } from "./utils/shamsi";
 import { calculateEmployeeBalance } from "./utils/employeeBalance";
+import { FeedbackHost } from "./components/ui/feedback";
 
 function safeLoadArray<T>(key: string, fallback: T[]): T[] {
   try {
@@ -1604,6 +1605,7 @@ export default function App() {
       )}
 
       {/* Beautiful, iframe-safe Custom App Confirmation Modal */}
+      <FeedbackHost />
       {appConfirm && appConfirm.isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-xs animate-fade-in text-right" dir="rtl">
           <div className="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl border border-slate-100 p-6 space-y-5 animate-scale-up">
