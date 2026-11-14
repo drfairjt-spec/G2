@@ -761,7 +761,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                     ) : (
                       <div className="w-full h-full bg-primary/20" />
                     )}
-                    {manager.openForHiring && (
+                    {manager.openForHiring && currentUser.role !== "client" && currentUser.id !== "guest" && (
                       <span className="absolute top-2.5 right-2.5 bg-emerald-600 text-white text-caption font-bold px-2.5 py-1 rounded-full shadow-xs uppercase tracking-wider">
                         در حال جذب نیرو
                       </span>

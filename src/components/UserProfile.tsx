@@ -513,6 +513,7 @@ export default function UserProfile({
         <SalonProfileHub
           salonManager={profileUser}
           allUsers={allUsers}
+          showHiring={currentUser.role === "artist" || currentUser.role === "manager"}
           onSelectArtist={(artist) => {
             if (onSelectUser) onSelectUser(artist);
           }}
@@ -724,37 +725,6 @@ export default function UserProfile({
         </div>
       </div>
 
-      {/* Golden VIP Upgrade Banner for regular Clients */}
-      {isOwnProfile && profileUser.role === "client" && !profileUser.isVip && (
-        <div className="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 rounded-2xl p-5 text-slate-950 shadow-md border border-amber-300 flex flex-col md:flex-row items-center justify-between gap-4 animate-fade-in">
-          <div className="flex items-center gap-3.5 text-right">
-            <div className="w-12 h-12 rounded-2xl bg-slate-950 text-amber-400 flex items-center justify-center shrink-0 shadow-inner">
-              <Award className="w-6 h-6 animate-pulse" />
-            </div>
-            <div>
-              <h3 className="text-sm font-black text-slate-950 flex items-center gap-1.5">
-                ارتقا به عضویت ویژه (VIP لجندین)
-                <span className="bg-slate-950 text-amber-300 text-caption font-bold px-2 py-0.5 rounded-md">پرمیوم</span>
-              </h3>
-              <p className="text-xs text-slate-800 font-bold mt-1">
-                دسترسی نامحدود به مشاور هوشمند AI، دایرکتوری استخدام آرتیست‌ها و صندوق پیام‌های مستقیم.
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={() => {
-              const updated = { ...profileUser, isVip: true };
-              updateUserAcrossState(updated);
-              toast("تبریک! حساب کاربری شما با موفقیت به سطح ویژه (VIP) ارتقا یافت. اکنون به مشاور هوشمند AI، بازار استخدام و صندوق پیام‌ها دسترسی کامل دارید! ✨");
-            }}
-            className="bg-slate-950 hover:bg-slate-900 text-amber-300 font-bold px-6 py-3 rounded-xl text-xs shadow-lg transition-all active:scale-95 whitespace-nowrap cursor-pointer flex items-center gap-2 shrink-0"
-          >
-            <Sparkles className="w-4 h-4 text-amber-400" />
-            خرید اشتراک ماهانه VIP (فعال‌سازی فوری)
-          </button>
-        </div>
-      )}
-
       {/* Profile Inner Navigation Tabs */}
       <div className="flex border border-slate-200 bg-white p-1.5 rounded-2xl gap-1.5 shadow-2xs my-4">
         <button
@@ -848,7 +818,7 @@ export default function UserProfile({
               {/* Bio / About */}
               <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">درباره من و اهداف حرفه‌ای</h3>
+                  <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">{profileUser.role === "client" ? "درباره من" : "درباره من و اهداف حرفه‌ای"}</h3>
                   {canEditProfile && (
                     <button
                       onClick={() => setIsEditingBio(!isEditingBio)}
@@ -882,8 +852,8 @@ export default function UserProfile({
                 )}
               </div>
 
-              {/* Client VIP Status & Global Unlock Capability Card */}
-              {profileUser.role === "client" && (
+              {/* Client VIP card: only the client themself sees it */}
+              {profileUser.role === "client" && isOwnProfile && (
                 <div className={`rounded-2xl p-6 shadow-md border transition-all ${
                   profileUser.isVip 
                     ? "bg-gradient-to-br from-amber-500/15 via-yellow-500/10 to-white border-amber-400" 
@@ -908,7 +878,7 @@ export default function UserProfile({
                         <p className="text-xs text-slate-500 mt-1 font-medium">
                           {profileUser.isVip 
                             ? "تمامی دسترسی‌های پرمیوم پلتفرم برای حساب کاربری شما در سراسر برنامه آزاد است."
-                            : "با خرید اشتراک VIP، وضعیت isVip شما فعال شده و دسترسی‌های زیر به‌صورت فوری آزاد می‌شود."}
+                            : "با اشتراک VIP، امکانات زیر بلافاصله برای شما فعال می‌شود."}
                         </p>
                       </div>
                     </div>
@@ -918,7 +888,7 @@ export default function UserProfile({
                         onClick={() => {
                           const updated = { ...profileUser, isVip: true };
                           updateUserAcrossState(updated);
-                          toast("تبریک! وضعیت isVip حساب شما فعال شد. دسترسی‌های «صندوق پیام (Inbox)»، «بازار استخدام (Hiring)» و «دستیار هوشمند (AIAssistant)» هم‌اکنون در کل برنامه برای شما آزاد گردید! ✨");
+                          toast("اشتراک VIP شما فعال شد؛ پیام‌رسانی، فرصت‌های شغلی و دستیار هوشمند در دسترس است.", "success");
                         }}
                         className="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-bold px-6 py-3 rounded-xl text-xs shadow-md transition-all active:scale-95 cursor-pointer flex items-center gap-2 shrink-0 w-full sm:w-auto justify-center"
                       >
@@ -937,7 +907,7 @@ export default function UserProfile({
                         <div className="flex items-center justify-between font-bold text-xs">
                           <span className="flex items-center gap-1.5">
                             <Inbox className="w-4 h-4 text-emerald-600" />
-                            صندوق پیام (Inbox)
+                            پیام‌رسانی
                           </span>
                           <span className={`text-caption px-2 py-0.5 rounded-md font-bold ${
                             profileUser.isVip ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600"
@@ -954,7 +924,7 @@ export default function UserProfile({
                         <div className="flex items-center justify-between font-bold text-xs">
                           <span className="flex items-center gap-1.5">
                             <Search className="w-4 h-4 text-blue-600" />
-                            بازار استخدام (Hiring)
+                            فرصت‌های شغلی
                           </span>
                           <span className={`text-caption px-2 py-0.5 rounded-md font-bold ${
                             profileUser.isVip ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600"
@@ -971,7 +941,7 @@ export default function UserProfile({
                         <div className="flex items-center justify-between font-bold text-xs">
                           <span className="flex items-center gap-1.5">
                             <Sparkles className="w-4 h-4 text-amber-500" />
-                            دستیار هوشمند (AIAssistant)
+                            دستیار هوشمند
                           </span>
                           <span className={`text-caption px-2 py-0.5 rounded-md font-bold ${
                             profileUser.isVip ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600"
@@ -1765,8 +1735,8 @@ export default function UserProfile({
         {/* LEFT COLUMN: Profile Strength Meter & Contact Info */}
         <div className="space-y-6">
           
-          {/* Strength meter checklist */}
-          {canEditProfile && (
+          {/* Strength meter checklist (résumé: not for clients) */}
+          {canEditProfile && profileUser.role !== "client" && (
             <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
               <div className="flex items-center gap-1.5">
                 <Sparkles className="w-5 h-5 text-amber-500" />

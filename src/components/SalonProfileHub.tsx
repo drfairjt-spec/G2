@@ -10,12 +10,15 @@ interface SalonProfileHubProps {
   salonManager: User;
   allUsers: User[];
   onSelectArtist: (artist: User) => void;
+  /** Hiring news is only for artists and other salons. */
+  showHiring?: boolean;
 }
 
 export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
   salonManager,
   allUsers,
-  onSelectArtist
+  onSelectArtist,
+  showHiring = true
 }) => {
   // Find all artists belonging to this salon
   const salonArtists = useMemo(() => {
@@ -39,10 +42,10 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
 
           {/* Hiring Banner Requirement 5 */}
-          {salonManager.openForHiring && (
+          {showHiring && salonManager.openForHiring && (
             <div className="absolute top-5 right-5 z-10 flex items-center gap-2 bg-emerald-500 text-white px-4 py-2 rounded-2xl text-xs font-bold shadow-xl border border-emerald-300/40 animate-pulse">
               <span className="w-2.5 h-2.5 rounded-full bg-white animate-ping" />
-              <span>🟢 در حال جذب نیرو (We're Hiring - Join Our Team)</span>
+              <span>در حال جذب نیرو</span>
             </div>
           )}
 

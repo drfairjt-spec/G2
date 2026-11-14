@@ -21,6 +21,7 @@ const CATEGORIES = [
 ];
 
 export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
+  currentUser,
   allUsers,
   onSelectSalon
 }) => {
@@ -229,10 +230,10 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
                     {/* Hiring Badge Requirement 5 */}
-                    {salon.openForHiring && (
+                    {salon.openForHiring && (currentUser.role === "artist" || currentUser.role === "manager") && (
                       <div className="absolute top-4 right-4 z-10 flex items-center gap-1.5 bg-emerald-500/90 backdrop-blur-md text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-lg border border-emerald-400/40 animate-pulse">
                         <span className="w-2 h-2 rounded-full bg-white animate-ping" />
-                        <span>🟢 در حال جذب نیرو (Hiring Now)</span>
+                        <span>در حال جذب نیرو</span>
                       </div>
                     )}
 
