@@ -113,3 +113,33 @@ test('a booking of a claimed discounted slot is priced and categorised from the 
   bookings.syncBookingIncome('r5');
   assert.equal(incomeOf('r5').category, 'درآمد نوبت تخفیف‌دار');
 });
+
+test('dates and times are validated strictly', () => {
+  assert.equal(bookings.normalizeShamsiDate('1405/13/01'), '');
+  assert.equal(bookings.normalizeShamsiDate('1405/9/1'), '1405/09/01');
+  assert.equal(bookings.isSlotTime('09:00'), true);
+  assert.equal(bookings.isSlotTime('25:99'), false);
+  assert.equal(bookings.isSlotTime('9:00'), false);
+  assert.throws(() => bookings.assertBookable('aA', 'artist', 'cA', { preferredDate: tomorrow, preferredTime: '25:99' }), { status: 400 });
+  addRequest('norm', 'aA', 'pending', null, tomorrow, '19:30');
+  const [y, m, d] = tomorrow.split('/');
+  const unpadded = `${y}/${Number(m)}/${Number(d)}`;
+  assert.throws(() => bookings.assertBookable('aA', 'artist', 'cA', { preferredDate: unpadded, preferredTime: '19:30' }), { status: 409 },
+    'an unpadded date still clashes');
+});
+
+test('booking income stays with the salon that earned it and cannot be hijacked', () => {
+  addRequest('own1', 'aA', 'accepted', 300000, tomorrow, '09:00');
+  bookings.syncBookingIncome('own1');
+  assert.equal(incomeOf('own1').salon_id, 'mA');
+  // The artist leaves the salon; re-syncing the unchanged booking keeps the income in mA.
+  db.prepare(`UPDATE users SET profile_json = '{}' WHERE id = 'aA'`).run();
+  bookings.syncBookingIncome('own1');
+  assert.equal(incomeOf('own1')?.salon_id, 'mA');
+  assert.equal(incomeOf('own1').related_staff_id, 'aA');
+  // A row that was tampered into a cost is put back to income on the next sync.
+  db.prepare(`UPDATE transactions SET direction = 'cost' WHERE id = ?`).run(bookings.BOOKING_INCOME_PREFIX + 'own1');
+  bookings.syncBookingIncome('own1');
+  assert.equal(incomeOf('own1').direction, 'income');
+  db.prepare(`UPDATE users SET profile_json = '{"managerId":"mA"}' WHERE id = 'aA'`).run();
+});

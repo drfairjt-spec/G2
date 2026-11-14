@@ -104,7 +104,7 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
     } finally {
       setIsSending(false);
     }
-    alert(`درخواست نوبت شما با موفقیت برای ${targetName} ارسال شد و پس از تایید، در صندوق شما نمایش داده می‌شود.`);
+    alert(`درخواست نوبت شما با موفقیت برای ${targetName} ارسال شد؛ وضعیت آن را در صندوق خود پیگیری کنید.`);
     onClose();
   };
 
@@ -169,7 +169,7 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
                   <option value="">سایر خدمات (توضیح در کادر زیر)</option>
                   {services.map(s => (
                     <option key={s.id} value={s.id}>
-                      {s.name} — {formatToman(s.price)} تومان
+                      {s.name} — {formatToman(s.price)}
                     </option>
                   ))}
                 </select>
@@ -184,7 +184,7 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
                 )}
                 <p className="text-[9.5px] text-slate-400 font-bold">
                   {selectedService
-                    ? `مبلغ این خدمت: ${formatToman(selectedService.price)} تومان (${toPersianDigits(selectedService.durationMinutes)} دقیقه)`
+                    ? `مبلغ این خدمت: ${formatToman(selectedService.price)} (${toPersianDigits(selectedService.durationMinutes)} دقیقه)`
                     : "برای خدمات خارج از فهرست، مبلغ پس از بررسی توسط آرتیست یا سالن تعیین می‌شود."}
                 </p>
                 {!selectedService && target.skills && target.skills.length > 0 && (

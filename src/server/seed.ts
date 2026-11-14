@@ -26,7 +26,9 @@ export function seedDatabase(force = false) {
   console.log('Seeding SQLite database...');
 
   if (force || userCount > 0) {
-    db.exec(`
+    // Children before parents (transactions and discounted slots reference
+    // bookings), all or nothing.
+    db.transaction(() => db.exec(`
       DELETE FROM crm_campaigns;
       DELETE FROM crm_loyalty_ledger;
       DELETE FROM crm_interactions;
@@ -37,16 +39,17 @@ export function seedDatabase(force = false) {
       DELETE FROM reviews;
       DELETE FROM portfolio_items;
       DELETE FROM discounted_slots;
+      DELETE FROM transactions;
       DELETE FROM hiring_offers;
       DELETE FROM job_applications;
       DELETE FROM training_courses;
       DELETE FROM message_replies;
       DELETE FROM colleague_messages;
       DELETE FROM client_requests;
-      DELETE FROM transactions;
       DELETE FROM services;
+      DELETE FROM sessions;
       DELETE FROM users;
-    `);
+    `))();
   }
 
   const insertUser = db.prepare(`
@@ -201,7 +204,7 @@ function seedCollaborationDemo() {
     shamsiDaysAgo(3),
   );
   const course = db.prepare(`INSERT OR REPLACE INTO training_courses (id, salon_id, title, description, is_online, meet_url, enrolled_json, status, created_at)
-                             VALUES (?, 'm1', ?, ?, ?, ?, '[]', 'active', ?)`);
+                             VALUES (?, 'm1', ?, ?, ?, ?, '["a1","a2"]', 'active', ?)`);
   course.run('course-1', 'تکنیک آمبره و بالیاژ پیشرفته ۱۴۰۵',
     'آموزش گام‌به‌گام جدیدترین تکنیک‌های دکلره، دسته‌بندی مو، پوش‌دادن و فید بی‌نظیر ریشه‌ها به همراه فرمول‌های کاربردی رنگ‌ساژ سالن.',
     1, 'https://meet.google.com/abc-defg-hij', shamsiDaysAgo(20));

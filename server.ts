@@ -14,9 +14,10 @@ import { authRouter } from './src/server/authRoutes';
 import { getSmsProvider } from './src/server/sms';
 import { crmRouter, getCrmSnapshot } from './src/server/crmRoutes';
 import { staffRouter, linkToSalon, contractFromOffer } from './src/server/staff';
+import { getCurrentJalaliDateString } from './src/utils/shamsi';
 import { messagesRouter } from './src/server/messages';
 import { coursesRouter } from './src/server/courses';
-import { claimedSlotFor, assertBookable, syncBookingIncome } from './src/server/bookings';
+import { claimedSlotFor, assertBookable, syncBookingIncome, normalizeShamsiDate, isSlotTime, BOOKING_INCOME_PREFIX } from './src/server/bookings';
 import {
   HttpError, viewUser, applyProfileEdit, visibleClientRequests, bookedSlots,
   bookingSide, assertBookingTransition, isManagerOf,
@@ -115,11 +116,21 @@ function requireActorOrThrow(req: express.Request): Actor {
   return actor;
 }
 
-/** The salon a transaction belongs to is derived from the caller, not the payload. */
-function salonOfActor(actor: Actor): string {
+/**
+ * The salon whose ledger the caller may change: only a manager writes their
+ * own salon's ledger (staff can read their own rows, see GET below). The
+ * salon is derived from the caller, never from the payload.
+ */
+function ledgerSalonOf(actor: Actor): string {
   if (actor.role === 'manager') return actor.id;
-  if (actor.managerId) return actor.managerId;
-  throw new HttpError(403, 'شما عضو هیچ سالنی نیستید');
+  throw new HttpError(403, 'ثبت و ویرایش تراکنش‌های مالی فقط توسط مدیر سالن انجام می‌شود');
+}
+
+/** Booking income rows are kept in step with their booking by the server only. */
+function assertNotBookingIncome(id: string) {
+  if (id.startsWith(BOOKING_INCOME_PREFIX)) {
+    throw new HttpError(403, 'درآمد نوبت‌ها خودکار ثبت می‌شود؛ برای تغییر آن، خود نوبت را ویرایش یا لغو کنید');
+  }
 }
 
 function userIndex(): Map<string, any> {
@@ -195,7 +206,8 @@ function writeTransaction(id: string, body: any, actor: Actor) {
   if (!['income', 'cost'].includes(direction)) throw new HttpError(400, 'direction must be income or cost');
   if (!isNonEmptyString(category, 100)) throw new HttpError(400, 'category is required');
   if (!Number.isInteger(amount) || amount <= 0) throw new HttpError(400, 'amount must be a positive integer (Toman)');
-  const salonId = salonOfActor(actor);
+  assertNotBookingIncome(id);
+  const salonId = ledgerSalonOf(actor);
   const existing = db.prepare('SELECT salon_id FROM transactions WHERE id = ?').get(id) as any;
   if (existing && existing.salon_id !== salonId) throw new HttpError(404, 'Not found');
   const staffExists = relatedStaffId ? db.prepare('SELECT 1 FROM users WHERE id = ?').get(relatedStaffId) : null;
@@ -233,7 +245,8 @@ app.put('/api/transactions/:id', (req, res) => {
 
 app.delete('/api/transactions/:id', (req, res) => {
   const actor = requireActorOrThrow(req);
-  db.prepare('DELETE FROM transactions WHERE id = ? AND salon_id = ?').run(req.params.id, salonOfActor(actor));
+  assertNotBookingIncome(req.params.id);
+  db.prepare('DELETE FROM transactions WHERE id = ? AND salon_id = ?').run(req.params.id, ledgerSalonOf(actor));
   res.json({ ok: true });
 });
 
@@ -257,65 +270,66 @@ app.get('/api/booked-slots', (_req, res) => {
 const REQUEST_STATUSES = ['pending', 'accepted', 'declined', 'cancelled'];
 
 function writeClientRequest(id: string, b: any, actor: Actor) {
+  const status = b.status || 'pending';
+  if (!REQUEST_STATUSES.includes(status)) throw new HttpError(400, 'invalid status');
+  const existing = db.prepare('SELECT * FROM client_requests WHERE id = ?').get(id) as any;
+  if (existing) return updateClientRequest(existing, b, status, actor);
+
   const clientId = b.clientId ?? b.client_id;
   const targetId = b.targetId ?? b.target_id;
   const targetType = b.targetType ?? b.target_type;
   const serviceType = b.serviceType ?? b.service_type;
-  const status = b.status || 'pending';
   if (!isNonEmptyString(clientId) || !isNonEmptyString(targetId) || !['artist', 'salon'].includes(targetType) || !isNonEmptyString(serviceType, 300)) {
     throw new HttpError(400, 'clientId, targetId, targetType and serviceType are required');
   }
-  if (!REQUEST_STATUSES.includes(status)) throw new HttpError(400, 'invalid status');
-  const price = b.price ?? null;
-  if (price !== null && !isNonNegativeInt(price)) throw new HttpError(400, 'price must be a non-negative integer');
-
-  const existing = db.prepare('SELECT * FROM client_requests WHERE id = ?').get(id) as any;
-  // What the client may not change once the booking exists: the price always,
-  // and the date, time, service and note once it is no longer pending.
-  let locked: any = null;
-  if (existing) {
-    const side = bookingSide(actor, existing.client_id, existing.target_id);
-    assertBookingTransition(side, existing.status, status);
-    if (side === 'client') locked = existing;
-  } else {
-    if (actor.id !== clientId) throw new HttpError(403, 'نوبت فقط توسط خود مشتری ثبت می‌شود');
-    if (status !== 'pending') throw new HttpError(400, 'نوبت جدید باید در وضعیت «در انتظار» ثبت شود');
-    assertBookable(targetId, targetType, clientId, b);
-  }
-  const keepDetails = locked && locked.status !== 'pending';
+  if (actor.id !== clientId) throw new HttpError(403, 'نوبت فقط توسط خود مشتری ثبت می‌شود');
+  if (status !== 'pending') throw new HttpError(400, 'نوبت جدید باید در وضعیت «در انتظار» ثبت شود');
+  assertBookable(targetId, targetType, clientId, b);
+  const date = normalizeShamsiDate(b.preferredDate ?? b.preferred_date);
+  const time = b.preferredTime ?? b.preferred_time;
 
   const serviceId = b.serviceId ?? b.service_id;
   const service = serviceId ? db.prepare('SELECT id, price FROM services WHERE id = ?').get(serviceId) as any : null;
-  const serviceExists = Boolean(service);
   // A new booking's price is never the client's to choose: it is the claimed
   // discounted slot's price, else the chosen service's list price, else open
-  // (the provider sets it). Before, a client could book at any price.
-  let newPrice: number | null = price;
-  if (!existing) {
-    const slot = claimedSlotFor(clientId, targetId, nz(b.preferredDate ?? b.preferred_date), nz(b.preferredTime ?? b.preferred_time));
-    newPrice = slot ? slot.discounted_price : service?.price || null;
-  }
-  const cancellation = b.cancellation ?? safeJson(b.cancellation_json, null);
+  // (the provider sets it when accepting). Before, a client could book at any price.
+  const slot = claimedSlotFor(clientId, targetId, date, time);
+  const price = slot ? slot.discounted_price : service?.price || null;
   db.prepare(`
     INSERT INTO client_requests
       (id, client_id, target_id, target_type, service_type, service_id, preferred_date, preferred_time, note, status, price, cancellation_json, extra_json, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, datetime('now')))
-    ON CONFLICT(id) DO UPDATE SET
-      service_type = excluded.service_type, service_id = excluded.service_id,
-      preferred_date = excluded.preferred_date, preferred_time = excluded.preferred_time,
-      note = excluded.note, status = excluded.status, price = excluded.price,
-      cancellation_json = excluded.cancellation_json, extra_json = excluded.extra_json
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, NULL, ?, COALESCE(?, datetime('now')))
   `).run(
-    id, existing?.client_id ?? clientId, existing?.target_id ?? targetId, existing?.target_type ?? targetType,
-    keepDetails ? locked.service_type : serviceType,
-    keepDetails ? locked.service_id : serviceExists ? serviceId : null,
-    keepDetails ? locked.preferred_date : nz(b.preferredDate ?? b.preferred_date),
-    keepDetails ? locked.preferred_time : nz(b.preferredTime ?? b.preferred_time),
-    keepDetails ? locked.note : nz(b.note), status, locked ? locked.price : newPrice,
-    cancellation ? JSON.stringify(cancellation) : null,
+    id, clientId, targetId, targetType, service ? serviceType : serviceType.trim().slice(0, 300), service ? serviceId : null,
+    date, time, nz(typeof b.note === 'string' ? b.note.slice(0, 2000) : null), price,
     JSON.stringify({ clientName: b.clientName, clientPhone: b.clientPhone, targetName: b.targetName }),
     nz(b.createdAt),
   );
+}
+
+/**
+ * Changes to an existing booking. The service, date and time never change
+ * (there is no rescheduling; a moved booking would skip the slot and price
+ * checks), so a stale full-object PUT cannot revert anything either. The
+ * client may edit the note while pending and cancel; the provider changes the
+ * status and may set the price (needed for custom services).
+ */
+function updateClientRequest(existing: any, b: any, status: string, actor: Actor) {
+  const side = bookingSide(actor, existing.client_id, existing.target_id);
+  assertBookingTransition(side, existing.status, status);
+
+  let price = existing.price;
+  if (side === 'provider' && b.price !== undefined && b.price !== null && b.price !== existing.price) {
+    if (!isNonNegativeInt(b.price) || b.price > 1_000_000_000) throw new HttpError(400, 'مبلغ نوبت باید عدد صحیح و نامنفی (تومان) باشد');
+    price = b.price;
+  }
+  const note = side === 'client' && existing.status === 'pending' && typeof b.note === 'string' ? b.note.slice(0, 2000) : existing.note;
+  // Cancellation details are recorded once, by whoever cancels.
+  const cancellation = status === 'cancelled' && existing.status !== 'cancelled'
+    ? (b.cancellation ?? null)
+    : safeJson(existing.cancellation_json, null);
+  db.prepare(`UPDATE client_requests SET status = ?, price = ?, note = ?, cancellation_json = ? WHERE id = ?`)
+    .run(status, price, note, cancellation ? JSON.stringify(cancellation) : null, existing.id);
 }
 
 // Write + income in one transaction, so a booking is never accepted without
@@ -402,7 +416,7 @@ function writeHiringOffer(id: string, b: any, actor: Actor) {
       ON CONFLICT(id) DO UPDATE SET message = excluded.message, offer_amount = excluded.offer_amount, status = excluded.status
     `).run(id, existing?.manager_id ?? managerId, existing?.artist_id ?? artistId, nz(b.salonName ?? b.salon_name),
       message, offerAmount, status, nz(b.createdAt));
-    if (accepting) linkToSalon(existing.artist_id, existing.manager_id, contractFromOffer(existing.offer_amount));
+    if (accepting) linkToSalon(existing.artist_id, existing.manager_id, contractFromOffer(existing.offer_amount), { keepContractIfSameSalon: true });
   })();
 }
 
@@ -454,19 +468,31 @@ function writeDiscountedSlot(id: string, b: any, actor: Actor) {
   const existing = db.prepare('SELECT * FROM discounted_slots WHERE id = ?').get(id) as any;
   const ownerId = existing?.artist_id ?? artistId;
   const isOwner = actor.id === ownerId || (actor.role === 'manager' && isManagerOf(actor.id, ownerId));
+  const originalPrice = b.originalPrice ?? b.original_price ?? 0;
+  const discountedPrice = b.discountedPrice ?? b.discounted_price ?? 0;
+  const commission = b.appCommissionPercent ?? b.app_commission_percent ?? 0;
 
   if (!existing) {
-    // Only the artist (or their salon manager) puts a slot on offer.
+    // Only the artist (or their salon manager) puts a slot on offer, for a
+    // real future time that is free, at a sane price.
     if (!isOwner) throw new HttpError(403, 'فقط آرتیست یا مدیر سالن او می‌تواند نوبت تخفیفی ثبت کند');
     if (status !== 'available' || claimedBy) throw new HttpError(400, 'نوبت تخفیفی جدید باید آزاد باشد');
+    if (!isNonNegativeInt(originalPrice) || !isNonNegativeInt(discountedPrice) || discountedPrice > originalPrice
+      || !Number.isInteger(commission) || commission < 0 || commission > 100) {
+      throw new HttpError(400, 'مبالغ نوبت تخفیفی نامعتبر است');
+    }
+    const date = normalizeShamsiDate(b.date);
+    if (!date || !isSlotTime(b.time)) throw new HttpError(400, 'تاریخ و ساعت نوبت تخفیفی نامعتبر است');
+    if (date < normalizeShamsiDate(getCurrentJalaliDateString())) throw new HttpError(400, 'تاریخ نوبت تخفیفی گذشته است');
+    const busy = db.prepare(`SELECT 1 FROM client_requests WHERE target_id = ? AND preferred_date = ? AND preferred_time = ?
+                             AND status IN ('pending', 'accepted')`).get(artistId, date, b.time);
+    if (busy) throw new HttpError(409, 'این زمان رزرو شده است و نمی‌تواند به عنوان نوبت تخفیفی عرضه شود');
+    b = { ...b, date };
   } else if (!isOwner) {
-    // Anyone else may only claim an available slot, for themselves. The
-    // conditional UPDATE makes a second claim of the same slot fail.
+    // Claiming goes through POST /api/discounted-slots/:id/claim, which also
+    // creates the booking; an unchanged echo from a stale tab is ignored.
     if (status === existing.status && (claimedBy || null) === existing.claimed_by_client_id) return;
-    if (status !== 'claimed' || claimedBy !== actor.id) throw new HttpError(403, 'فقط می‌توانید این نوبت را برای خودتان رزرو کنید');
-    const claimed = db.prepare(`UPDATE discounted_slots SET status = 'claimed', claimed_by_client_id = ? WHERE id = ? AND status = 'available'`).run(actor.id, id);
-    if (claimed.changes === 0) throw new HttpError(409, 'این نوبت قبلاً رزرو شده یا منقضی شده است');
-    return;
+    throw new HttpError(403, 'برای رزرو این نوبت از دکمه رزرو استفاده کنید');
   } else if (existing.status === 'claimed') {
     // A claimed slot belongs to that client; the owner cannot reassign or reopen it.
     if (status !== 'claimed' || (claimedBy || null) !== existing.claimed_by_client_id) {
@@ -481,10 +507,45 @@ function writeDiscountedSlot(id: string, b: any, actor: Actor) {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET status = excluded.status, claimed_by_client_id = excluded.claimed_by_client_id
   `).run(id, reqExists ? originalRequestId : null, artistId, nz(b.artistName ?? b.artist_name), nz(b.salonName ?? b.salon_name),
-    nz(b.serviceType ?? b.service_type), nz(b.date), nz(b.time), b.originalPrice ?? b.original_price ?? 0,
-    b.discountedPrice ?? b.discounted_price ?? 0, discountPercent, b.appCommissionPercent ?? b.app_commission_percent ?? 0,
+    nz(b.serviceType ?? b.service_type), nz(b.date), nz(b.time), originalPrice, discountedPrice, discountPercent, commission,
     status, claimedBy || null);
 }
+
+/**
+ * A client claims a discounted slot and books it in one transaction: if the
+ * booking is refused (time taken, artist not accepting, date passed) the claim
+ * is rolled back too. Before, these were two requests and a refused booking
+ * left the slot claimed for good.
+ */
+app.post('/api/discounted-slots/:id/claim', (req, res) => {
+  const actor = requireActorOrThrow(req);
+  if (actor.role !== 'client') throw new HttpError(403, 'نوبت‌های تخفیف‌دار فقط توسط مشتریان رزرو می‌شوند');
+  const requestId = randomUUID();
+  db.transaction(() => {
+    const slot = db.prepare('SELECT * FROM discounted_slots WHERE id = ?').get(req.params.id) as any;
+    if (!slot) throw new HttpError(404, 'نوبت تخفیفی پیدا نشد');
+    const claimed = db.prepare(`UPDATE discounted_slots SET status = 'claimed', claimed_by_client_id = ? WHERE id = ? AND status = 'available'`)
+      .run(actor.id, slot.id);
+    if (claimed.changes === 0) throw new HttpError(409, 'این نوبت قبلاً رزرو شده یا منقضی شده است');
+    const owner = db.prepare('SELECT role, name, salon_name FROM users WHERE id = ?').get(slot.artist_id) as any;
+    const client = db.prepare('SELECT name, phone FROM users WHERE id = ?').get(actor.id) as any;
+    writeClientRequest(requestId, {
+      clientId: actor.id,
+      clientName: client?.name,
+      clientPhone: client?.phone,
+      targetId: slot.artist_id,
+      targetName: slot.artist_name || owner?.name,
+      targetType: owner?.role === 'manager' ? 'salon' : 'artist',
+      serviceType: slot.service_type || 'نوبت تخفیف‌دار',
+      preferredDate: slot.date,
+      preferredTime: slot.time,
+      note: 'این نوبت از بخش خدمات تخفیف‌دار رزرو شده است.',
+      status: 'pending',
+    }, actor);
+    syncBookingIncome(requestId);
+  })();
+  res.status(201).json({ id: requestId });
+});
 
 app.post('/api/discounted-slots', (req, res) => {
   const id = randomUUID();
@@ -638,12 +699,6 @@ app.delete('/api/leave-requests/:id', (req, res) => {
   }
   db.prepare('DELETE FROM leave_requests WHERE id = ?').run(req.params.id);
   res.json({ ok: true });
-});
-
-app.get('/api/job-applications', (req, res) => {
-  const actor = resolveActor(req);
-  if (!actor) return res.json([]);
-  res.json(db.prepare('SELECT * FROM job_applications WHERE applicant_id = ? OR salon_id = ?').all(actor.id, actor.id));
 });
 
 // A salon sees its own discounts; a client sees general ones and those addressed to them.

@@ -224,6 +224,10 @@ export default function App() {
     };
   }, []);
 
+  // A message opened by its recipient: update locally (the server is told by RequestsInbox).
+  const markMessageRead = (messageId: string) =>
+    setColleagueMessages(prev => prev.map(m => (m.id === messageId ? { ...m, isRead: true } : m)));
+
   // Bumped after a server action (hire, terminate, ...) to reload everything.
   const [reloadKey, setReloadKey] = useState(0);
   useEffect(() => {
@@ -1199,7 +1203,7 @@ export default function App() {
                   jobApplications={jobApplications}
                   allUsers={allUsers}
                   onUpdateUsersList={handleUpdateUsersList}
-                  onAddDiscountedSlot={(newSlot) => setDiscountedSlots([newSlot, ...discountedSlots])}
+                  onMessageRead={markMessageRead}
                   colleagueMessages={colleagueMessages}
                 />
               )
@@ -1216,33 +1220,14 @@ export default function App() {
                 }}
                 triggerToast={(msg) => alert(msg)}
                 onClaim={async (slotId) => {
-                  const targetSlot = discountedSlots.find(s => s.id === slotId);
-                  if (!targetSlot) return;
                   if (isGuest) {
                     alert("برای رزرو نوبت تخفیف‌دار ابتدا وارد حساب کاربری خود شوید.");
                     return;
                   }
-                  // A slot may come from a salon booking, so the target's role decides the type.
-                  const slotOwner = allUsers.find(u => u.id === targetSlot.artistId);
-                  // Claim first (the server refuses a second claim), then book; the
-                  // server prices the booking from the claimed slot.
+                  // One request: the server claims the slot and books it together,
+                  // or does neither (e.g. the time was taken meanwhile).
                   try {
-                    await serverAction(`/api/discounted-slots/${encodeURIComponent(slotId)}`, {
-                      ...targetSlot, status: "claimed", claimedByClientId: effectiveUser.id
-                    }, "PUT");
-                    await serverAction("/api/client-requests", {
-                      clientId: effectiveUser.id,
-                      clientName: effectiveUser.name,
-                      clientPhone: effectiveUser.phone,
-                      targetId: targetSlot.artistId,
-                      targetName: targetSlot.artistName,
-                      targetType: slotOwner?.role === "manager" ? "salon" : "artist",
-                      serviceType: targetSlot.serviceType,
-                      preferredDate: targetSlot.date,
-                      preferredTime: targetSlot.time,
-                      note: "این نوبت از بخش خدمات تخفیف‌دار رزرو شده است.",
-                      status: "pending"
-                    });
+                    await serverAction(`/api/discounted-slots/${encodeURIComponent(slotId)}/claim`);
                   } catch (err) {
                     alert((err as Error).message);
                     return;
@@ -1274,11 +1259,12 @@ export default function App() {
                   onUpdateHiringOffers={setHiringOffers}
                   clientRequests={clientRequests}
                   bookedSlots={bookedSlots}
+                  colleagueMessages={colleagueMessages}
                   onUpdateClientRequests={setClientRequests}
                   leaveRequests={leaveRequests}
                   onUpdateLeaveRequests={setLeaveRequests}
                   jobApplications={jobApplications}
-                  onAddDiscountedSlot={(newSlot) => setDiscountedSlots([newSlot, ...discountedSlots])}
+                  onMessageRead={markMessageRead}
                   onSelectUser={(user) => {
                     setProfileUser(user);
                     setActiveTab("profile");

@@ -66,6 +66,9 @@ const SYSTEM_FIELDS = new Set(['id', 'phone', 'role', 'isVip', 'rating', 'review
  */
 const MANAGER_FIELDS = new Set(['managerId', 'contract', 'isVerified', 'isLoyalClient', 'loyalToStaffIds']);
 
+/** Staff fields that follow their salon membership, never edited by the person. */
+const SALON_DERIVED_FIELDS = new Set(['salonName', 'assignedServiceIds']);
+
 /** What a manager may change on their own staff. */
 const STAFF_FIELDS_FOR_MANAGER = ['contract', 'isVerified', 'uploadedCertificates', 'assignedServiceIds', 'workingHoursSchedule'];
 /** What a manager may change on a client (loyalty marks). */
@@ -102,7 +105,10 @@ export function applyProfileEdit(stored: UserLike, incoming: UserLike, actor: Ac
 
   if (actor.id === stored.id) {
     const keys = new Set([...Object.keys(stored), ...Object.keys(incoming)]);
-    take(out, incoming, [...keys].filter(k => !SYSTEM_FIELDS.has(k) && !MANAGER_FIELDS.has(k) && k !== 'uploadedCertificates'));
+    // For staff, the salon name and assigned services follow the salon they
+    // work in (set by the staff endpoints), so a stale tab cannot restore them.
+    const followsSalon = stored.role === 'artist' || stored.role === 'service-staff' ? SALON_DERIVED_FIELDS : new Set<string>();
+    take(out, incoming, [...keys].filter(k => !SYSTEM_FIELDS.has(k) && !MANAGER_FIELDS.has(k) && !followsSalon.has(k) && k !== 'uploadedCertificates'));
     // Certificates may be added or removed, but approval is the manager's call.
     if (Array.isArray(incoming.uploadedCertificates)) {
       const before = new Map<string, any>((stored.uploadedCertificates || []).map((c: any) => [c.id, c]));

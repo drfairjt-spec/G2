@@ -42,6 +42,16 @@ ensureColumn('job_applications', 'extra_json', 'TEXT');
 ensureColumn('colleague_messages', 'subject', 'TEXT');
 ensureColumn('colleague_messages', 'read_at', 'TEXT');
 
+// One live booking per artist/salon and time. Created separately (not in
+// schema.sql) because an older database may already hold duplicates; then the
+// server still starts and the application-level check keeps guarding.
+try {
+  db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_requests_live_slot ON client_requests(target_id, preferred_date, preferred_time)
+           WHERE status IN ('pending', 'accepted') AND preferred_date IS NOT NULL AND preferred_time IS NOT NULL`);
+} catch (err) {
+  console.warn('Could not create the unique booking-slot index (existing duplicate bookings?):', (err as Error).message);
+}
+
 // Earlier versions inserted rows without an id (TEXT PRIMARY KEY accepts NULL
 // in SQLite), which made them impossible to update or delete. Repair them.
 for (const table of ['transactions', 'client_requests', 'hiring_offers', 'discounted_slots', 'posts']) {

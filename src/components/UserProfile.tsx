@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { User, Skill, PortfolioItem, Review, Post, Comment, UserRole, Transaction, HiringOffer, ClientRequest, LeaveRequest, JobApplication, DiscountedSlot } from "../types";
+import { User, Skill, PortfolioItem, Review, Post, Comment, UserRole, Transaction, HiringOffer, ClientRequest, LeaveRequest, JobApplication, DiscountedSlot, ColleagueMessage } from "../types";
 import { Award, Star, CheckCircle2, ShieldCheck, Sparkles, Plus, Image, Trash2, Calendar, Phone, Mail, ToggleLeft, ToggleRight, MapPin, Briefcase, MessageSquare, Heart, Send, Tag, AlertCircle, DollarSign, Inbox, Settings, Upload, Pencil, Search } from "lucide-react";
 import { toPersianDigits, formatToman, getCurrentJalaliDateString, formatRelativeTime } from "../utils/shamsi";
 import ArtistSkillMatrix from "./ArtistSkillMatrix";
@@ -79,10 +79,11 @@ interface UserProfileProps {
   clientRequests?: ClientRequest[];
   onUpdateClientRequests?: (requests: ClientRequest[]) => void;
   bookedSlots?: { targetId: string; preferredDate: string; preferredTime: string }[];
+  colleagueMessages?: ColleagueMessage[];
   leaveRequests?: LeaveRequest[];
   onUpdateLeaveRequests?: (requests: LeaveRequest[]) => void;
   jobApplications?: JobApplication[];
-  onAddDiscountedSlot?: (newSlot: DiscountedSlot) => void;
+  onMessageRead?: (messageId: string) => void;
   onSelectUser?: (user: User) => void;
 }
 
@@ -101,15 +102,18 @@ export default function UserProfile({
   clientRequests = [],
   onUpdateClientRequests = () => {},
   bookedSlots = [],
+  colleagueMessages = [],
   leaveRequests = [],
   onUpdateLeaveRequests = () => {},
   jobApplications = [],
-  onAddDiscountedSlot = () => {},
+  onMessageRead,
   onSelectUser
 }: UserProfileProps) {
   const isOwnProfile = currentUser.id === profileUser.id;
-  // A manager may edit only their own staff (same rule as the server).
-  const canEditProfile = isOwnProfile || (currentUser.role === "manager" && profileUser.managerId === currentUser.id);
+  // Only the account itself edits its profile (bio, skills, portfolio, ...).
+  // A manager changes their staff's contract, services and certificates from
+  // the staff screen; the server would silently drop anything else.
+  const canEditProfile = isOwnProfile;
   const [viewingPublicSalon, setViewingPublicSalon] = useState(false);
   // Clients (and guests, who are asked to sign in) book an artist or a salon from its page.
   const [isBooking, setIsBooking] = useState(false);
@@ -815,7 +819,8 @@ export default function UserProfile({
           jobApplications={jobApplications}
           allUsers={allUsers}
           onUpdateUsersList={onUpdateUsersList}
-          onAddDiscountedSlot={onAddDiscountedSlot}
+          onMessageRead={onMessageRead}
+          colleagueMessages={colleagueMessages}
         />
       )}
 

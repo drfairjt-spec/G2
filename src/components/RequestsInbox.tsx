@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { User, HiringOffer, ClientRequest, LeaveRequest, JobApplication, StaffContract, CancellationDetails, DiscountedSlot, ColleagueMessage, MessageReply } from "../types";
 import { Inbox, ArrowUpRight, ArrowDownLeft, Check, X, Clock, HelpCircle, Phone, Calendar, UserCheck, DollarSign, ChevronRight, ChevronLeft, CalendarDays, FileText, CalendarRange, Mail, Send, Eye, Lock } from "lucide-react";
-import { toPersianDigits, PERSIAN_MONTHS, jalaliToGregorian, isShamsiWeekend, formatToman, getCurrentJalaliDateString } from "../utils/shamsi";
+import { toPersianDigits, PERSIAN_MONTHS, jalaliToGregorian, isShamsiWeekend, formatToman, getCurrentJalaliDateString, toEnglishDigits } from "../utils/shamsi";
 import CancelReservationModal from "./CancelReservationModal";
-import { serverAction } from "../utils/api";
+import { apiFetch, serverAction } from "../utils/api";
 
 interface RequestsInboxProps {
   currentUser: User;
@@ -18,7 +18,8 @@ interface RequestsInboxProps {
   jobApplications?: JobApplication[];
   allUsers?: User[];
   onUpdateUsersList?: (users: User[]) => void;
-  onAddDiscountedSlot?: (newSlot: DiscountedSlot) => void;
+  /** Marks a colleague message read in the parent's state (the server is told directly). */
+  onMessageRead?: (messageId: string) => void;
 
   colleagueMessages?: ColleagueMessage[];
 }
@@ -431,7 +432,7 @@ export default function RequestsInbox({
   jobApplications = [],
   allUsers = [],
   onUpdateUsersList,
-  onAddDiscountedSlot,
+  onMessageRead,
   colleagueMessages = [],
 }: RequestsInboxProps) {
   // Cancellation Modal state
@@ -519,15 +520,28 @@ export default function RequestsInbox({
   const handleUpdateClientRequestStatus = async (requestId: string, newStatus: "accepted" | "declined") => {
     const request = clientRequests.find(r => r.id === requestId);
     if (!request) return;
+    // A custom service has no list price; the provider sets it when accepting,
+    // otherwise no income can be booked for it.
+    let price = request.price;
+    if (newStatus === "accepted" && !price) {
+      const answer = window.prompt(`مبلغ نهایی نوبت «${request.serviceType}» را به تومان وارد کنید:`, "");
+      if (answer === null) return;
+      const parsed = parseInt(toEnglishDigits(answer).replace(/[^\d]/g, ""), 10);
+      if (!Number.isFinite(parsed) || parsed <= 0) {
+        alert("لطفاً مبلغ معتبری وارد کنید.");
+        return;
+      }
+      price = parsed;
+    }
     try {
-      await serverAction(`/api/client-requests/${encodeURIComponent(requestId)}`, { ...request, status: newStatus }, "PUT");
+      await serverAction(`/api/client-requests/${encodeURIComponent(requestId)}`, { status: newStatus, price }, "PUT");
     } catch (err) {
       alert((err as Error).message);
       return;
     }
     alert(
       newStatus === "accepted"
-        ? `درخواست نوبت مراجع پذیرفته شد${request.price ? " و درآمد آن در دفتر مالی سالن ثبت گردید" : ""}.`
+        ? `درخواست نوبت مراجع پذیرفته شد${price ? " و درآمد آن در دفتر مالی سالن ثبت گردید" : ""}.`
         : "درخواست نوبت مراجع رد شد."
     );
   };
@@ -541,7 +555,7 @@ export default function RequestsInbox({
     try {
       await serverAction(
         `/api/client-requests/${encodeURIComponent(requestId)}`,
-        { ...originalRequest, status: "cancelled", cancellation },
+        { status: "cancelled", cancellation },
         "PUT"
       );
     } catch (err) {
@@ -553,30 +567,32 @@ export default function RequestsInbox({
     // time on offer; the server refuses it from the client.
     const isProvider = currentUser.id === originalRequest.targetId || managerStaffIds.has(originalRequest.targetId);
 
-    // If the cancelled request was previously accepted, publish as a Discounted Slot
-    if (originalStatus === "accepted" && isProvider && onAddDiscountedSlot) {
-      const originalPrice = originalRequest.price || 1200000; // default 1,200,000 Toman if undefined
-      const discountPercent = 20; // 20% discount
-      const discountedPrice = Math.round(originalPrice * (1 - discountPercent / 100));
-
-      const newSlot: DiscountedSlot = {
-        id: `slot-${Date.now()}`,
+    // A cancelled accepted booking with a known price, still in the future, is
+    // offered again at a discount. Sent straight to the server so a refusal
+    // (e.g. the time is taken again) is shown and the slot does not flicker.
+    const today = getCurrentJalaliDateString();
+    if (originalStatus === "accepted" && isProvider && originalRequest.price && originalRequest.preferredDate >= today) {
+      const originalPrice = originalRequest.price;
+      const discountPercent = 20;
+      const newSlot: Partial<DiscountedSlot> = {
         originalRequestId: requestId,
         artistId: originalRequest.targetId,
         artistName: originalRequest.targetName,
-        salonName: originalRequest.targetType === "salon" ? originalRequest.targetName : "خانه زیبایی لجند",
+        salonName: originalRequest.targetType === "salon" ? originalRequest.targetName : (allUsers.find(u => u.id === currentUser.id)?.salonName || currentUser.salonName),
         serviceType: originalRequest.serviceType,
         date: originalRequest.preferredDate,
         time: originalRequest.preferredTime,
         originalPrice,
-        discountedPrice,
+        discountedPrice: Math.round(originalPrice * (1 - discountPercent / 100)),
         discountPercent,
-        appCommissionPercent: 20, // 20% recovery commission for platform
+        appCommissionPercent: 20, // recovery commission for the platform
         status: "available",
-        createdAt: originalRequest.createdAt,
       };
-
-      onAddDiscountedSlot(newSlot);
+      try {
+        await serverAction("/api/discounted-slots", newSlot);
+      } catch (err) {
+        alert(`نوبت لغو شد، اما عرضه دوباره آن با تخفیف ممکن نشد: ${(err as Error).message}`);
+      }
     }
 
     setCancellingRequest(null);
@@ -1163,11 +1179,13 @@ export default function RequestsInbox({
                           setReplyMessageId(null);
                         };
 
+                        // Only this message changes, so no full reload: tell the server, update locally.
                         const markAsRead = () => {
                           if (!isSender && !msg.isRead) {
-                            serverAction(`/api/colleague-messages/${encodeURIComponent(msg.id)}/read`).catch(err =>
-                              console.warn("Could not mark message as read:", err)
-                            );
+                            onMessageRead?.(msg.id);
+                            apiFetch(`/api/colleague-messages/${encodeURIComponent(msg.id)}/read`, { method: "POST" })
+                              .then(res => { if (!res.ok) console.warn("Could not mark message as read:", res.status); })
+                              .catch(err => console.warn("Could not mark message as read:", err));
                           }
                         };
 

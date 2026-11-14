@@ -76,7 +76,12 @@ function requireManager(actor: Actor) {
  * replaces the contract. Call inside a transaction with the status change
  * (offer or application) that justifies it.
  */
-export function linkToSalon(userId: string, managerId: string, contract: Record<string, string>) {
+export function linkToSalon(
+  userId: string,
+  managerId: string,
+  contract: Record<string, string>,
+  opts: { keepContractIfSameSalon?: boolean } = {},
+) {
   const user = loadUser(userId) as any;
   if (!user) throw new HttpError(404, 'کاربر پیدا نشد');
   if (!STAFF_ROLES.includes(user.role)) throw new HttpError(400, 'فقط آرتیست یا پرسنل خدماتی می‌تواند عضو سالن شود');
@@ -85,7 +90,10 @@ export function linkToSalon(userId: string, managerId: string, contract: Record<
   }
   const manager = loadUser(managerId) as any;
   if (manager?.role !== 'manager') throw new HttpError(400, 'سالن مقصد نامعتبر است');
-  saveUser({ ...user, managerId, contract, salonName: manager.salonName || manager.name, openForHiring: false });
+  // An offer's free-text terms must not overwrite the contract the manager
+  // already set up (guarantee, files) for someone who works there.
+  const keep = opts.keepContractIfSameSalon && user.managerId === managerId && user.contract;
+  saveUser({ ...user, managerId, contract: keep ? user.contract : contract, salonName: manager.salonName || manager.name, openForHiring: false });
 }
 
 /** Ends someone's membership: no salon, no contract, back on the job market. */
