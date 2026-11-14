@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { OverflowMenu } from "./ui/OverflowMenu";
 import { DialogShell } from "./ui/Modal";
 import { User, Transaction, LeaveRequest, ClientRequest, Service, StaffContract } from "../types";
 import { toPersianDigits, formatToman, getCurrentJalaliDateString } from "../utils/shamsi";
@@ -897,51 +898,45 @@ export default function StaffManagement({
                       </div>
                     </div>
 
-                    {/* Interactive manager utilities */}
-                    <div className="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
+                    {/* Manager actions: the main one visible, the rest in a menu */}
+                    <div className="pt-3 border-t border-slate-100 flex items-center gap-2">
                       <button
+                        type="button"
                         onClick={() => {
                           setPaymentStaff(staff);
                           setPaymentAmount("");
                           setPaymentDesc("");
                         }}
-                        className="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
+                        className="flex-1 h-10 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                       >
-                        <DollarSign className="w-3.5 h-3.5" />
-                        ثبت تسویه حساب / واریز حقوق
+                        <DollarSign className="w-4 h-4" />
+                        ثبت پرداخت
                       </button>
-
-                      <button
-                        onClick={() => {
-                          setLeaveStaff(staff);
-                          setLeaveStart("1405/04/20");
-                          setLeaveEnd("1405/04/22");
-                          setLeaveNote("");
-                        }}
-                        className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1 border border-slate-200"
-                      >
-                        <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                        ثبت مرخصی مستقیم
-                      </button>
-
-                      <button
-                        onClick={() => {
-                          setServiceStaff(staff);
-                          setServiceChecklist(staff.assignedServiceIds || []);
-                        }}
-                        className="px-3 py-2 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1"
-                      >
-                        <Settings className="w-3.5 h-3.5" />
-                        تغییر خدمات / لاین‌ها
-                      </button>
-
-                      <button
-                        onClick={() => handleTerminateContract(staff)}
-                        className="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1 border border-rose-200 mr-auto"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        خاتمه قرارداد همکاری
-                      </button>
+                      <OverflowMenu
+                        label={`کارهای بیشتر برای ${staff.name}`}
+                        items={[
+                          {
+                            label: "ثبت مرخصی",
+                            icon: Calendar,
+                            onSelect: () => {
+                              const today = getCurrentJalaliDateString();
+                              setLeaveStaff(staff);
+                              setLeaveStart(today);
+                              setLeaveEnd(today);
+                              setLeaveNote("");
+                            },
+                          },
+                          {
+                            label: "تغییر خدمات",
+                            icon: Settings,
+                            onSelect: () => {
+                              setServiceStaff(staff);
+                              setServiceChecklist(staff.assignedServiceIds || []);
+                            },
+                          },
+                          { label: "خاتمه همکاری", icon: Trash2, danger: true, onSelect: () => handleTerminateContract(staff) },
+                        ]}
+                      />
                     </div>
 
                   </div>

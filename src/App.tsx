@@ -936,6 +936,7 @@ export default function App() {
               <DiscountServices
                 slots={discountedSlots}
                 artists={(allUsers || []).filter(u => u.role === "artist")}
+                salons={(allUsers || []).filter(u => u.role === "manager")}
                 currentUserId={effectiveUser.id}
                 onSelectArtist={(artist) => {
                   setProfileUser(artist);

@@ -1,11 +1,13 @@
 import React, { useMemo } from "react";
-import { Sparkles, Calendar, Clock, Scissors, Check, ShieldAlert, ArrowLeft, Star, Percent } from "lucide-react";
+import { Sparkles, Calendar, Clock, Scissors, Check, ShieldAlert, ArrowLeft, Star, Percent, Store } from "lucide-react";
 import { DiscountedSlot, User } from "../types";
 import { formatToman, toPersianDigits, jalaliToGregorian } from "../utils/shamsi";
 
 interface DiscountServicesProps {
   slots: DiscountedSlot[];
   artists: User[];
+  /** Salon managers, to name the artist's salon when the slot lacks it. */
+  salons?: User[];
   currentUserId: string;
   onClaim: (slotId: string) => void;
   onSelectArtist: (artist: User) => void;
@@ -15,6 +17,7 @@ interface DiscountServicesProps {
 export default function DiscountServices({
   slots = [],
   artists = [],
+  salons = [],
   currentUserId,
   onClaim,
   onSelectArtist,
@@ -114,6 +117,8 @@ export default function DiscountServices({
             {activeSlots.map((slot) => {
               // Find the artist info
               const artist = artists.find((a) => a.id === slot.artistId);
+              const salon = salons.find(m => m.id === artist?.managerId);
+              const salonName = slot.salonName || salon?.salonName || salon?.name;
               
               return (
                 <div
@@ -136,14 +141,13 @@ export default function DiscountServices({
                     
                     <div className="space-y-1.5 min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <h4 className="text-xs font-bold text-slate-800">
+                        <h4 className="text-sm font-bold text-slate-800">
                           {slot.artistName}
                         </h4>
-                        {slot.salonName && (
-                          <span className="text-caption bg-slate-100 text-slate-500 font-bold px-2 py-0.5 rounded-md">
-                            سالن: {slot.salonName}
-                          </span>
-                        )}
+                      </div>
+                      <div className="flex items-center gap-1.5 text-xs text-slate-600">
+                        <Store className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden />
+                        <span className="truncate">{salonName || "آرتیست مستقل"}</span>
                       </div>
 
                       <div className="flex items-center gap-1.5 text-xs text-slate-500 font-bold">

@@ -349,21 +349,24 @@ export default function FinanceDashboard({
           <div className="h-[260px] w-full" aria-label="نمودار روند درآمد و هزینه در طول زمان">
             {trendChartData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={trendChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <LineChart data={trendChartData} margin={{ top: 10, right: 4, left: 4, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                   <XAxis 
                     dataKey="date" 
+                    reversed /* RTL: time runs right to left */
                     tickFormatter={(val) => toPersianDigits(val.substring(5))} // Show MM/DD only
-                    tick={{ fontSize: 10, fill: "#64748b", fontWeight: "bold" }}
+                    tick={{ fontSize: 11, fill: "#64748b" }}
                     stroke="#cbd5e1"
                   />
                   <YAxis 
+                    orientation="right"
+                    width={72}
                     tickFormatter={(val) => formatCompact(val)}
-                    tick={{ fontSize: 10, fill: "#64748b", fontWeight: "bold" }}
+                    tick={{ fontSize: 11, fill: "#64748b" }}
                     stroke="#cbd5e1"
                   />
                   <Tooltip 
-                    contentStyle={{ direction: "rtl", borderRadius: "16px", border: "1px solid #f1f5f9", fontFamily: "sans-serif", fontSize: "11px", boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.05)" }}
+                    contentStyle={{ direction: "rtl", borderRadius: "16px", border: "1px solid #f1f5f9", fontFamily: "inherit", fontSize: "12px", boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.05)" }}
                     formatter={(value: any, name: any) => {
                       const label = name === "income" ? "درآمد" : "هزینه";
                       return [formatToman(value as number), label];
@@ -423,26 +426,29 @@ export default function FinanceDashboard({
                 <BarChart 
                   data={costBreakdownData} 
                   layout="vertical" 
-                  margin={{ top: 5, right: 5, left: -20, bottom: 5 }}
+                  margin={{ top: 5, right: 4, left: 4, bottom: 5 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f1f5f9" />
                   <XAxis 
                     type="number" 
+                    reversed /* RTL: bars grow from the right */
                     tickFormatter={(val) => formatCompact(val)}
-                    tick={{ fontSize: 9, fill: "#64748b" }}
+                    tick={{ fontSize: 11, fill: "#64748b" }}
                     stroke="#cbd5e1"
                   />
                   <YAxis 
                     dataKey="name" 
                     type="category" 
-                    tick={{ fontSize: 9, fill: "#475569", fontWeight: "bold" }}
+                    orientation="right"
+                    width={96}
+                    tick={{ fontSize: 11, fill: "#475569" }}
                     stroke="#cbd5e1"
                   />
                   <Tooltip 
-                    contentStyle={{ direction: "rtl", borderRadius: "12px", border: "1px solid #f1f5f9", fontSize: "10px" }}
+                    contentStyle={{ direction: "rtl", borderRadius: "12px", border: "1px solid #f1f5f9", fontSize: "12px", fontFamily: "inherit" }}
                     formatter={(value: any) => [formatToman(value), "هزینه"]}
                   />
-                  <Bar dataKey="value" fill="#f43f5e" radius={[0, 4, 4, 0]} barSize={12} />
+                  <Bar dataKey="value" fill="#f43f5e" radius={[4, 0, 0, 4]} barSize={12} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (

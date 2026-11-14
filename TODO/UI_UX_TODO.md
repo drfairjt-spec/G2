@@ -23,7 +23,7 @@ Status key: [ ] open, [x] done, [~] partly done (see note).
 - [x] 15. Inbox: status filter chips, expired bookings without actions, reject behind a confirm, short tab labels
 - [x] 16. Empty, loading and error states; image fallbacks with lazy loading
 - [x] 17. Split the 1.3 MB bundle (lazy screens, vendor chunks)
-- [ ] 18. Staff, finance and discount card polish (action overflow menu, chart axes in RTL, discount card shows artist and salon)
+- [x] 18. Staff, finance and discount card polish (action overflow menu, chart axes in RTL, discount card shows artist and salon)
 
 ## P3
 - [ ] 19. Artist profile: read-only by default with an edit toggle; one radar chart; chips that wrap
