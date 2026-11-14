@@ -15,7 +15,7 @@ import MyEarnings from "./components/MyEarnings";
 import ArtistHomeFeed from "./components/ArtistHomeFeed";
 import { SalonDiscoveryView } from "./components/SalonDiscoveryView";
 import CRMDashboard from "./components/CRMDashboard";
-import { apiFetch, enqueue, safeSetItem, useServerSync, serverAction, SERVER_CHANGED_EVENT } from "./utils/api";
+import { apiFetch, enqueue, safeSetItem, useServerSync, serverAction, SERVER_CHANGED_EVENT, SYNC_ERROR_EVENT } from "./utils/api";
 import { 
   Sparkles, Users, Award, MessageSquare, Search, Inbox, UserCircle, 
   Briefcase, Star, Settings, RefreshCw, Bell, LogOut, MapPin, Check, LogIn,
@@ -188,31 +188,9 @@ export default function App() {
     }
   ]));
 
-  // In-memory colleague messages (Manager <-> Manager)
-  const [colleagueMessages, setColleagueMessages] = useState<ColleagueMessage[]>(() => safeLoadArray("legendin_colleague_messages", [
-    {
-      id: "msg-default-1",
-      senderId: "m2",
-      senderName: "سارا حسینی",
-      senderSalonName: "عمارت زیبایی ونوس",
-      receiverId: "m1",
-      receiverName: "مریم رادمنش",
-      receiverSalonName: "خانه زیبایی لجند",
-      subject: "امکان همکاری در تامین تجهیزات کاشت ناخن روسی",
-      body: "سلام مریم عزیز، امیدوارم وقتت بخیر باشه. در رابطه با لاین ناخن جدیدت در زعفرانیه، ما یک پارت عمده دستگاه‌های وارداتی یووی و ابزار استریل آلمانی با قیمت بسیار مناسب وارد کردیم. خواستم بپرسم تمایل دارید نمونه کارها رو بفرستم خدمتتون؟",
-      createdAt: "1405/04/11",
-      isRead: false,
-      replies: [
-        {
-          id: "reply-1",
-          senderId: "m1",
-          senderName: "مریم رادمنش",
-          body: "سلام سارای عزیز، بله حتماً! خوشحال میشم کاتالوگ و قیمت‌ها رو واسم بفرستی.",
-          createdAt: "1405/04/11"
-        }
-      ]
-    }
-  ]));
+  // Salon-to-salon messages (Manager <-> Manager). Server-owned: sent, answered
+  // and marked read only through /api/colleague-messages.
+  const [colleagueMessages, setColleagueMessages] = useState<ColleagueMessage[]>([]);
 
   const handleUpdateUsersListRef = React.useRef<(list: User[]) => void>(() => {});
 
@@ -230,6 +208,22 @@ export default function App() {
   useServerSync(discountedSlots, syncGeneration, { endpoint: "/api/discounted-slots" });
   useServerSync(leaveRequests, syncGeneration, { endpoint: "/api/leave-requests", method: "POST" });
 
+  // Failed background saves are shown here; before, they only reached the console.
+  const [syncError, setSyncError] = useState<string | null>(null);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onError = (e: Event) => {
+      setSyncError((e as CustomEvent<{ message: string }>).detail?.message || "ذخیره تغییرات ناموفق بود.");
+      clearTimeout(timer);
+      timer = setTimeout(() => setSyncError(null), 10000);
+    };
+    window.addEventListener(SYNC_ERROR_EVENT, onError);
+    return () => {
+      window.removeEventListener(SYNC_ERROR_EVENT, onError);
+      clearTimeout(timer);
+    };
+  }, []);
+
   // Bumped after a server action (hire, terminate, ...) to reload everything.
   const [reloadKey, setReloadKey] = useState(0);
   useEffect(() => {
@@ -246,7 +240,7 @@ export default function App() {
     async function loadSqlData() {
       try {
         const getJson = (url: string) => apiFetch(url).then(r => (r.ok ? r.json() : null));
-        const [usersRes, postsRes, offersRes, reqsRes, txsRes, leavesRes, slotsRes, bookedRes, appsRes] = await enqueue(() =>
+        const [usersRes, postsRes, offersRes, reqsRes, txsRes, leavesRes, slotsRes, bookedRes, appsRes, msgsRes] = await enqueue(() =>
           Promise.all([
             getJson("/api/users"),
             getJson("/api/posts"),
@@ -256,7 +250,8 @@ export default function App() {
             getJson("/api/leave-requests"),
             getJson("/api/discounted-slots"),
             getJson("/api/booked-slots"),
-            getJson("/api/job-applications")
+            getJson("/api/job-applications"),
+            getJson("/api/colleague-messages")
           ])
         );
         if (cancelled) return;
@@ -269,6 +264,7 @@ export default function App() {
         if (Array.isArray(slotsRes)) setDiscountedSlots(slotsRes);
         if (Array.isArray(bookedRes)) setBookedSlots(bookedRes);
         if (Array.isArray(appsRes)) setJobApplications(appsRes);
+        if (Array.isArray(msgsRes)) setColleagueMessages(msgsRes);
         setSyncGeneration(g => g + 1);
       } catch (err) {
         console.error("Failed to load SQL database data:", err);
@@ -281,10 +277,6 @@ export default function App() {
   }, [currentUserId, reloadKey]);
 
   // PERSIST STATE TO LOCALSTORAGE
-  useEffect(() => {
-    safeSetItem("legendin_colleague_messages", JSON.stringify(colleagueMessages));
-  }, [colleagueMessages]);
-
   useEffect(() => {
     safeSetItem("legendin_users", JSON.stringify(allUsers));
   }, [allUsers]);
@@ -816,6 +808,23 @@ export default function App() {
       {/* ========================================================= */}
       {/* MAIN LAYOUT WRAPPER */}
       {/* ========================================================= */}
+      {syncError && (
+        <div
+          role="alert"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[calc(100%-2rem)] max-w-lg bg-rose-600 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg flex items-start justify-between gap-3"
+        >
+          <span className="leading-relaxed">{syncError}</span>
+          <button
+            type="button"
+            onClick={() => setSyncError(null)}
+            className="shrink-0 text-white/80 hover:text-white font-black cursor-pointer"
+            aria-label="بستن"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 pt-6 pb-24 lg:pb-12">
         
         {/* Beautiful Promo/Advertising Hero Banner for Guest Users on the Feed Tab */}
@@ -1015,7 +1024,6 @@ export default function App() {
                     setActiveTab("profile");
                   }}
                   colleagueMessages={colleagueMessages}
-                  onUpdateColleagueMessages={setColleagueMessages}
                   onChangeTab={setActiveTab}
                 />
               ) : currentUser?.role === "client" ? (
@@ -1038,7 +1046,6 @@ export default function App() {
                     setActiveTab("profile");
                   }}
                   colleagueMessages={colleagueMessages}
-                  onUpdateColleagueMessages={setColleagueMessages}
                 />
               )
             )}
@@ -1054,7 +1061,6 @@ export default function App() {
                   setActiveTab("profile");
                 }}
                 colleagueMessages={colleagueMessages}
-                onUpdateColleagueMessages={setColleagueMessages}
               />
             )}
 
@@ -1195,7 +1201,6 @@ export default function App() {
                   onUpdateUsersList={handleUpdateUsersList}
                   onAddDiscountedSlot={(newSlot) => setDiscountedSlots([newSlot, ...discountedSlots])}
                   colleagueMessages={colleagueMessages}
-                  onUpdateColleagueMessages={setColleagueMessages}
                 />
               )
             )}

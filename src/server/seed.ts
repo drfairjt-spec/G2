@@ -2,7 +2,19 @@ import { db } from './db';
 import { seedUsers, seedPosts, seedServices } from '../data';
 import { randomUUID } from 'crypto';
 import { saveUser } from './mappers';
-import { gregorianToJalali } from '../utils/shamsi';
+import { gregorianToJalali, toEnglishDigits } from '../utils/shamsi';
+import { syncBookingIncome } from './bookings';
+
+/** Demo posts carry labels like "امروز، ۱۲:۳۰" or "۲ روز پیش"; store real timestamps instead. */
+function demoTimestamp(label: string | undefined): string {
+  const text = toEnglishDigits(label || '');
+  const daysAgo = text.includes('دیروز') ? 1 : Number(text.match(/(\d+)\s*روز/)?.[1] ?? 0);
+  const clock = text.match(/(\d{1,2}):(\d{2})/);
+  const d = new Date(Date.now() - daysAgo * 86400000);
+  if (clock) d.setHours(Number(clock[1]), Number(clock[2]), 0, 0);
+  if (d.getTime() > Date.now()) d.setTime(Date.now() - 60000);
+  return d.toISOString();
+}
 
 export function seedDatabase(force = false) {
   const userCount = (db.prepare('SELECT count(*) as c FROM users').get() as { c: number }).c;
@@ -27,6 +39,9 @@ export function seedDatabase(force = false) {
       DELETE FROM discounted_slots;
       DELETE FROM hiring_offers;
       DELETE FROM job_applications;
+      DELETE FROM training_courses;
+      DELETE FROM message_replies;
+      DELETE FROM colleague_messages;
       DELETE FROM client_requests;
       DELETE FROM transactions;
       DELETE FROM services;
@@ -109,7 +124,7 @@ export function seedDatabase(force = false) {
       p.tag || null,
       p.likesCount || 0,
       JSON.stringify(p.likedBy || []),
-      p.createdAt || new Date().toISOString()
+      demoTimestamp(p.createdAt)
     );
 
     if (p.comments && Array.isArray(p.comments)) {
@@ -119,7 +134,7 @@ export function seedDatabase(force = false) {
           p.id,
           c.authorId || 'admin',
           c.content,
-          c.createdAt || new Date().toISOString()
+          demoTimestamp(c.createdAt)
         );
       }
     }
@@ -160,8 +175,39 @@ export function seedDatabase(force = false) {
   );
 
   seedCrmDemoHistory();
+  seedCollaborationDemo();
+
+  // Accepted demo bookings get their salon income, exactly as a live accept
+  // would, so Finance and CRM report the same revenue.
+  for (const { id } of db.prepare("SELECT id FROM client_requests WHERE status = 'accepted'").all() as { id: string }[]) {
+    syncBookingIncome(id);
+  }
 
   console.log('Successfully seeded database!');
+}
+
+/** A demo message between salons m2 and m1, and two training courses for salon m1. */
+function seedCollaborationDemo() {
+  db.prepare(`INSERT OR REPLACE INTO colleague_messages (id, sender_id, recipient_id, subject, content, created_at)
+              VALUES (?, ?, ?, ?, ?, ?)`).run(
+    'msg-default-1', 'm2', 'm1',
+    'امکان همکاری در تامین تجهیزات کاشت ناخن روسی',
+    'سلام مریم عزیز، امیدوارم وقتت بخیر باشه. در رابطه با لاین ناخن جدیدت در زعفرانیه، ما یک پارت عمده دستگاه‌های وارداتی یووی و ابزار استریل آلمانی با قیمت بسیار مناسب وارد کردیم. خواستم بپرسم تمایل دارید نمونه کارها رو بفرستم خدمتتون؟',
+    shamsiDaysAgo(3),
+  );
+  db.prepare(`INSERT OR REPLACE INTO message_replies (id, message_id, sender_id, content, created_at) VALUES (?, ?, ?, ?, ?)`).run(
+    'reply-default-1', 'msg-default-1', 'm1',
+    'سلام سارای عزیز، بله حتماً! خوشحال میشم کاتالوگ و قیمت‌ها رو واسم بفرستی.',
+    shamsiDaysAgo(3),
+  );
+  const course = db.prepare(`INSERT OR REPLACE INTO training_courses (id, salon_id, title, description, is_online, meet_url, enrolled_json, status, created_at)
+                             VALUES (?, 'm1', ?, ?, ?, ?, '[]', 'active', ?)`);
+  course.run('course-1', 'تکنیک آمبره و بالیاژ پیشرفته ۱۴۰۵',
+    'آموزش گام‌به‌گام جدیدترین تکنیک‌های دکلره، دسته‌بندی مو، پوش‌دادن و فید بی‌نظیر ریشه‌ها به همراه فرمول‌های کاربردی رنگ‌ساژ سالن.',
+    1, 'https://meet.google.com/abc-defg-hij', shamsiDaysAgo(20));
+  course.run('course-2', 'کارگاه تخصصی کاشت ناخن ژورنالی (حضوری)',
+    'آموزش صفر تا صد صدف‌سازی، فرم‌دهی مِـندِرِل و ژل‌ سیستم‌های پیشرفته برای آرتیست‌های ناخن لاین تخصصی.',
+    0, null, shamsiDaysAgo(15));
 }
 
 /** Shamsi "YYYY/MM/DD" for N days ago (zero-padded so string compare == date compare). */

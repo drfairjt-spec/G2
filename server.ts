@@ -14,6 +14,8 @@ import { authRouter } from './src/server/authRoutes';
 import { getSmsProvider } from './src/server/sms';
 import { crmRouter, getCrmSnapshot } from './src/server/crmRoutes';
 import { staffRouter, linkToSalon, contractFromOffer } from './src/server/staff';
+import { messagesRouter } from './src/server/messages';
+import { coursesRouter } from './src/server/courses';
 import { claimedSlotFor, assertBookable, syncBookingIncome } from './src/server/bookings';
 import {
   HttpError, viewUser, applyProfileEdit, visibleClientRequests, bookedSlots,
@@ -132,6 +134,9 @@ app.use(authRouter);
 
 // Staff membership (add, hire from an application, terminate) and job applications.
 app.use(staffRouter);
+// Salon-to-salon messages and training courses (were browser-only).
+app.use(messagesRouter);
+app.use(coursesRouter);
 
 // ---------------------------------------------------------------------------
 // Users
@@ -540,14 +545,15 @@ function writePost(id: string, b: any, actor: Actor) {
       ON CONFLICT(id) DO UPDATE SET content = excluded.content, image = excluded.image, tag = excluded.tag,
         likes_count = excluded.likes_count, liked_by_json = excluded.liked_by_json
     `).run(id, authorId, content, isAuthor ? nz(b.image) : existing?.image ?? null, isAuthor ? nz(b.tag) : existing?.tag ?? null,
-      likedBy.length, JSON.stringify(likedBy), nz(b.createdAt));
+      // The server's clock, as an ISO timestamp the feed formats as relative time.
+      likedBy.length, JSON.stringify(likedBy), existing ? existing.created_at : new Date().toISOString());
     if (Array.isArray(b.comments)) {
       const known = new Set((db.prepare('SELECT id FROM comments WHERE post_id = ?').all(id) as any[]).map(r => r.id));
       const ins = db.prepare('INSERT INTO comments (id, post_id, author_id, content, created_at) VALUES (?, ?, ?, ?, COALESCE(?, datetime(\'now\')))');
       for (const c of b.comments) {
         // Only append the caller's own new comments; never rewrite others'.
         if (!c?.id || known.has(c.id) || c.authorId !== actor.id || !isNonEmptyString(c.content, 4000)) continue;
-        ins.run(c.id, id, actor.id, c.content, nz(c.createdAt));
+        ins.run(c.id, id, actor.id, c.content, new Date().toISOString());
       }
     }
   })();

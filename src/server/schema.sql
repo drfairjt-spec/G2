@@ -172,7 +172,25 @@ CREATE TABLE IF NOT EXISTS colleague_messages (
   id TEXT PRIMARY KEY,
   sender_id TEXT NOT NULL REFERENCES users(id),
   recipient_id TEXT NOT NULL REFERENCES users(id),
+  subject TEXT,
   content TEXT NOT NULL,
+  read_at TEXT,                -- set when the recipient opens or answers it
+  created_at TEXT DEFAULT (datetime('now'))
+);
+
+-- A salon's training courses; salon_id is the manager's user id.
+CREATE TABLE IF NOT EXISTS training_courses (
+  id TEXT PRIMARY KEY,
+  salon_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT,
+  is_online INTEGER NOT NULL DEFAULT 0,
+  meet_url TEXT,
+  enrolled_json TEXT NOT NULL DEFAULT '[]',
+  status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','completed')),
+  completed_at TEXT,
+  manager_signature TEXT,
+  graduated_json TEXT,
   created_at TEXT DEFAULT (datetime('now'))
 );
 
@@ -191,6 +209,10 @@ CREATE INDEX IF NOT EXISTS idx_requests_target ON client_requests(target_id);
 CREATE INDEX IF NOT EXISTS idx_posts_author ON posts(author_id);
 CREATE INDEX IF NOT EXISTS idx_job_applications_salon ON job_applications(salon_id);
 CREATE INDEX IF NOT EXISTS idx_job_applications_applicant ON job_applications(applicant_id);
+CREATE INDEX IF NOT EXISTS idx_messages_sender ON colleague_messages(sender_id);
+CREATE INDEX IF NOT EXISTS idx_messages_recipient ON colleague_messages(recipient_id);
+CREATE INDEX IF NOT EXISTS idx_replies_message ON message_replies(message_id);
+CREATE INDEX IF NOT EXISTS idx_courses_salon ON training_courses(salon_id);
 
 -- ---------------------------------------------------------------------------
 -- CRM (customer relationship management) — every table is salon-scoped.

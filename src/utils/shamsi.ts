@@ -210,3 +210,27 @@ export function toEnglishDigits(str: string): string {
 export function formatToman(priceInToman: number): string {
   return toPersianDigits(priceInToman.toLocaleString()) + " تومان";
 }
+
+/**
+ * Post and comment times: stored as ISO timestamps (or SQLite UTC
+ * "YYYY-MM-DD HH:MM:SS"), shown relative to now ("۵ دقیقه پیش"), and as a
+ * Shamsi date after a week. Anything else (older rows saved as display
+ * text) is shown as it is.
+ */
+export function formatRelativeTime(raw: string | undefined, now: Date = new Date()): string {
+  if (!raw) return "";
+  const iso = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(raw) ? raw.replace(" ", "T") + "Z" : raw;
+  const time = /^\d{4}-\d{2}-\d{2}T/.test(iso) ? Date.parse(iso) : NaN;
+  if (Number.isNaN(time)) return toPersianDigits(raw);
+  const minutes = Math.floor((now.getTime() - time) / 60000);
+  if (minutes < 1) return "همین الان";
+  if (minutes < 60) return `${toPersianDigits(minutes)} دقیقه پیش`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${toPersianDigits(hours)} ساعت پیش`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return "دیروز";
+  if (days < 7) return `${toPersianDigits(days)} روز پیش`;
+  const d = new Date(time);
+  const [jy, jm, jd] = gregorianToJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  return toPersianDigits(`${jy}/${String(jm).padStart(2, "0")}/${String(jd).padStart(2, "0")}`);
+}

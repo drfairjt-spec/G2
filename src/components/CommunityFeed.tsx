@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { Post, Comment, User, UserRole, ColleagueMessage } from "../types";
 import { MessageSquare, Heart, Send, Tag, Image, Sparkles, AlertCircle, Compass, Scissors, Layers, MapPin, Briefcase, Award, ShieldCheck, Star, Users, Phone, Calendar, ArrowLeft, Mail, Upload } from "lucide-react";
-import { toPersianDigits, getCurrentJalaliDateString } from "../utils/shamsi";
+import { toPersianDigits, getCurrentJalaliDateString, formatRelativeTime } from "../utils/shamsi";
+import { serverAction } from "../utils/api";
 
 interface CommunityFeedProps {
   currentUser: User;
@@ -10,7 +11,6 @@ interface CommunityFeedProps {
   allUsers: User[];
   onSelectUser?: (user: User) => void;
   colleagueMessages: ColleagueMessage[];
-  onUpdateColleagueMessages: React.Dispatch<React.SetStateAction<ColleagueMessage[]>>;
 }
 
 const PRESET_POST_IMAGES = [
@@ -44,7 +44,7 @@ const BEAUTY_CATEGORIES = [
   { id: "تاتو و ابرو", title: "میکروبلیدینگ و ابرو", icon: Scissors, desc: "متدهای نچرال نانوبروز، فیبروز و تاتو ایمن" }
 ];
 
-export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, allUsers = [], onSelectUser, colleagueMessages = [], onUpdateColleagueMessages }: CommunityFeedProps) {
+export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, allUsers = [], onSelectUser, colleagueMessages = [] }: CommunityFeedProps) {
   const handleImageBrowse = (e: React.ChangeEvent<HTMLInputElement>, callback: (base64: string) => void) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -144,7 +144,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
       content: newPostText,
       image: postImageUrl || undefined,
       tag: selectedTag,
-      createdAt: "همین الان",
+      createdAt: new Date().toISOString(),
       likesCount: 0,
       likedBy: [],
       comments: []
@@ -157,7 +157,8 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
     triggerToast("پست شما با موفقیت در خوراک همگانی منتشر شد! ✨");
   };
 
-  const handleSendColleagueMessage = (e: React.FormEvent) => {
+  // Sent to the server so the other salon actually receives it.
+  const handleSendColleagueMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeMessageRecipient) return;
     if (!msgSubject.trim() || !msgBody.trim()) {
@@ -165,22 +166,16 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
       return;
     }
 
-    const newMessage: ColleagueMessage = {
-      id: "msg-" + Math.random().toString(36).substr(2, 9),
-      senderId: currentUser.id,
-      senderName: currentUser.name,
-      senderSalonName: currentUser.salonName || "سالن همکار",
-      receiverId: activeMessageRecipient.id,
-      receiverName: activeMessageRecipient.name,
-      receiverSalonName: activeMessageRecipient.salonName || "سالن همکار",
-      subject: msgSubject.trim(),
-      body: msgBody.trim(),
-      createdAt: getCurrentJalaliDateString(),
-      isRead: false,
-      replies: []
-    };
-
-    onUpdateColleagueMessages(prev => [newMessage, ...prev]);
+    try {
+      await serverAction("/api/colleague-messages", {
+        receiverId: activeMessageRecipient.id,
+        subject: msgSubject.trim(),
+        body: msgBody.trim()
+      });
+    } catch (err) {
+      alert((err as Error).message);
+      return;
+    }
     setActiveMessageRecipient(null);
     setMsgSubject("");
     setMsgBody("");
@@ -228,7 +223,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
           authorAvatar: currentUser.avatar,
           authorRole: currentUser.role,
           content: text,
-          createdAt: "همین الان",
+          createdAt: new Date().toISOString(),
           likesCount: 0,
           likedBy: []
         };
@@ -484,7 +479,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                               {badge.label}
                             </span>
                           </div>
-                          <p className="text-[9px] sm:text-[9.5px] text-slate-400 mt-0.5">{toPersianDigits(post.createdAt)}</p>
+                          <p className="text-[9px] sm:text-[9.5px] text-slate-400 mt-0.5">{formatRelativeTime(post.createdAt)}</p>
                         </div>
                       </div>
 
@@ -577,7 +572,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                                         {cBadge.label}
                                       </span>
                                     </div>
-                                    <span className="text-[8.5px] sm:text-[9px] text-slate-400 font-bold shrink-0">{toPersianDigits(comment.createdAt)}</span>
+                                    <span className="text-[8.5px] sm:text-[9px] text-slate-400 font-bold shrink-0">{formatRelativeTime(comment.createdAt)}</span>
                                   </div>
                                   <p className="text-xs text-slate-600 mt-1.5 leading-relaxed break-words">{comment.content}</p>
                                   

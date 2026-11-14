@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { User, Skill, PortfolioItem, Review, Post, Comment, UserRole, Transaction, HiringOffer, ClientRequest, LeaveRequest, JobApplication, DiscountedSlot } from "../types";
 import { Award, Star, CheckCircle2, ShieldCheck, Sparkles, Plus, Image, Trash2, Calendar, Phone, Mail, ToggleLeft, ToggleRight, MapPin, Briefcase, MessageSquare, Heart, Send, Tag, AlertCircle, DollarSign, Inbox, Settings, Upload, Pencil, Search } from "lucide-react";
-import { toPersianDigits, formatToman, getCurrentJalaliDateString } from "../utils/shamsi";
+import { toPersianDigits, formatToman, getCurrentJalaliDateString, formatRelativeTime } from "../utils/shamsi";
 import ArtistSkillMatrix from "./ArtistSkillMatrix";
 import ArtistSkillRadar from "./ArtistSkillRadar";
 import FinanceDashboard from "./FinanceDashboard";
@@ -409,7 +409,7 @@ export default function UserProfile({
       content: profileNewPostText,
       image: profilePostImageUrl || undefined,
       tag: profileSelectedTag,
-      createdAt: "همین الان",
+      createdAt: new Date().toISOString(),
       likesCount: 0,
       likedBy: [],
       comments: []
@@ -468,7 +468,7 @@ export default function UserProfile({
           authorAvatar: currentUser.avatar,
           authorRole: currentUser.role,
           content: text,
-          createdAt: "همین الان",
+          createdAt: new Date().toISOString(),
           likesCount: 0,
           likedBy: []
         };
@@ -1599,7 +1599,7 @@ export default function UserProfile({
                                   {badge.label}
                                 </span>
                               </div>
-                              <p className="text-[10px] text-slate-400 mt-0.5">{post.createdAt}</p>
+                              <p className="text-[10px] text-slate-400 mt-0.5">{formatRelativeTime(post.createdAt)}</p>
                             </div>
                           </div>
 
@@ -1685,7 +1685,7 @@ export default function UserProfile({
                                         {comment.authorRole === "manager" ? "مدیر" : comment.authorRole === "artist" ? "آرتیست" : "مشتری"}
                                       </span>
                                     </div>
-                                    <span className="text-[9px] text-slate-400">{comment.createdAt}</span>
+                                    <span className="text-[9px] text-slate-400">{formatRelativeTime(comment.createdAt)}</span>
                                   </div>
                                   <p className="text-slate-600 pr-1 border-r border-slate-200 leading-relaxed font-normal">{comment.content}</p>
                                 </div>

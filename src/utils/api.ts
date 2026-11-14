@@ -24,6 +24,13 @@ export async function apiJson<T>(url: string, init: RequestInit = {}): Promise<T
 /** Fired after a server action so App.tsx reloads its data from the server. */
 export const SERVER_CHANGED_EVENT = "legendin:server-changed";
 
+/** Fired when a background save fails; App.tsx shows `detail.message` to the user. */
+export const SYNC_ERROR_EVENT = "legendin:sync-error";
+
+function reportSyncError(message: string) {
+  window.dispatchEvent(new CustomEvent(SYNC_ERROR_EVENT, { detail: { message } }));
+}
+
 /**
  * Calls an endpoint that changes server state the client cannot (or must not)
  * change itself, such as hiring or ending a contract, then reloads all data.
@@ -98,13 +105,23 @@ export function useServerSync<T extends { id: string }>(items: T[], generation: 
         .then(async res => {
           if (res.ok) return;
           const body = await res.json().catch(() => ({}));
-          console.warn(`Sync ${method} ${url} rejected (${res.status}):`, (body as any).error);
-          // Retry server/network failures on the next change; 4xx are final.
-          if (res.status >= 500) known.delete(id);
+          const reason = (body as any).error || `خطای سرور (${res.status})`;
+          console.warn(`Sync ${method} ${url} rejected (${res.status}):`, reason);
+          if (res.status >= 500) {
+            // Retry server failures on the next change.
+            known.delete(id);
+            reportSyncError(`ذخیره تغییرات روی سرور انجام نشد و دوباره تلاش می‌شود: ${reason}`);
+            return;
+          }
+          // 4xx is final: tell the user, and reload so the screen shows what
+          // the server actually kept instead of the rejected change.
+          reportSyncError(`این تغییر ذخیره نشد: ${reason}`);
+          window.dispatchEvent(new Event(SERVER_CHANGED_EVENT));
         })
         .catch(err => {
           console.warn(`Sync ${method} ${url} failed:`, err);
           known.delete(id);
+          reportSyncError("ارتباط با سرور برقرار نشد؛ تغییرات شما هنوز ذخیره نشده است.");
         });
     }
 
@@ -112,9 +129,17 @@ export function useServerSync<T extends { id: string }>(items: T[], generation: 
       if (current.has(id)) continue;
       known.delete(id);
       if (deletable) {
-        enqueue(() => apiFetch(`${endpoint}/${encodeURIComponent(id)}`, { method: "DELETE" })).catch(err =>
-          console.warn(`Sync DELETE ${endpoint}/${id} failed:`, err)
-        );
+        enqueue(() => apiFetch(`${endpoint}/${encodeURIComponent(id)}`, { method: "DELETE" }))
+          .then(async res => {
+            if (res.ok) return;
+            const body = await res.json().catch(() => ({}));
+            reportSyncError(`حذف انجام نشد: ${(body as any).error || `خطای سرور (${res.status})`}`);
+            window.dispatchEvent(new Event(SERVER_CHANGED_EVENT));
+          })
+          .catch(err => {
+            console.warn(`Sync DELETE ${endpoint}/${id} failed:`, err);
+            reportSyncError("ارتباط با سرور برقرار نشد؛ حذف انجام نشد.");
+          });
       }
     }
   }, [items, generation, endpoint, method, deletable]);

@@ -21,7 +21,6 @@ interface RequestsInboxProps {
   onAddDiscountedSlot?: (newSlot: DiscountedSlot) => void;
 
   colleagueMessages?: ColleagueMessage[];
-  onUpdateColleagueMessages?: React.Dispatch<React.SetStateAction<ColleagueMessage[]>>;
 }
 
 interface ScheduleCalendarViewProps {
@@ -434,7 +433,6 @@ export default function RequestsInbox({
   onUpdateUsersList,
   onAddDiscountedSlot,
   colleagueMessages = [],
-  onUpdateColleagueMessages
 }: RequestsInboxProps) {
   // Cancellation Modal state
   const [cancellingRequest, setCancellingRequest] = useState<ClientRequest | null>(null);
@@ -1152,35 +1150,23 @@ export default function RequestsInbox({
                         const isSender = msg.senderId === currentUser.id;
                         const isMsgRead = msg.isRead || isSender;
 
-                        const handleReplySubmit = (e: React.FormEvent) => {
+                        const handleReplySubmit = async (e: React.FormEvent) => {
                           e.preventDefault();
                           if (!replyBody.trim()) return;
-
-                          const newReply: MessageReply = {
-                            id: "reply-" + Math.random().toString(36).substr(2, 9),
-                            senderId: currentUser.id,
-                            senderName: currentUser.name,
-                            senderSalonName: currentUser.salonName || "سالن همکار",
-                            body: replyBody.trim(),
-                            createdAt: "همین الان"
-                          };
-
-                          onUpdateColleagueMessages(prev =>
-                            prev.map(m =>
-                              m.id === msg.id
-                                ? { ...m, isRead: isSender ? m.isRead : true, replies: [...m.replies, newReply] }
-                                : m
-                            )
-                          );
-
+                          try {
+                            await serverAction(`/api/colleague-messages/${encodeURIComponent(msg.id)}/replies`, { body: replyBody.trim() });
+                          } catch (err) {
+                            alert((err as Error).message);
+                            return;
+                          }
                           setReplyBody("");
                           setReplyMessageId(null);
                         };
 
                         const markAsRead = () => {
                           if (!isSender && !msg.isRead) {
-                            onUpdateColleagueMessages(prev =>
-                              prev.map(m => (m.id === msg.id ? { ...m, isRead: true } : m))
+                            serverAction(`/api/colleague-messages/${encodeURIComponent(msg.id)}/read`).catch(err =>
+                              console.warn("Could not mark message as read:", err)
                             );
                           }
                         };

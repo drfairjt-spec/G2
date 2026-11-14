@@ -10,7 +10,6 @@ interface ArtistHomeFeedProps {
   allUsers: User[];
   onSelectUser: (user: User) => void;
   colleagueMessages: ColleagueMessage[];
-  onUpdateColleagueMessages: React.Dispatch<React.SetStateAction<ColleagueMessage[]>>;
   onChangeTab: (tab: any) => void;
 }
 
@@ -21,7 +20,6 @@ export default function ArtistHomeFeed({
   allUsers,
   onSelectUser,
   colleagueMessages,
-  onUpdateColleagueMessages,
   onChangeTab
 }: ArtistHomeFeedProps) {
   return (
@@ -35,7 +33,6 @@ export default function ArtistHomeFeed({
         allUsers={allUsers}
         onSelectUser={onSelectUser}
         colleagueMessages={colleagueMessages}
-        onUpdateColleagueMessages={onUpdateColleagueMessages}
       />
 
       {/* 2. Leaderboard Section */}

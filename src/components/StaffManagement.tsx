@@ -1,9 +1,9 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useCallback, useEffect } from "react";
 import { User, Transaction, LeaveRequest, ClientRequest, Service, StaffContract } from "../types";
 import { toPersianDigits, formatToman, getCurrentJalaliDateString } from "../utils/shamsi";
 import { calculateEmployeeBalance } from "../utils/employeeBalance";
 import { seedServices } from "../data";
-import { serverAction } from "../utils/api";
+import { apiJson, serverAction } from "../utils/api";
 import { 
   Users, UserPlus, Briefcase, DollarSign, Calendar, ShieldAlert,
   Check, X, FileText, Settings, Sparkles, Phone, Mail, Award, Eye,
@@ -85,49 +85,17 @@ export default function StaffManagement({
     graduatedArtistIds?: string[];
   }
 
-  const [courses, setCourses] = useState<TrainingCourse[]>(() => {
-    const saved = localStorage.getItem("salon_training_courses");
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        console.error(e);
-      }
-    }
-    const seedCourses: TrainingCourse[] = [
-      {
-        id: "course-1",
-        title: "تکنیک آمبره و بالیاژ پیشرفته ۱۴۰۵",
-        description: "آموزش گام‌به‌گام جدیدترین تکنیک‌های دکلره، دسته‌بندی مو، پوش‌دادن و فید بی‌نظیر ریشه‌ها به همراه فرمول‌های کاربردی رنگ‌ساژ سالن.",
-        instructorId: currentUser.id,
-        instructorName: currentUser.name,
-        salonName: currentUser.salonName || "خانه زیبایی لجند",
-        isOnline: true,
-        googleMeetUrl: "https://meet.google.com/abc-defg-hij",
-        enrolledArtistIds: [],
-        status: "active",
-        createdAt: "1405/03/15"
-      },
-      {
-        id: "course-2",
-        title: "کارگاه تخصصی کاشت ناخن ژورنالی (حضوری)",
-        description: "آموزش صفر تا صد صدف‌سازی، فرم‌دهی مِـندِرِل و ژل‌ سیستم‌های پیشرفته برای آرتیست‌های ناخن لاین تخصصی.",
-        instructorId: currentUser.id,
-        instructorName: currentUser.name,
-        salonName: currentUser.salonName || "خانه زیبایی لجند",
-        isOnline: false,
-        enrolledArtistIds: [],
-        status: "active",
-        createdAt: "1405/03/20"
-      }
-    ];
-    return seedCourses;
-  });
-
-  const saveCourses = (updatedCourses: TrainingCourse[]) => {
-    setCourses(updatedCourses);
-    localStorage.setItem("salon_training_courses", JSON.stringify(updatedCourses));
-  };
+  // Courses are stored on the server (were localStorage-only, so they were
+  // lost on another device and the issued certificates partly dropped).
+  const [courses, setCourses] = useState<TrainingCourse[]>([]);
+  const loadCourses = useCallback(() => {
+    apiJson<TrainingCourse[]>("/api/training-courses")
+      .then(setCourses)
+      .catch(err => console.warn("Could not load training courses:", err));
+  }, []);
+  useEffect(() => {
+    loadCourses();
+  }, [loadCourses]);
 
   // Form states for adding course
   const [showAddCourseForm, setShowAddCourseForm] = useState(false);
@@ -142,26 +110,27 @@ export default function StaffManagement({
   const [graduatingSelectedArtists, setGraduatingSelectedArtists] = useState<string[]>([]);
   const [managerSignatureText, setManagerSignatureText] = useState(`تایید شده و به امضای دیجیتال سرکار خانم ${currentUser.name} (مدیریت سالن ${currentUser.salonName || "خانه زیبایی لجند"})`);
 
-  const handleCreateCourse = (e: React.FormEvent) => {
+  const handleCreateCourse = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newCourseTitle.trim()) return;
 
-    const newCourse: TrainingCourse = {
-      id: "course-" + Date.now(),
-      title: newCourseTitle,
-      description: newCourseDesc,
-      instructorId: currentUser.id,
-      instructorName: currentUser.name,
-      salonName: currentUser.salonName || "خانه زیبایی لجند",
-      isOnline: newCourseIsOnline,
-      googleMeetUrl: newCourseIsOnline ? newCourseMeetUrl : undefined,
-      enrolledArtistIds: newCourseSelectedArtists,
-      status: "active",
-      createdAt: "1405/04/02"
-    };
-
-    const updated = [newCourse, ...courses];
-    saveCourses(updated);
+    let newCourse: TrainingCourse;
+    try {
+      newCourse = await apiJson<TrainingCourse>("/api/training-courses", {
+        method: "POST",
+        body: JSON.stringify({
+          title: newCourseTitle.trim(),
+          description: newCourseDesc.trim(),
+          isOnline: newCourseIsOnline,
+          googleMeetUrl: newCourseIsOnline ? newCourseMeetUrl.trim() : undefined,
+          enrolledArtistIds: newCourseSelectedArtists
+        })
+      });
+    } catch (err) {
+      alert((err as Error).message);
+      return;
+    }
+    loadCourses();
 
     // Reset form states
     setNewCourseTitle("");
@@ -174,63 +143,20 @@ export default function StaffManagement({
     alert(`دوره آموزشی "${newCourse.title}" با موفقیت تعریف شد.`);
   };
 
-  const handleCompleteCourse = (courseId: string, artistIds: string[], signature: string) => {
+  // The server closes the course and issues an approved certificate to each
+  // graduate in one step; users are then reloaded to show the certificates.
+  const handleCompleteCourse = async (courseId: string, artistIds: string[], signature: string) => {
     if (artistIds.length === 0) {
       alert("لطفاً حداقل یک هنرجو را جهت صدور مدرک انتخاب کنید.");
       return;
     }
-
-    const updatedCourses = courses.map(c => {
-      if (c.id === courseId) {
-        return {
-          ...c,
-          status: "completed" as const,
-          completedAt: "1405/04/02",
-          managerSignature: signature,
-          graduatedArtistIds: artistIds
-        };
-      }
-      return c;
-    });
-    saveCourses(updatedCourses);
-
-    const targetCourse = courses.find(c => c.id === courseId);
-    if (targetCourse) {
-      const updatedUsers = allUsers.map(u => {
-        if (artistIds.includes(u.id)) {
-          const currentCerts = u.uploadedCertificates || [];
-          const newCertId = "cert-" + Date.now() + "-" + Math.random().toString(36).substr(2, 9);
-          
-          const formattedTitle = `گواهی‌نامه دوره تخصصی: ${targetCourse.title}`;
-          
-          const newCertObj = {
-            id: newCertId,
-            title: formattedTitle,
-            documentUrl: `https://images.unsplash.com/photo-1589330694653-ded6df03f754?auto=format&fit=crop&w=800&q=80`, 
-            status: "approved" as const, 
-            uploadedAt: "1405/04/02",
-            // custom fields can be inferred or shown in UI
-            issuerSignature: signature
-          };
-
-          const currentTextCerts = u.certifications || [];
-          const updatedTextCerts = currentTextCerts.includes(formattedTitle)
-            ? currentTextCerts
-            : [...currentTextCerts, formattedTitle];
-
-          return {
-            ...u,
-            uploadedCertificates: [...currentCerts, newCertObj],
-            certifications: updatedTextCerts,
-            isVerified: true 
-          };
-        }
-        return u;
-      });
-
-      onUpdateUsers(updatedUsers);
+    try {
+      await serverAction(`/api/training-courses/${encodeURIComponent(courseId)}/complete`, { artistIds, signature });
+    } catch (err) {
+      alert((err as Error).message);
+      return;
     }
-
+    loadCourses();
     alert("دوره آموزشی با موفقیت خاتمه یافت و گواهی‌نامه‌های الکترونیکی با مهر و امضای دیجیتال مدیریت برای هنرجویان صادر شد.");
     setGraduatingCourse(null);
     setGraduatingSelectedArtists([]);

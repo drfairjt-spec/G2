@@ -39,6 +39,8 @@ function ensureColumn(table: string, column: string, ddl: string) {
 ensureColumn('users', 'profile_json', 'TEXT');
 ensureColumn('client_requests', 'extra_json', 'TEXT');
 ensureColumn('job_applications', 'extra_json', 'TEXT');
+ensureColumn('colleague_messages', 'subject', 'TEXT');
+ensureColumn('colleague_messages', 'read_at', 'TEXT');
 
 // Earlier versions inserted rows without an id (TEXT PRIMARY KEY accepts NULL
 // in SQLite), which made them impossible to update or delete. Repair them.
