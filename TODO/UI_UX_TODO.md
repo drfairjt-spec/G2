@@ -7,15 +7,15 @@ Status key: [ ] open, [x] done, [~] partly done (see note).
 - [ ] 1. Fix horizontal overflow on mobile (client home 752px wide in a 390px viewport; finance 443px; `.no-scrollbar` used but never defined)
 - [ ] 2. Every role can reach its bookings: manager inbox in the mobile nav; non-VIP clients get "نوبت‌های من" (messaging stays VIP); pending-requests row in the sidebar is clickable
 - [ ] 3. Navigation: one config per role, at most 5 primary items plus "بیشتر", no English in labels, separate icons for home and forum, 11px labels, 48px touch targets, safe-area padding, manager lands on their business
-- [ ] 4. Replace 72 `alert()`, 2 `confirm()` and 1 `prompt()` with toasts and one confirm dialog
+- [x] 4. Replace 72 `alert()`, 2 `confirm()` and 1 `prompt()` with toasts and one confirm dialog
 - [ ] 5. Inline form validation and bound labels (BookingForm first; past days disabled in the date picker)
-- [ ] 6. Type scale: nothing under 11px; lighter weights for body text
-- [ ] 7. Rebrand leftovers ("Aura" title, template README, job-network tagline shown to clients); self-host Vazirmatn; favicon and meta tags
+- [x] 6. Type scale: nothing under 11px; lighter weights for body text
+- [~] 7. (tagline pending) Rebrand leftovers ("Aura" title, template README, job-network tagline shown to clients); self-host Vazirmatn; favicon and meta tags
 - [ ] 8. Keyboard and focus: visible focus ring, one accessible Modal (Escape, focus trap, scroll lock), aria-labels on icon-only buttons
 
 ## P2
-- [ ] 9. Design tokens and shared primitives (Button, Card, Badge, Tabs); fix invalid Tailwind shades (`slate-150`, `rose-150`, ...)
-- [ ] 10. One colour story (remove olive accents; amber only for VIP and ratings, emerald only for success and money)
+- [~] 9. (tokens, primitives, shades done; adoption ongoing) Design tokens and shared primitives (Button, Card, Badge, Tabs); fix invalid Tailwind shades (`slate-150`, `rose-150`, ...)
+- [~] 10. (olive removed) One colour story (remove olive accents; amber only for VIP and ratings, emerald only for success and money)
 - [ ] 11. One light calendar component (weekday headers, only Friday in red, today ring, disabled past days); the inbox calendar opens on the current month and has a legend
 - [ ] 12. Persian digits and currency everywhere through one formatter; no `font-mono` on Persian text; phones and URLs in `<bdi dir="ltr">`
 - [ ] 13. Hide content irrelevant to the role (hiring badges for clients, résumé widgets on client profiles, VIP card code names)
