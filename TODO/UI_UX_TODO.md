@@ -30,7 +30,7 @@ Status key: [ ] open, [x] done, [~] partly done (see note).
 - [x] 20. Browsing flow: back to salons, URL hash routing so refresh and back work, sticky book button on mobile
 - [x] 21. Discovery page: smaller hero, city filter and sort, cleaner cards
 - [x] 22. Community feed: comments collapsed until opened, labelled send button
-- [ ] 23. Auth modal: one header, one scroll area, clear sign-up path, numeric keyboards, demo logins only in development
+- [x] 23. Auth modal: one header, one scroll area, clear sign-up path, numeric keyboards, demo logins only in development
 - [x] 24. Header: logout in an avatar menu with a confirm; reset-database button only in development
 
 ## Found during the audit (not UI)

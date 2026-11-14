@@ -6,7 +6,7 @@ import { SalonDiscoveryView } from "./components/SalonDiscoveryView";
 import { ScreenSkeleton } from "./components/ui/primitives";
 import { apiFetch, enqueue, safeSetItem, useServerSync, serverAction, SERVER_CHANGED_EVENT, SYNC_ERROR_EVENT } from "./utils/api";
 import { 
-  Sparkles, Users, Award, MessageSquare, Search, Inbox, UserCircle, 
+  X, Sparkles, Users, Award, MessageSquare, Search, Inbox, UserCircle, 
   Briefcase, Star, Settings, RefreshCw, Bell, LogOut, MapPin, Check, LogIn,
   AlertTriangle, Percent, DollarSign, HeartHandshake
 } from "lucide-react";
@@ -1065,35 +1065,26 @@ export default function App() {
       {/* BEAUTIFUL AUTHENTICATION MODAL (Popup AuthPage) */}
       {/* ========================================================= */}
       {isAuthModalOpen && (
-        <DialogShell onClose={() => setIsAuthModalOpen(false)} label="ورود و عضویت" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-xs animate-fade-in text-right">
-          <div className="relative bg-white rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl border border-slate-100 max-h-[92vh] flex flex-col">
+        <DialogShell onClose={() => setIsAuthModalOpen(false)} label="ورود یا ساخت حساب" className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/50 text-right">
+          <div className="relative bg-white rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col">
             
-            {/* Modal Header */}
-            <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-              <div className="space-y-0.5 text-right">
-                <h3 className="text-xs font-bold text-slate-800">ورود و عضویت در لجندین</h3>
-                {authActionWarning ? (
-                  <p className="text-xs text-amber-600 font-bold flex items-center gap-1 mt-1 justify-end">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                    {authActionWarning}
-                  </p>
-                ) : (
-                  <p className="text-xs text-slate-400 font-bold mt-1">برای دسترسی به تمام امکانات وارد حساب خود شوید.</p>
-                )}
+            <div className="px-5 pt-5 pb-3 flex items-start justify-between gap-3 border-b border-slate-100">
+              <div className="space-y-1 text-right">
+                <h2 className="text-base font-bold text-slate-900">ورود یا ساخت حساب</h2>
+                <p className="text-xs text-slate-500">{authActionWarning || "با شماره موبایل وارد شوید؛ کد تأیید پیامک می‌شود."}</p>
               </div>
               <button
-                onClick={() => {
-                  setIsAuthModalOpen(false);
-                  setAuthActionWarning(null);
-                }}
-                className="w-8 h-8 rounded-full hover:bg-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition-all cursor-pointer text-sm font-black"
+                type="button"
+                aria-label="بستن"
+                onClick={() => { setIsAuthModalOpen(false); setAuthActionWarning(null); }}
+                className="w-9 h-9 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer shrink-0"
               >
-                ✕
+                <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Modal Body / Auth Scrollable area */}
-            <div className="flex-1 overflow-y-auto p-2">
+            <div className="flex-1 overflow-y-auto overscroll-contain pb-safe">
               <Suspense fallback={<div className="p-6"><ScreenSkeleton /></div>}>
               <AuthPage 
                 allUsers={allUsers}

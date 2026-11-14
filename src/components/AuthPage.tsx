@@ -260,80 +260,10 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
     );
 
   return (
-    <div className="min-h-screen bg-[#F7F5F0] flex flex-col justify-between text-right" dir="rtl">
-      
-      {/* Visual Landing Banner Header */}
-      <header className="bg-white border-b border-slate-200/80 px-4 py-4.5 shadow-3xs">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-md">
-              <Sparkles className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <h1 className="text-base font-black text-slate-900 tracking-tight flex items-center gap-1.5">
-                لجندین <span className="text-primary text-xs bg-primary/10 px-2 py-0.5 rounded-md font-bold">بستر بازار کار زیبایی</span>
-              </h1>
-              <p className="text-xs text-slate-400 font-bold mt-0.5">بزرگترین شبکه تعاملی، کاریابی و استخدام متخصصین سالن‌های زیبایی</p>
-            </div>
-          </div>
-          <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-500 font-bold">
-            <span>نسخه نهایی پلتفرم</span>
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Grid View */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-8 flex flex-col md:flex-row items-center justify-center gap-8 lg:gap-12">
-        
-        {/* Left Column: Brand Pitch / Features (Visible on larger screens) */}
-        <div className="flex-1 space-y-6 text-right max-w-md hidden md:block">
-          <div className="space-y-2">
-            <span className="text-xs bg-primary/10 text-primary px-3 py-1.5 rounded-full font-bold tracking-wide">جامعه متخصصین زیبایی ایران</span>
-            <h2 className="text-2xl font-black text-slate-800 leading-tight">شبکه اجتماعی لجندین چیست؟</h2>
-            <p className="text-xs text-slate-500 leading-relaxed font-medium">
-              لجندین اولین پلتفرم دوطرفه مجهز به ابزار راداری تخصص‌هاست که مستقیماً آرتیست‌های خلاق را به برترین کارفرمایان سالن‌های لوکس متصل می‌کند.
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            <div className="flex items-start gap-3 bg-white p-4 rounded-2xl border border-slate-100 shadow-3xs">
-              <div className="p-2 bg-primary/10 rounded-xl text-primary">
-                <Briefcase className="w-5 h-5" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-slate-800">صندوق پیشنهادات و استخدام مستقیم</h4>
-                <p className="text-xs text-slate-400 font-medium mt-1">مدیران سالن‌ها می‌توانند با بررسی رزومه‌ها به آرتیست‌ها آفر کاری مستقیم ارسال کنند.</p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 bg-white p-4 rounded-2xl border border-slate-100 shadow-3xs">
-              <div className="p-2 bg-primary/10 rounded-xl text-primary">
-                <Building className="w-5 h-5" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-slate-800">ماتریکس ارزیابی مهارت‌های فنی</h4>
-                <p className="text-xs text-slate-400 font-medium mt-1">نمودارهای راداری اختصاصی برای سنجش عادلانه ابعاد تخصصی و رضایت‌مندی مراجعین.</p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 bg-white p-4 rounded-2xl border border-slate-100 shadow-3xs">
-              <div className="p-2 bg-primary/10 rounded-xl text-primary">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-slate-800">خوراک تعاملی همکاران (Feed)</h4>
-                <p className="text-xs text-slate-400 font-medium mt-1">به اشتراک‌گذاری روزانه تصاویر، نمونه کارهای جدید، فرصت‌های فورس‌ماژور و تجربیات همکاران.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Column: Authentication Form Card */}
-        <div className="w-full max-w-md bg-white border border-slate-200/80 rounded-3xl shadow-lg overflow-hidden flex flex-col shrink-0">
+    <div className="flex flex-col text-right" dir="rtl">
           
           {/* Tab selectors */}
-          <div className="flex border-b border-slate-100 bg-slate-50/50">
+          <div role="tablist" className="flex border-b border-slate-100 bg-slate-50/50 sticky top-0 z-10">
             <button
               onClick={() => switchTab("login")}
               className={`flex-1 text-center py-4 text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
@@ -343,7 +273,7 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
               }`}
             >
               <LogIn className="w-4 h-4" />
-              ورود به سیستم
+              ورود
             </button>
             <button
               onClick={() => switchTab("register")}
@@ -354,7 +284,7 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
               }`}
             >
               <UserPlus className="w-4 h-4" />
-              عضویت آرتیست / سالن جدید
+              ساخت حساب
             </button>
           </div>
 
@@ -378,21 +308,17 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
             {/* LOGIN PANEL */}
             {activeTab === "login" && (
               <form onSubmit={handleLoginSubmit} className="space-y-4">
-                <div className="text-center pb-2">
-                  <h3 className="text-sm font-black text-slate-800">خوش آمدید! وارد لجندین شوید</h3>
-                  <p className="text-xs text-slate-400 font-bold mt-1">شماره موبایل خود را وارد کنید تا کد ورود برایتان ارسال شود.</p>
-                </div>
 
                 <div className="space-y-1">
                   <label className="block text-xs text-slate-500 font-bold mr-1">شماره موبایل *</label>
                   <div className="relative">
                     <input
-                      type="text"
                       required
-                      placeholder="مثال: 09121111111"
+                      aria-label="شماره موبایل"
+                      placeholder="۰۹۱۲۱۲۳۴۵۶۷"
                       value={loginPhone}
                       readOnly={Boolean(otpPhone)}
-                      inputMode="tel"
+                      type="tel" inputMode="tel" autoComplete="tel" dir="ltr"
                       onChange={(e) => setLoginPhone(e.target.value)}
                       className="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-primary outline-none text-xs rounded-xl p-3 pl-10 text-slate-800 font-bold tracking-wider"
                     />
@@ -410,12 +336,16 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
                   <LogIn className="w-4 h-4" />
                   {otpPhone ? "تأیید کد و ورود" : "دریافت کد ورود"}
                 </button>
+                <p className="text-center text-xs text-slate-500">
+                  حساب ندارید؟{" "}
+                  <button type="button" onClick={() => switchTab("register")} className="text-primary font-bold underline-offset-2 hover:underline cursor-pointer">ساخت حساب</button>
+                </p>
               </form>
             )}
 
             {/* REGISTER PANEL */}
             {activeTab === "register" && (
-              <form onSubmit={handleRegisterSubmit} className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+              <form onSubmit={handleRegisterSubmit} className="space-y-3">
                 
                 {/* Role Switcher in registration */}
                 <div className="space-y-1.5">
@@ -476,12 +406,12 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
                   <label className="block text-xs text-slate-500 font-bold mr-1">شماره موبایل *</label>
                   <div className="relative">
                     <input
-                      type="text"
                       required
-                      placeholder="مثال: 09121234567"
+                      aria-label="شماره موبایل"
+                      placeholder="۰۹۱۲۱۲۳۴۵۶۷"
                       value={regPhone}
                       readOnly={Boolean(otpPhone)}
-                      inputMode="tel"
+                      type="tel" inputMode="tel" autoComplete="tel" dir="ltr"
                       onChange={(e) => setRegPhone(e.target.value)}
                       className="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-primary outline-none text-xs rounded-xl p-2.5 pl-9 text-slate-800 font-bold tracking-wider"
                     />
@@ -593,10 +523,10 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
           </div>
 
           {/* DEMO ACCOUNTS — only while the server is in OTP dev mode */}
-          {devMode && (
+          {import.meta.env.DEV && devMode && (
           <div className="bg-slate-50 border-t border-slate-100 p-4.5">
             <span className="text-xs text-slate-400 font-bold uppercase tracking-wide block mb-3 text-center">
-              🔐 ورود سریع آزمایشی (فقط با یک کلیک)
+              ورود آزمایشی (فقط در محیط توسعه)
             </span>
             <div className="grid grid-cols-2 gap-2">
               {demoAccounts.map((demo) => (
@@ -620,15 +550,6 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
             </div>
           </div>
           )}
-
-        </div>
-
-      </main>
-
-      {/* Decorative footer details */}
-      <footer className="bg-white border-t border-slate-200 py-4 px-4 text-center">
-        <p className="text-xs text-slate-400 font-bold">لجندین، شبکه کاریابی سالن‌های زیبایی کشور. طراحی شده بر پایه استاندارد مدرن و پرسونای بازار.</p>
-      </footer>
 
     </div>
   );
