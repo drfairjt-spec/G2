@@ -91,7 +91,7 @@ const SEGMENT_STYLE: Record<Segment, string> = {
   champions: "bg-amber-50 text-amber-700 border-amber-200",
   loyal: "bg-emerald-50 text-emerald-700 border-emerald-200",
   new: "bg-sky-50 text-sky-700 border-sky-200",
-  promising: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  promising: "bg-sky-50 text-sky-700 border-sky-200",
   at_risk: "bg-rose-50 text-rose-700 border-rose-200",
   hibernating: "bg-slate-100 text-slate-600 border-slate-200",
   lost: "bg-zinc-100 text-zinc-500 border-zinc-200",

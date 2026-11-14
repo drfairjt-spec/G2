@@ -46,20 +46,20 @@ const TAG_TRANSLATIONS: Record<string, string> = {
 };
 
 const TAG_COLORS: Record<string, string> = {
-  "تجربه": "bg-indigo-50 text-indigo-700 border-indigo-100",
+  "تجربه": "bg-sky-50 text-sky-700 border-sky-100",
   "استخدام": "bg-amber-50 text-amber-700 border-amber-100",
   "ترند": "bg-emerald-50 text-emerald-700 border-emerald-100",
-  "آموزش": "bg-purple-50 text-purple-700 border-purple-100"
+  "آموزش": "bg-violet-50 text-violet-700 border-violet-100"
 };
 
 const getRoleBadge = (role?: UserRole | string) => {
   switch (role) {
     case "manager":
-      return { label: "مدیریت سالن", color: "bg-purple-50 text-purple-700 border-purple-100" };
+      return { label: "مدیریت سالن", color: "bg-violet-50 text-violet-700 border-violet-100" };
     case "artist":
       return { label: "آرتیست زیبایی", color: "bg-emerald-50 text-emerald-700 border-emerald-100" };
     case "client":
-      return { label: "مشتری عادی", color: "bg-blue-50 text-blue-700 border-blue-100" };
+      return { label: "مشتری عادی", color: "bg-sky-50 text-sky-700 border-sky-100" };
     default:
       return { label: "عضو جامعه", color: "bg-slate-50 text-slate-700 border-slate-100" };
   }
@@ -606,12 +606,12 @@ export default function UserProfile({
                     </span>
                   )}
                   {profileUser.role === "manager" && (
-                    <span className="bg-purple-50 text-purple-700 border border-purple-100 text-caption font-bold px-2 py-0.5 rounded-full">
+                    <span className="bg-violet-50 text-violet-700 border border-violet-100 text-caption font-bold px-2 py-0.5 rounded-full">
                       مدیر و کارفرمای سالن
                     </span>
                   )}
                   {profileUser.role === "client" && (
-                    <span className="bg-blue-50 text-blue-700 border border-blue-100 text-caption font-bold px-2 py-0.5 rounded-full">
+                    <span className="bg-sky-50 text-sky-700 border border-sky-100 text-caption font-bold px-2 py-0.5 rounded-full">
                       عضو فعال انجمن زیبایی
                     </span>
                   )}
@@ -956,7 +956,7 @@ export default function UserProfile({
                       }`}>
                         <div className="flex items-center justify-between font-bold text-xs">
                           <span className="flex items-center gap-1.5">
-                            <Search className="w-4 h-4 text-blue-600" />
+                            <Search className="w-4 h-4 text-sky-600" />
                             فرصت‌های شغلی
                           </span>
                           <span className={`text-caption px-2 py-0.5 rounded-md font-bold ${
@@ -1262,7 +1262,7 @@ export default function UserProfile({
                     {canEditProfile && (
                       <button
                         onClick={() => setShowUploadCertForm(!showUploadCertForm)}
-                        className="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold px-3 py-1.5 rounded-xl border border-indigo-100 transition-all flex items-center gap-1 cursor-pointer"
+                        className="text-xs bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold px-3 py-1.5 rounded-xl border border-sky-100 transition-all flex items-center gap-1 cursor-pointer"
                       >
                         {showUploadCertForm ? "بستن فرم آپلود" : "آپلود سند تصویری مدرک"}
                       </button>
@@ -1280,7 +1280,7 @@ export default function UserProfile({
                             className="bg-slate-50/75 border border-slate-200 rounded-xl p-3 flex items-center justify-between text-xs text-slate-700"
                           >
                             <span className="flex items-center gap-1.5 font-bold text-slate-800">
-                              <ShieldCheck className="w-4 h-4 text-indigo-600 shrink-0" />
+                              <ShieldCheck className="w-4 h-4 text-sky-600 shrink-0" />
                               <span className="truncate">{cert}</span>
                             </span>
                             {canEditProfile && (
@@ -1321,35 +1321,35 @@ export default function UserProfile({
 
                   {/* Upload Certificate Document Form */}
                   {canEditProfile && showUploadCertForm && (
-                    <form onSubmit={handleAddUploadedCertificate} className="p-4 bg-indigo-50/40 border border-indigo-100 rounded-xl space-y-3.5 animate-slide-down">
-                      <h4 className="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
-                        <Upload className="w-4 h-4 text-indigo-600" />
+                    <form onSubmit={handleAddUploadedCertificate} className="p-4 bg-sky-50/40 border border-sky-100 rounded-xl space-y-3.5 animate-slide-down">
+                      <h4 className="text-xs font-bold text-sky-900 flex items-center gap-1.5">
+                        <Upload className="w-4 h-4 text-sky-600" />
                         آپلود فایل تصویری گواهینامه برای تایید پلتفرم
                       </h4>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="space-y-1">
-                          <label className="block text-xs text-indigo-950 font-bold">عنوان گواهینامه آموزشی:</label>
+                          <label className="block text-xs text-sky-950 font-bold">عنوان گواهینامه آموزشی:</label>
                           <input
                             type="text"
                             required
                             placeholder="مثال: سرتیفیکیت مستر ناخن فنی حرفه‌ای"
                             value={newUploadCertTitle}
                             onChange={(e) => setNewUploadCertTitle(e.target.value)}
-                            className="w-full bg-white border border-indigo-200/80 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-indigo-500 font-bold"
+                            className="w-full bg-white border border-sky-200/80 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-sky-500 font-bold"
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="block text-xs text-indigo-950 font-bold">انتخاب تصویر سند مدرک:</label>
+                          <label className="block text-xs text-sky-950 font-bold">انتخاب تصویر سند مدرک:</label>
                           <div className="flex gap-2">
                             <input
                               type="text"
                               placeholder="آدرس عکس یا آپلود فایل..."
                               value={newUploadCertImg}
                               onChange={(e) => setNewUploadCertImg(e.target.value)}
-                              className="flex-1 bg-white border border-indigo-200/80 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-indigo-500 text-left font-bold"
+                              className="flex-1 bg-white border border-sky-200/80 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-sky-500 text-left font-bold"
                               dir="ltr"
                             />
-                            <label className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer flex items-center justify-center gap-1 transition-all shrink-0">
+                            <label className="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer flex items-center justify-center gap-1 transition-all shrink-0">
                               <Upload className="w-3.5 h-3.5" />
                               <span>انتخاب فایل</span>
                               <input
@@ -1364,7 +1364,7 @@ export default function UserProfile({
                       </div>
                       <button
                         type="submit"
-                        className="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 rounded-xl transition-all cursor-pointer shadow-xs"
+                        className="w-full bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold py-2.5 rounded-xl transition-all cursor-pointer shadow-xs"
                       >
                         ارسال برای تایید مدیریت سالن
                       </button>

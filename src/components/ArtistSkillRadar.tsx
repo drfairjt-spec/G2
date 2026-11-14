@@ -53,14 +53,14 @@ export default function ArtistSkillRadar({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div className="space-y-1">
           <div className="flex items-center gap-1.5">
-            <TrendingUp className="w-5 h-5 text-indigo-600" />
+            <TrendingUp className="w-5 h-5 text-sky-600" />
             <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">نمودار راداری پیشرفت و توسعه مهارت‌ها</h3>
           </div>
           <p className="text-xs text-slate-400 font-bold leading-normal">
             تحلیل چندبعدی سطح تسلط بر روی تخصص‌های ثبت‌شده در مقایسه با استانداردهای پلتفرم.
           </p>
         </div>
-        <div className="bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-bold px-2.5 py-1.5 rounded-xl self-start sm:self-auto flex items-center gap-1">
+        <div className="bg-sky-50 text-sky-700 border border-sky-100 text-xs font-bold px-2.5 py-1.5 rounded-xl self-start sm:self-auto flex items-center gap-1">
           <Zap className="w-3.5 h-3.5" />
           <span>پویا و تعاملی</span>
         </div>
@@ -75,7 +75,7 @@ export default function ArtistSkillRadar({
           <div className="space-y-1">
             <h4 className="text-xs font-bold text-slate-700">ترسیم نمودار راداری مهارت‌ها</h4>
             <p className="text-xs text-slate-400 font-bold leading-normal max-w-sm mx-auto">
-              برای ترسیم و نمایش دقیق ابعاد مهارتی بر روی نمودار راداری، لطفا حداقل <span className="text-indigo-600 font-extrabold">۳ مهارت یا تخصص اصلی</span> در بخش بالا ثبت کنید.
+              برای ترسیم و نمایش دقیق ابعاد مهارتی بر روی نمودار راداری، لطفا حداقل <span className="text-sky-600 font-extrabold">۳ مهارت یا تخصص اصلی</span> در بخش بالا ثبت کنید.
             </p>
           </div>
           {skills.length > 0 && (
@@ -143,16 +143,16 @@ export default function ArtistSkillRadar({
                 <Radar
                   name="سطح تسلط فعلی آرتیست"
                   dataKey="سطح تسلط فعلی"
-                  stroke="#4f46e5"
-                  fill="#818cf8"
+                  stroke="#0284c7"
+                  fill="#38bdf8"
                   fillOpacity={0.25}
                 />
                 
                 <Tooltip 
                   formatter={(value: any) => [`${toPersianDigits(value)}٪`, ""]}
-                  contentStyle={{ direction: "rtl", textAlign: "right", borderRadius: "12px", fontSize: "10.5px", fontWeight: "bold" }}
+                  contentStyle={{ direction: "rtl", textAlign: "right", borderRadius: "12px", fontSize: "12px", fontFamily: "inherit" }}
                 />
-                <Legend verticalAlign="bottom" height={24} iconType="circle" wrapperStyle={{ fontSize: 9, fontWeight: "bold" }} />
+                <Legend verticalAlign="bottom" height={24} iconType="circle" wrapperStyle={{ fontSize: 12 }} />
               </RadarChart>
             </ResponsiveContainer>
           </div>
@@ -176,7 +176,7 @@ export default function ArtistSkillRadar({
                         <span className="text-slate-600 font-bold truncate max-w-[120px]" title={skill.name}>
                           {skill.name}
                         </span>
-                        <span className="text-indigo-600 font-extrabold bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-100">
+                        <span className="text-sky-600 font-extrabold bg-sky-50 px-1.5 py-0.5 rounded border border-sky-100">
                           {toPersianDigits(currentLvl)}٪
                         </span>
                       </div>
@@ -188,12 +188,12 @@ export default function ArtistSkillRadar({
                           step="5"
                           value={currentLvl}
                           onChange={(e) => handleLevelChange(sIdx, parseInt(e.target.value))}
-                          className="w-full h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+                          className="w-full h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sky-600"
                         />
                       ) : (
                         <div className="w-full h-1 bg-slate-100 rounded-full overflow-hidden">
                           <div 
-                            className="h-full bg-indigo-600 transition-all duration-300"
+                            className="h-full bg-sky-600 transition-all duration-300"
                             style={{ width: `${currentLvl}%` }}
                           />
                         </div>

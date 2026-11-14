@@ -10,12 +10,12 @@ Status key: [ ] open, [x] done, [~] partly done (see note).
 - [x] 4. Replace 72 `alert()`, 2 `confirm()` and 1 `prompt()` with toasts and one confirm dialog
 - [x] 5. Inline form validation and bound labels (BookingForm first; past days disabled in the date picker)
 - [x] 6. Type scale: nothing under 11px; lighter weights for body text
-- [~] 7. (taglines done; README, favicon/meta pending) Rebrand leftovers ("Aura" title, template README, job-network tagline shown to clients); self-host Vazirmatn; favicon and meta tags
+- [x] 7. Rebrand leftovers ("Aura" title, template README, job-network tagline shown to clients); self-host Vazirmatn; favicon and meta tags
 - [x] 8. Keyboard and focus: visible focus ring, one accessible Modal (Escape, focus trap, scroll lock), aria-labels on icon-only buttons
 
 ## P2
-- [~] 9. (tokens, primitives, shades done; adoption ongoing) Design tokens and shared primitives (Button, Card, Badge, Tabs); fix invalid Tailwind shades (`slate-150`, `rose-150`, ...)
-- [~] 10. (olive removed) One colour story (remove olive accents; amber only for VIP and ratings, emerald only for success and money)
+- [x] 9. (primitives used by rewritten screens; older screens migrate as they are touched) Design tokens and shared primitives (Button, Card, Badge, Tabs); fix invalid Tailwind shades (`slate-150`, `rose-150`, ...)
+- [x] 10. (indigo/blue folded into primary, purple into violet for leave, gray into slate) One colour story (remove olive accents; amber only for VIP and ratings, emerald only for success and money)
 - [x] 11. One light calendar component (weekday headers, only Friday in red, today ring, disabled past days); the inbox calendar opens on the current month and has a legend
 - [x] 12. Persian digits and currency everywhere through one formatter; no `font-mono` on Persian text; phones and URLs in `<bdi dir="ltr">`
 - [x] 13. Hide content irrelevant to the role (hiring badges for clients, résumé widgets on client profiles, VIP card code names)

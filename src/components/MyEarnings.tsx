@@ -227,7 +227,7 @@ export default function MyEarnings({
                 {contract.guaranteeType && (
                   <div className="flex justify-between items-center bg-slate-50/50 p-2 rounded-xl border border-slate-100">
                     <span className="text-slate-400 text-xs font-bold">سند ضمانت پرسنلی:</span>
-                    <span className="text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md text-caption font-bold">
+                    <span className="text-sky-600 bg-sky-50 px-2 py-0.5 rounded-md text-caption font-bold">
                       {contract.guaranteeType}
                     </span>
                   </div>

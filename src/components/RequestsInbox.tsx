@@ -207,15 +207,15 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
 
             {/* ARTIST TIME OFF & WORKING HOURS IN THIS DATE */}
             {currentUser && (
-              <div className="bg-purple-50/60 border border-purple-200 rounded-xl p-3 space-y-2 mt-3">
+              <div className="bg-violet-50/60 border border-violet-200 rounded-xl p-3 space-y-2 mt-3">
                 <div className="flex items-center justify-between">
-                  <h5 className="text-xs font-bold text-purple-900 flex items-center gap-1.5">
+                  <h5 className="text-xs font-bold text-violet-900 flex items-center gap-1.5">
                     <span>🏖️ وضعیت مرخصی و ساعات عدم حضور شما:</span>
                   </h5>
                   <button
                     type="button"
                     onClick={() => setShowAddLeaveForm(!showAddLeaveForm)}
-                    className="text-xs bg-purple-600 hover:bg-purple-700 text-white font-bold px-2.5 py-1 rounded-lg transition-all cursor-pointer shadow-2xs"
+                    className="text-xs bg-violet-600 hover:bg-violet-700 text-white font-bold px-2.5 py-1 rounded-lg transition-all cursor-pointer shadow-2xs"
                   >
                     {showAddLeaveForm ? "انصراف" : "+ ثبت مرخصی / ساعت عدم حضور"}
                   </button>
@@ -225,14 +225,14 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
                 {(() => {
                   const dayLeaves = leaveRequests.filter(l => l.staffId === currentUser.id && l.startDate <= selectedDateStr && l.endDate >= selectedDateStr);
                   if (dayLeaves.length === 0) {
-                    return <p className="text-xs text-purple-600/80 font-medium">هیچ مرخصی یا عدم حضوری برای این تاریخ ثبت نکرده‌اید (آماده پذیرش مراجعین).</p>;
+                    return <p className="text-xs text-violet-600/80 font-medium">هیچ مرخصی یا عدم حضوری برای این تاریخ ثبت نکرده‌اید (آماده پذیرش مراجعین).</p>;
                   }
                   return (
                     <div className="space-y-1.5 pt-1">
                       {dayLeaves.map(l => (
-                        <div key={l.id} className="bg-white border border-purple-200 p-2 rounded-lg flex items-center justify-between text-xs">
+                        <div key={l.id} className="bg-white border border-violet-200 p-2 rounded-lg flex items-center justify-between text-xs">
                           <div>
-                            <span className="font-extrabold text-purple-900">{l.note || "مرخصی ثبت شده"}</span>
+                            <span className="font-extrabold text-violet-900">{l.note || "مرخصی ثبت شده"}</span>
                             <span className={`mr-2 text-caption px-1.5 py-0.5 rounded font-bold ${l.status === 'accepted' || l.status === 'logged' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
                               {l.status === 'accepted' || l.status === 'logged' ? 'تایید شده / فعال' : 'در انتظار تایید مدیر'}
                             </span>
@@ -257,7 +257,7 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
 
                 {/* Form to Register Leave / Hours Off */}
                 {showAddLeaveForm && (
-                  <div className="bg-white border border-purple-200 p-3 rounded-xl space-y-3 pt-2">
+                  <div className="bg-white border border-violet-200 p-3 rounded-xl space-y-3 pt-2">
                     <p className="text-xs font-bold text-slate-800">تعیین وضعیت حضور در تاریخ {toPersianDigits(selectedDateStr)}:</p>
                     <div className="flex items-center gap-4 text-xs font-bold text-slate-700">
                       <label className="flex items-center gap-1.5 cursor-pointer">
@@ -266,7 +266,7 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
                           name="leaveType"
                           checked={leaveType === "fullday"}
                           onChange={() => setLeaveType("fullday")}
-                          className="accent-purple-600"
+                          className="accent-violet-600"
                         />
                         <span>کل روز تعطیل (مرخصی کامل)</span>
                       </label>
@@ -276,14 +276,14 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
                           name="leaveType"
                           checked={leaveType === "hours"}
                           onChange={() => setLeaveType("hours")}
-                          className="accent-purple-600"
+                          className="accent-violet-600"
                         />
                         <span>ساعات خاص عدم حضور</span>
                       </label>
                     </div>
 
                     {leaveType === "hours" && (
-                      <div className="flex items-center gap-2 text-xs bg-purple-50/50 p-2 rounded-lg">
+                      <div className="flex items-center gap-2 text-xs bg-violet-50/50 p-2 rounded-lg">
                         <span className="font-bold text-slate-700">از ساعت:</span>
                         <select value={startHour} onChange={e => setStartHour(e.target.value)} className="bg-white border rounded px-2 py-1 font-bold">
                           {["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"].map(h => <option key={h} value={h}>{toPersianDigits(h)}</option>)}
@@ -346,7 +346,7 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
 
                         toast("وضعیت حضور شما با موفقیت در تقویم ثبت شد و برای مدیر سالن و مراجعین شفاف‌سازی گردید. ✅");
                       }}
-                      className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 rounded-lg text-xs shadow-md transition-all cursor-pointer"
+                      className="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-2 rounded-lg text-xs shadow-md transition-all cursor-pointer"
                     >
                       ثبت در تقویم و اطلاع‌رسانی به سالن
                     </button>
@@ -617,7 +617,7 @@ export default function RequestsInbox({
         );
       case "logged":
         return (
-          <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold px-2.5 py-1 rounded-full">
+          <span className="inline-flex items-center gap-1 bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold px-2.5 py-1 rounded-full">
             <FileText className="w-3 h-3" /> ثبت مکانیزه
           </span>
         );
@@ -779,7 +779,7 @@ export default function RequestsInbox({
           {activeManagerTab === "hiring" && (
             <div className="space-y-4">
               <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-                <ArrowUpRight className="w-4 h-4 text-indigo-600" />
+                <ArrowUpRight className="w-4 h-4 text-sky-600" />
                 پیشنهادهای استخدامی ارسالی شما به آرتیست‌ها ({toPersianDigits(managerOutgoingOffers.length)})
               </h3>
 
@@ -793,7 +793,7 @@ export default function RequestsInbox({
                       </div>
                       <p className="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg leading-relaxed">{offer.message}</p>
                       {offer.offerAmount && (
-                        <div className="text-xs text-indigo-600 font-bold">مبلغ پیشنهادی: {offer.offerAmount}</div>
+                        <div className="text-xs text-sky-600 font-bold">مبلغ پیشنهادی: {offer.offerAmount}</div>
                       )}
                       <div className="text-caption text-slate-400 font-bold">ثبت شده در: {toPersianDigits(offer.createdAt)}</div>
                     </div>
@@ -978,7 +978,7 @@ export default function RequestsInbox({
                           {lr.note && (
                             <p className="text-xs text-slate-400 italic pt-1 border-t border-slate-200">توضیح پرسنل: {lr.note}</p>
                           )}
-                          <p className="text-caption text-indigo-600 font-bold pt-1">
+                          <p className="text-caption text-sky-600 font-bold pt-1">
                             {lr.requiresApproval ? "⚠️ نیاز به تایید مدیریت (قرارداد حقوق ثابت)" : "✓ ثبت مکانیزه موجه (کادر غیرثابت)"}
                           </p>
                         </div>
@@ -1117,7 +1117,7 @@ export default function RequestsInbox({
                                     </span>
                                   )}
                                   {isSuperAdmin && (
-                                    <span className="bg-indigo-50 text-indigo-700 text-caption font-bold px-1.5 py-0.5 rounded-md border border-indigo-100">
+                                    <span className="bg-sky-50 text-sky-700 text-caption font-bold px-1.5 py-0.5 rounded-md border border-sky-100">
                                       آرشیو سوپر ادمین
                                     </span>
                                   )}
@@ -1237,7 +1237,7 @@ export default function RequestsInbox({
           {/* Incoming: Recruiter Hiring Offers */}
           <div className="space-y-4">
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-              <ArrowDownLeft className="w-4 h-4 text-purple-600" />
+              <ArrowDownLeft className="w-4 h-4 text-violet-600" />
               پیشنهادهای همکاری و استخدام مدیران سالن ({toPersianDigits(artistIncomingOffers.length)})
             </h3>
 
@@ -1256,7 +1256,7 @@ export default function RequestsInbox({
                     <div className="bg-slate-50 p-2.5 rounded-lg text-xs text-slate-700 leading-relaxed space-y-1">
                       <p>{offer.message}</p>
                       {offer.offerAmount && (
-                        <p className="text-xs text-indigo-600 font-bold pt-1.5 border-t border-slate-200">بسته پیشنهادی: {offer.offerAmount}</p>
+                        <p className="text-xs text-sky-600 font-bold pt-1.5 border-t border-slate-200">بسته پیشنهادی: {offer.offerAmount}</p>
                       )}
                     </div>
 

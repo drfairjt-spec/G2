@@ -578,9 +578,9 @@ export default function FinanceDashboard({
                           item.contractType === "درصدی"
                             ? "bg-amber-50 text-amber-700 border border-amber-100"
                             : item.contractType === "اجاره‌ای"
-                            ? "bg-purple-50 text-purple-700 border border-purple-100"
+                            ? "bg-violet-50 text-violet-700 border border-violet-100"
                             : item.contractType === "حقوق ثابت"
-                            ? "bg-blue-50 text-blue-700 border border-blue-100"
+                            ? "bg-sky-50 text-sky-700 border border-sky-100"
                             : "bg-slate-50 text-slate-400 border border-slate-100"
                         }`}>
                           {item.contractType}

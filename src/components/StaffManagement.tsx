@@ -999,7 +999,7 @@ export default function StaffManagement({
                           <div className="flex items-center gap-2">
                             <h4 className="text-xs font-bold text-slate-900">{artist.name}</h4>
                             {artist.isVerified ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-blue-50 text-blue-600 text-caption font-bold rounded-md border border-blue-200">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-sky-50 text-sky-600 text-caption font-bold rounded-md border border-sky-200">
                                 <Check className="w-3 h-3 shrink-0" />
                                 تایید شده (Verified)
                               </span>
@@ -1192,19 +1192,19 @@ export default function StaffManagement({
               </div>
 
               {newCourseIsOnline && (
-                <div className="bg-blue-50/50 border border-blue-200 p-4 rounded-xl space-y-1.5 animate-slide-down">
-                  <label className="text-xs font-bold text-blue-800 flex items-center gap-1">
-                    <Video className="w-4 h-4 text-blue-600 animate-pulse" />
+                <div className="bg-sky-50/50 border border-sky-200 p-4 rounded-xl space-y-1.5 animate-slide-down">
+                  <label className="text-xs font-bold text-sky-800 flex items-center gap-1">
+                    <Video className="w-4 h-4 text-sky-600 animate-pulse" />
                     لینک اختصاصی ویدیوکنفرانس کلاس آنلاین (گوگل میت):
                   </label>
-                  <p className="text-caption text-blue-600/80 font-bold">این لینک در زمان شروع کلاس جهت هدایت و ورود آنلاین مدرس (Salon Teacher) و آرتیست‌ها استفاده خواهد شد.</p>
+                  <p className="text-caption text-sky-600/80 font-bold">این لینک در زمان شروع کلاس جهت هدایت و ورود آنلاین مدرس (Salon Teacher) و آرتیست‌ها استفاده خواهد شد.</p>
                   <input
                     type="url"
                     required={newCourseIsOnline}
                     placeholder="https://meet.google.com/abc-defg-hij"
                     value={newCourseMeetUrl}
                     onChange={(e) => setNewCourseMeetUrl(e.target.value)}
-                    className="w-full text-xs text-slate-800 bg-white border border-blue-200 rounded-xl p-3 focus:outline-none focus:border-primary transition-all"
+                    className="w-full text-xs text-slate-800 bg-white border border-sky-200 rounded-xl p-3 focus:outline-none focus:border-primary transition-all"
                   />
                 </div>
               )}

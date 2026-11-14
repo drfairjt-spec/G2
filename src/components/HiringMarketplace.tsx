@@ -129,7 +129,7 @@ export default function HiringMarketplace({
     if (user.yearsOfExperience && user.yearsOfExperience >= 7) {
       badges.push({ 
         label: "تأییدشده", 
-        color: "bg-indigo-50 text-indigo-800 border-indigo-200", 
+        color: "bg-sky-50 text-sky-800 border-sky-200", 
         desc: "بیش از ۷ سال سابقه ممیزی شده" 
       });
     } else if (strength >= 80) {

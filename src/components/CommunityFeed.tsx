@@ -30,10 +30,10 @@ const TAG_TRANSLATIONS: Record<string, string> = {
 };
 
 const TAG_COLORS: Record<string, string> = {
-  "تجربه": "bg-indigo-50 text-indigo-700 border-indigo-100",
+  "تجربه": "bg-sky-50 text-sky-700 border-sky-100",
   "استخدام": "bg-amber-50 text-amber-700 border-amber-100",
   "ترند": "bg-emerald-50 text-emerald-700 border-emerald-100",
-  "آموزش": "bg-purple-50 text-purple-700 border-purple-100"
+  "آموزش": "bg-violet-50 text-violet-700 border-violet-100"
 };
 
 // Beauty skill categories for the Skills sub-tab
@@ -273,12 +273,12 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
   const getRoleBadge = (role?: UserRole | string) => {
     switch (role) {
       case "manager":
-        return { label: "مدیر سالن", color: "text-purple-700 bg-purple-50 border-purple-100" };
+        return { label: "مدیر سالن", color: "text-violet-700 bg-violet-50 border-violet-100" };
       case "artist":
         return { label: "آرتیست متخصص", color: "text-emerald-700 bg-emerald-50 border-emerald-100" };
       case "client":
       default:
-        return { label: "عضو جامعه", color: "text-blue-700 bg-blue-50 border-blue-100" };
+        return { label: "عضو جامعه", color: "text-sky-700 bg-sky-50 border-sky-100" };
     }
   };
 
