@@ -21,7 +21,7 @@ import { messagesRouter } from './src/server/messages';
 import { coursesRouter } from './src/server/courses';
 import { paymentsRouter } from './src/server/payments';
 import { reviewsRouter, reviewedBookingIds } from './src/server/reviews';
-import { admitChatRequest } from './src/server/assistant';
+import { admitChatRequest, assertAssistantAvailable, assistantStatus, markAssistantDown, markAssistantUp, refundChatRequest, ASSISTANT_UNAVAILABLE } from './src/server/assistant';
 import { claimedSlotFor, assertBookable, syncBookingIncome, normalizeShamsiDate, isSlotTime, BOOKING_INCOME_PREFIX } from './src/server/bookings';
 import {
   HttpError, viewUser, applyProfileEdit, visibleClientRequests, bookedSlots,
@@ -37,7 +37,8 @@ function getGeminiClient(): GoogleGenAI {
     }
     aiClient = new GoogleGenAI({
       apiKey,
-      httpOptions: { headers: { "User-Agent": "aistudio-build" } },
+      // Fail in 25s rather than hang when Gemini is blocked on the network.
+      httpOptions: { headers: { "User-Agent": "aistudio-build" }, timeout: 25_000 },
     });
   }
   return aiClient;
@@ -725,14 +726,20 @@ app.get('/api/discounts', (req, res) => {
 const asyncHandler = (fn: (req: express.Request, res: express.Response) => Promise<unknown>) =>
   (req: express.Request, res: express.Response, next: express.NextFunction) => { fn(req, res).catch(next); };
 
+app.get('/api/chat/status', (_req, res) => {
+  res.json(assistantStatus());
+});
+
 app.post('/api/chat', asyncHandler(async (req, res) => {
   const { messages } = req.body || {};
   if (!Array.isArray(messages) || messages.length === 0) return res.status(400).json({ error: 'messages is required' });
 
   // Every message is a paid Gemini call, so anonymous callers are refused.
   const actor = requireActorOrThrow(req);
+  // Not configured, or Gemini failed recently: say so without using quota.
+  assertAssistantAvailable();
   // Clients need active VIP; every account has an hourly cap (paid API).
-  admitChatRequest(actor);
+  const usageId = admitChatRequest(actor);
   const role = actor.role;
 
   // Ground the model in server-side data rather than whatever the client sends.
@@ -756,12 +763,24 @@ app.post('/api/chat', asyncHandler(async (req, res) => {
   while (turns.length && turns[0].role !== 'user') turns.shift();
   if (!turns.length) return res.status(400).json({ error: 'no user message' });
 
-  const response = await getGeminiClient().models.generateContent({
-    model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
-    contents: turns,
-    config: { systemInstruction, temperature: 0.6 },
-  });
-  res.json({ content: response.text || 'پاسخی دریافت نشد.' });
+  let text: string | undefined;
+  try {
+    const response = await getGeminiClient().models.generateContent({
+      model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+      contents: turns,
+      config: { systemInstruction, temperature: 0.6 },
+    });
+    text = response.text;
+    markAssistantUp();
+  } catch (err) {
+    // Network block, region refusal, timeout or provider quota: refund the
+    // user's allowance and pause the assistant briefly (see assistant.ts).
+    console.error('[assistant] Gemini call failed:', (err as Error).message);
+    refundChatRequest(usageId);
+    markAssistantDown();
+    throw new HttpError(503, ASSISTANT_UNAVAILABLE);
+  }
+  res.json({ content: text || 'پاسخی دریافت نشد.' });
 }));
 
 // ---------------------------------------------------------------------------
