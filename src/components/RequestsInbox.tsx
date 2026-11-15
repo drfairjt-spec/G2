@@ -676,7 +676,7 @@ export default function RequestsInbox({
           </div>
 
           {activeManagerTab === "bookings" && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="max-w-3xl">
               <div className="space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
                   <h3 className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
@@ -762,14 +762,6 @@ export default function RequestsInbox({
                     )}
                   </div>
                 )}
-              </div>
-
-              {/* Informative Help Panel */}
-              <div className="bg-white border border-slate-100 rounded-2xl p-5 space-y-4 shadow-sm self-start">
-                <h3 className="text-xs font-bold text-slate-700">💡 راهنمای مدیریت نوبت‌های سالن</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  از طریق تقویم کاری یا لیست هوشمند بالا، می‌توانید نوبت‌های ورودی مراجعین سالن را پایش و در شیفت مربوطه تایید یا رد نمایید. نوبت‌های پذیرفته شده به صورت خودکار به لود کاری و پرونده آرتیست‌های لاین افزوده شده و در محاسبات سود و زیان مالی کل سالن لحاظ خواهد گردید.
-                </p>
               </div>
             </div>
           )}

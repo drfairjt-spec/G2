@@ -18,3 +18,17 @@
 | B-3 | lighthouse | `/robots.txt` serves the SPA HTML (22 errors) | Real `public/robots.txt` |
 | D-1..5 | design-review | Weak brand, small flat type, stacked cards, competing CTAs, inbox hides pending | Design layers 1–5 |
 | P0-1..3 | CEO review | SMS login, honest/real VIP payment, CI + backups | Implement as approved |
+
+## Status (2026-11-15)
+| ID | Status | Commit |
+|---|---|---|
+| B-1 | done | fc2fba3 |
+| B-2 | done: berry primary #be185d, 6.0:1 on white | 74b8a6a |
+| B-3 | done | fc2fba3 |
+| P0-3 | done: CI (typecheck, tests, build) + nightly backup, 14 days | c647a78 |
+| P0-1 | done: Kavenegar adapter; owner adds SMS_API_KEY + OTP template | b3bfaa6 |
+| P0-2 | done: Zarinpal, sandbox until ZARINPAL_MERCHANT_ID is set | 520e9bd |
+| D-1..5 | done: palette, type scale, layout, 44px targets, motion | 74b8a6a..HEAD |
+| P0-4 | open: gstack `/cso` launcher still missing | |
+
+Follow-up seen during the work (not fixed): `RequestsInbox.tsx` gives one hard-coded e-mail address a "monitor all messages" view on the client side. Review it in the security pass (P0-4).
