@@ -87,10 +87,13 @@ interface UserProfileProps {
   jobApplications?: JobApplication[];
   onMessageRead?: (messageId: string) => void;
   onSelectUser?: (user: User) => void;
+  /** Opens the sign-in dialog with a reason (guests pressing "book"). */
+  onRequireAuth?: (reason: string) => void;
 }
 
 export default function UserProfile({
   currentUser,
+  onRequireAuth,
   profileUser,
   onUpdateCurrentUser,
   onUpdateUsersList,
@@ -136,7 +139,11 @@ export default function UserProfile({
     <button
       type="button"
       disabled={profileUser.acceptingRequests === false}
-      onClick={() => setIsBooking(true)}
+      onClick={() => {
+        // Ask guests to sign in first instead of letting them fill a form they cannot send.
+        if (currentUser.id === "guest" && onRequireAuth) onRequireAuth("برای رزرو نوبت ابتدا وارد حساب خود شوید.");
+        else setIsBooking(true);
+      }}
       className="bg-primary hover:bg-primary-hover disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold px-5 py-3 rounded-xl text-xs shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer w-full"
     >
       <Calendar className="w-4 h-4" />
