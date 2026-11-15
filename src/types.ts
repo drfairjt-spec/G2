@@ -291,6 +291,7 @@ export interface ClientRequest {
   serviceId?: string;
   price?: number; // Toman, optional — undefined means "no fee can be calculated, show generic warning only"
   cancellation?: CancellationDetails;
+  reviewed?: boolean; // set by the server once the client has reviewed this booking
 }
 
 export interface DiscountedSlot {
