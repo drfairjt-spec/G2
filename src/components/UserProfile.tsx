@@ -10,6 +10,7 @@ import { SalonProfileHub } from "./SalonProfileHub";
 import { serverAction } from "../utils/api";
 import BookingForm from "./BookingForm";
 import { toast, confirmDialog } from "./ui/feedback";
+import { VipCheckoutButton } from "./ui/VipCheckoutButton";
 
 const PRESET_POST_IMAGES = [
   "https://images.unsplash.com/photo-1562322140-8baeececf3df?q=80&w=600&auto=format&fit=crop",
@@ -917,17 +918,7 @@ export default function UserProfile({
                     </div>
 
                     {isOwnProfile && !profileUser.isVip && (
-                      <button
-                        onClick={() => {
-                          const updated = { ...profileUser, isVip: true };
-                          updateUserAcrossState(updated);
-                          toast("اشتراک VIP شما فعال شد؛ پیام‌رسانی، فرصت‌های شغلی و دستیار هوشمند در دسترس است.", "success");
-                        }}
-                        className="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-bold px-6 py-3 rounded-xl text-xs shadow-md transition-all active:scale-95 cursor-pointer flex items-center gap-2 shrink-0 w-full sm:w-auto justify-center"
-                      >
-                        <Sparkles className="w-4 h-4" />
-                        خرید اشتراک VIP و آزادسازی دسترسی‌ها
-                      </button>
+                      <VipCheckoutButton label="خرید اشتراک VIP" className="shrink-0 w-full sm:w-auto" />
                     )}
                   </div>
 

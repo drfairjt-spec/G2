@@ -54,10 +54,10 @@ export function viewUser<T extends UserLike>(user: T, viewer: Actor | null): Par
 // ---------------------------------------------------------------------------
 
 /**
- * Fields no one may set through a profile edit. VIP needs a verified payment
- * (not built yet), and ratings/reviews come from clients, not the profile owner.
+ * Fields no one may set through a profile edit. VIP is set only by a verified
+ * Zarinpal payment (src/server/payments.ts), and ratings/reviews come from clients, not the profile owner.
  */
-const SYSTEM_FIELDS = new Set(['id', 'phone', 'role', 'isVip', 'rating', 'reviews']);
+const SYSTEM_FIELDS = new Set(['id', 'phone', 'role', 'isVip', 'vipUntil', 'rating', 'reviews']);
 
 /**
  * Fields only the salon manager sets, never the account itself. managerId is

@@ -13,6 +13,7 @@ import {
 import { toPersianDigits, formatToman } from "./utils/shamsi";
 import { calculateEmployeeBalance } from "./utils/employeeBalance";
 import { FeedbackHost, toast, confirmDialog } from "./components/ui/feedback";
+import { VipCheckoutButton } from "./components/ui/VipCheckoutButton";
 import { DesktopNav, BottomNav, defaultTabFor, type TabId } from "./components/AppNav";
 import { AccountMenu } from "./components/AccountMenu";
 
@@ -279,6 +280,23 @@ export default function App() {
     const onChanged = () => setReloadKey(k => k + 1);
     window.addEventListener(SERVER_CHANGED_EVENT, onChanged);
     return () => window.removeEventListener(SERVER_CHANGED_EVENT, onChanged);
+  }, []);
+
+  // Back from the Zarinpal gateway: /?payment=success|failed#/profile/<id>.
+  // VIP itself was set by the server; this only tells the user and cleans the URL.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const result = params.get("payment");
+    if (!result) return;
+    toast(
+      result === "success"
+        ? "پرداخت تأیید شد و اشتراک VIP شما فعال است. ✨"
+        : "پرداخت انجام نشد یا تأیید نشد. اگر مبلغی کم شده، ظرف ۷۲ ساعت به حساب شما برمی‌گردد.",
+      result === "success" ? "success" : "error",
+    );
+    params.delete("payment");
+    const query = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
   }, []);
 
   // LOAD DATA FROM THE SERVER (re-runs on login/logout because the ledger is
@@ -828,18 +846,7 @@ export default function App() {
                     </p>
                   </div>
                   <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-                    <button
-                      onClick={() => {
-                        if (currentUser) {
-                          handleUpdateCurrentUser({ ...currentUser, isVip: true });
-                          toast("تبریک! حساب شما به سطح VIP ارتقا یافت و دسترسی به بخش استخدام فعال شد! ✨");
-                        }
-                      }}
-                      className="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-bold px-6 py-3 rounded-xl text-xs shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
-                    >
-                      <Sparkles className="w-4 h-4" />
-                      خرید اشتراک ماهانه VIP و فعال‌سازی
-                    </button>
+                    <VipCheckoutButton label="خرید اشتراک ماهانه VIP" />
                     <button
                       onClick={() => setActiveTab("leaderboard")}
                       className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-3 rounded-xl text-xs transition-all cursor-pointer"
@@ -885,18 +892,7 @@ export default function App() {
                       دسترسی به مشاور هوشمند AI برای مشتریان عادی قفل شده و مختص اعضای VIP و مدیران/آرتیست‌ها است. برای دریافت تحلیل چهره، پیشنهاد استایل مو و مشاوره تخصصی زیبایی، حساب خود را ارتقا دهید.
                     </p>
                   </div>
-                  <button
-                    onClick={() => {
-                      if (currentUser) {
-                        handleUpdateCurrentUser({ ...currentUser, isVip: true });
-                        toast("تبریک! حساب کاربری شما به سطح VIP ارتقا یافت و دسترسی به مشاور هوشمند AI بلافاصله باز شد! ✨");
-                      }
-                    }}
-                    className="w-full sm:w-auto bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-bold px-8 py-3.5 rounded-xl text-xs shadow-lg shadow-amber-500/20 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2 mx-auto"
-                  >
-                    <Sparkles className="w-4 h-4 text-slate-950" />
-                    خرید اشتراک ماهانه VIP (ارتقای فوری)
-                  </button>
+                  <VipCheckoutButton label="خرید اشتراک ماهانه VIP" className="w-full sm:w-auto" />
                 </div>
               ) : (
                 <AIAssistant
