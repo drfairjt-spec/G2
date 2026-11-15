@@ -31,12 +31,13 @@ test('a signed-in client books a time with an artist and sees it as pending', as
   await expectNoHorizontalScroll(page);
 });
 
-test('a signed-out visitor cannot book and is told to sign in', async ({ page }) => {
+test('a signed-out visitor is asked to sign in before the booking form opens', async ({ page }) => {
   await page.goto(`/#/profile/${ARTIST_ID}`);
   await page.getByRole('button', { name: 'رزرو نوبت با این آرتیست' }).first().click();
-  const dialog = page.getByRole('dialog', { name: 'رزرو نوبت' });
-  await dialog.getByRole('button', { name: 'ثبت درخواست نوبت' }).click();
-  await expect(page.getByText('ابتدا باید وارد حساب کاربری خود شوید', { exact: false })).toBeVisible();
+  const auth = page.getByRole('dialog', { name: 'ورود یا ساخت حساب' });
+  await expect(auth).toBeVisible();
+  await expect(auth.getByText('برای رزرو نوبت ابتدا وارد حساب خود شوید.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'رزرو نوبت' })).toHaveCount(0);
   // The server refuses it too.
   const res = await page.request.post('/api/client-requests', { data: { targetId: ARTIST_ID } });
   expect(res.status()).toBe(401);

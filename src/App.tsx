@@ -960,6 +960,7 @@ export default function App() {
               ) : (
                 <UserProfile
                   currentUser={effectiveUser}
+                  onRequireAuth={(reason) => { setAuthActionWarning(reason); setIsAuthModalOpen(true); }}
                   profileUser={profileUser}
                   onUpdateCurrentUser={handleUpdateCurrentUser}
                   onUpdateUsersList={handleUpdateUsersList}
