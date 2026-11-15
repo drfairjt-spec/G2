@@ -18,6 +18,7 @@ import { staffRouter, linkToSalon, contractFromOffer } from './src/server/staff'
 import { getCurrentJalaliDateString } from './src/utils/shamsi';
 import { messagesRouter } from './src/server/messages';
 import { coursesRouter } from './src/server/courses';
+import { paymentsRouter } from './src/server/payments';
 import { claimedSlotFor, assertBookable, syncBookingIncome, normalizeShamsiDate, isSlotTime, BOOKING_INCOME_PREFIX } from './src/server/bookings';
 import {
   HttpError, viewUser, applyProfileEdit, visibleClientRequests, bookedSlots,
@@ -149,6 +150,8 @@ app.use(staffRouter);
 // Salon-to-salon messages and training courses (were browser-only).
 app.use(messagesRouter);
 app.use(coursesRouter);
+// VIP payments (Zarinpal): VIP is granted only after server-side verification.
+app.use(paymentsRouter);
 
 // ---------------------------------------------------------------------------
 // Users
