@@ -38,7 +38,7 @@ export const seedUsers: User[] = [
     name: "مدیر کل سیستم (Super Admin)",
     role: "manager",
     phone: "09000000000",
-    email: "fair.blizz@gmail.com",
+    email: "admin@legendin.example",
     avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=150&auto=format&fit=crop",
     coverImage: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?q=80&w=800&auto=format&fit=crop",
     title: "مدیر ارشد و طراح سیستم لجندین",
