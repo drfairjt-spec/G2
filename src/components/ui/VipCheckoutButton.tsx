@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 import { apiJson } from "../../utils/api";
-import { formatToman } from "../../utils/shamsi";
+import { formatToman, toPersianDigits } from "../../utils/shamsi";
 import { toast } from "./feedback";
 
 interface VipOffer { enabled: boolean; sandbox: boolean; priceToman: number; days: number }
@@ -50,9 +50,13 @@ export function VipCheckoutButton({ label, className = "" }: { label: string; cl
       >
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
         {label}
-        {offer && <span className="font-normal">· {formatToman(offer.priceToman)} / {offer.days} روز</span>}
       </button>
-      {offer?.sandbox && <span className="text-xs text-slate-500">درگاه آزمایشی زرین‌پال (پرداخت واقعی انجام نمی‌شود)</span>}
+      {offer && (
+        <span className="text-xs opacity-80 text-center">
+          {formatToman(offer.priceToman)} برای {toPersianDigits(offer.days)} روز
+          {offer.sandbox && " · درگاه آزمایشی (بدون پرداخت واقعی)"}
+        </span>
+      )}
     </div>
   );
 }

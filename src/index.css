@@ -6,14 +6,25 @@
 @theme {
   --font-sans: "Vazirmatn Variable", "Vazirmatn", Tahoma, system-ui, sans-serif;
 
-  /* Type scale. Nothing smaller than `caption` (11px), and that only for
-     badges and counters; body copy is `sm`. */
-  --text-caption: 11px;
+  /* Type scale: 1.25 ratio on a 16px body (12.8 -> 16 -> 20 -> 25 -> 31).
+     caption 12px (badges, counters), xs 14px (labels, UI text), sm/base 16px
+     (body copy), lg 20 (section titles), xl 25 (page titles), 2xl 31 (hero). */
+  --text-caption: 12px;
   --text-caption--line-height: 1.6;
-  --text-xs: 12px;
+  --text-xs: 14px;
   --text-xs--line-height: 1.7;
+  --text-sm: 16px;
   --text-sm--line-height: 1.8;
-  --text-base--line-height: 1.9;
+  --text-base: 16px;
+  --text-base--line-height: 1.8;
+  --text-lg: 20px;
+  --text-lg--line-height: 1.6;
+  --text-xl: 25px;
+  --text-xl--line-height: 1.5;
+  --text-2xl: 31px;
+  --text-2xl--line-height: 1.4;
+  --text-3xl: 39px;
+  --text-3xl--line-height: 1.3;
 
   /* Colour tokens: one berry primary (beauty brand; white text on it is 6:1,
      AA), warm neutral surfaces, semantic states. Amber is for VIP and ratings

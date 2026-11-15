@@ -536,7 +536,7 @@ export default function App() {
               <circle cx="42" cy="22" r="5" fill="#fde68a" />
             </svg>
             <div>
-              <h1 className="text-sm font-black text-slate-900 tracking-tight">لجندین</h1>
+              <span className="block text-lg leading-tight font-black text-slate-900 tracking-tight">لجندین</span>
               <p className="text-caption text-slate-500 font-medium hidden sm:block mt-0.5">
                 {currentUser?.role === "manager"
                   ? "مدیریت نوبت‌ها، پرسنل و مالی سالن"
