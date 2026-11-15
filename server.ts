@@ -8,6 +8,7 @@ import { randomUUID } from 'crypto';
 import fs from 'fs';
 import { db } from './src/server/db';
 import { seedDatabase } from './src/server/seed';
+import { scheduleNightlyBackup } from './src/server/backup';
 import { loadAllUsers, loadUser, saveUser, safeJson, mapClientRequestRow, mapTransactionRow } from './src/server/mappers';
 import { resolveActor, requireActor, Actor, isOtpDevMode, devOtpCode } from './src/server/auth';
 import { authRouter } from './src/server/authRoutes';
@@ -804,6 +805,9 @@ async function startServer() {
   } else if (sms.name === 'log-only') {
     console.error('[auth] WARNING: NODE_ENV=production but no SMS provider is configured. Users cannot receive login codes. See docs/SMS_SETUP.md.');
   }
+
+  // Nightly SQLite copy with retention (production only; dev data is reseedable).
+  if (process.env.NODE_ENV === "production") scheduleNightlyBackup();
 
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on http://0.0.0.0:${PORT}`);
