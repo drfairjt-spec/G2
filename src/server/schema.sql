@@ -98,6 +98,7 @@ CREATE TABLE IF NOT EXISTS client_requests (
   price INTEGER,
   cancellation_json TEXT,
   extra_json TEXT, -- denormalised display fields (targetName, clientName) for rows whose users are not synced yet
+  reminder_sent_at INTEGER, -- appointment reminder SMS sent (src/server/reminders.ts)
   created_at TEXT DEFAULT (datetime('now'))
 );
 
