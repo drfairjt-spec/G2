@@ -19,6 +19,8 @@ import { getCurrentJalaliDateString } from './src/utils/shamsi';
 import { messagesRouter } from './src/server/messages';
 import { coursesRouter } from './src/server/courses';
 import { paymentsRouter } from './src/server/payments';
+import { reviewsRouter, reviewedBookingIds } from './src/server/reviews';
+import { admitChatRequest } from './src/server/assistant';
 import { claimedSlotFor, assertBookable, syncBookingIncome, normalizeShamsiDate, isSlotTime, BOOKING_INCOME_PREFIX } from './src/server/bookings';
 import {
   HttpError, viewUser, applyProfileEdit, visibleClientRequests, bookedSlots,
@@ -152,6 +154,8 @@ app.use(messagesRouter);
 app.use(coursesRouter);
 // VIP payments (Zarinpal): VIP is granted only after server-side verification.
 app.use(paymentsRouter);
+// Client reviews of their own accepted bookings.
+app.use(reviewsRouter);
 
 // ---------------------------------------------------------------------------
 // Users
@@ -263,7 +267,8 @@ app.get('/api/client-requests', (req, res) => {
   const actor = resolveActor(req);
   if (!actor) return res.json([]);
   const users = userIndex();
-  res.json(visibleClientRequests(actor).map(r => mapClientRequestRow(r, users)));
+  const reviewed = actor.role === 'client' ? reviewedBookingIds(actor.id) : new Set<string>();
+  res.json(visibleClientRequests(actor).map(r => ({ ...mapClientRequestRow(r, users), ...(reviewed.has(r.id) ? { reviewed: true } : {}) })));
 });
 
 // Taken slots without client details, for the booking form's clash check.
@@ -725,6 +730,8 @@ app.post('/api/chat', asyncHandler(async (req, res) => {
 
   // Every message is a paid Gemini call, so anonymous callers are refused.
   const actor = requireActorOrThrow(req);
+  // Clients need active VIP; every account has an hourly cap (paid API).
+  admitChatRequest(actor);
   const role = actor.role;
 
   // Ground the model in server-side data rather than whatever the client sends.

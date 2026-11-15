@@ -44,8 +44,18 @@ CREATE TABLE IF NOT EXISTS reviews (
   reviewer_avatar TEXT,
   rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
   comment TEXT,
-  created_at TEXT DEFAULT (datetime('now'))
+  created_at TEXT DEFAULT (datetime('now')),
+  booking_id TEXT,  -- set for reviews a client posted for one of their bookings
+  reviewer_id TEXT
 );
+
+-- One row per AI assistant message, for the hourly cap (src/server/assistant.ts).
+CREATE TABLE IF NOT EXISTS ai_usage (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_ai_usage_user ON ai_usage(user_id, created_at);
 
 CREATE TABLE IF NOT EXISTS posts (
   id TEXT PRIMARY KEY,

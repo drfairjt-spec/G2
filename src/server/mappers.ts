@@ -189,8 +189,10 @@ export function saveUser(user: any) {
       }
     }
     if (Array.isArray(user.reviews)) {
-      db.prepare('DELETE FROM reviews WHERE user_id = ?').run(user.id);
-      const ins = db.prepare('INSERT INTO reviews (id, user_id, reviewer_name, reviewer_avatar, rating, comment, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)');
+      // Reviews clients posted for a booking (booking_id set) belong to the
+      // client, not to whoever saves this profile: keep them as they are.
+      db.prepare('DELETE FROM reviews WHERE user_id = ? AND booking_id IS NULL').run(user.id);
+      const ins = db.prepare('INSERT OR IGNORE INTO reviews (id, user_id, reviewer_name, reviewer_avatar, rating, comment, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)');
       for (const r of user.reviews) {
         const rating = Math.min(5, Math.max(1, Math.round(Number(r.rating) || 5)));
         ins.run(scopedId(user.id, r.id), user.id, r.reviewerName || 'کاربر', nz(r.reviewerAvatar), rating, nz(r.comment), nz(r.date));

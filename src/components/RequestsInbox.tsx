@@ -4,6 +4,7 @@ import { User, HiringOffer, ClientRequest, LeaveRequest, JobApplication, StaffCo
 import { Inbox, ArrowUpRight, ArrowDownLeft, Check, X, Clock, HelpCircle, Phone, Calendar, UserCheck, DollarSign, ChevronRight, ChevronLeft, CalendarDays, FileText, CalendarRange, Mail, Send, Eye } from "lucide-react";
 import { toPersianDigits, PERSIAN_MONTHS, jalaliToGregorian, isShamsiWeekend, formatToman, getCurrentJalaliDateString, toEnglishDigits } from "../utils/shamsi";
 import CancelReservationModal from "./CancelReservationModal";
+import { ReviewBookingForm } from "./ReviewBookingForm";
 import { apiFetch, serverAction } from "../utils/api";
 import { toast, confirmDialog } from "./ui/feedback";
 import { EmptyState } from "./ui/primitives";
@@ -383,6 +384,8 @@ export default function RequestsInbox({
 }: RequestsInboxProps) {
   // Cancellation Modal state
   const [cancellingRequest, setCancellingRequest] = useState<ClientRequest | null>(null);
+  // Bookings reviewed in this session (the server marks earlier ones with `reviewed`).
+  const [reviewedIds, setReviewedIds] = useState<Set<string>>(() => new Set());
 
   // Colleague message reply states
   const [replyMessageId, setReplyMessageId] = useState<string | null>(null);
@@ -1377,6 +1380,18 @@ export default function RequestsInbox({
                       </div>
                     )}
                   </div>
+
+                  {req.status === "accepted" && normDate(req.preferredDate) !== "" && normDate(req.preferredDate) <= normDate(getCurrentJalaliDateString()) && (
+                    req.reviewed || reviewedIds.has(req.id) ? (
+                      <p className="mt-2.5 text-xs font-bold text-emerald-700 text-center">نظر شما ثبت شده است</p>
+                    ) : (
+                      <ReviewBookingForm
+                        bookingId={req.id}
+                        targetName={req.targetName}
+                        onDone={() => setReviewedIds(prev => new Set(prev).add(req.id))}
+                      />
+                    )
+                  )}
 
                   {(req.status === "pending" || req.status === "accepted") && (
                     <button

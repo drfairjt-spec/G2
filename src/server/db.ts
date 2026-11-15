@@ -41,6 +41,10 @@ ensureColumn('client_requests', 'extra_json', 'TEXT');
 ensureColumn('job_applications', 'extra_json', 'TEXT');
 ensureColumn('colleague_messages', 'subject', 'TEXT');
 ensureColumn('colleague_messages', 'read_at', 'TEXT');
+ensureColumn('reviews', 'booking_id', 'TEXT');
+ensureColumn('reviews', 'reviewer_id', 'TEXT');
+// One review per booking (after ensureColumn, so older databases get the column first).
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_reviews_booking ON reviews(booking_id) WHERE booking_id IS NOT NULL');
 
 // One live booking per artist/salon and time. Created separately (not in
 // schema.sql) because an older database may already hold duplicates; then the
