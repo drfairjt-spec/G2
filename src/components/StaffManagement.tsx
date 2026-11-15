@@ -481,44 +481,44 @@ export default function StaffManagement({
       </div>
 
       {/* Segmented Tab Selectors */}
-      <div className="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200/60 shadow-inner">
+      <div role="tablist" aria-label="بخش‌های پرسنل" className="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200/60 overflow-x-auto no-scrollbar gap-1">
         <button
           onClick={() => setActiveTab("directory")}
-          className={`flex-1 py-3 text-center text-xs font-bold transition-all rounded-xl flex items-center justify-center gap-2 cursor-pointer ${
+          className={`flex-1 shrink-0 whitespace-nowrap px-3 py-3 text-center text-xs font-bold transition-colors rounded-xl flex items-center justify-center gap-2 cursor-pointer ${
             activeTab === "directory"
               ? "bg-white text-slate-900 shadow-sm font-bold"
               : "text-slate-500 hover:text-slate-800"
           }`}
         >
           <Users className="w-4 h-4" />
-          <span>پرونده‌ها و مدیریت پرسنل فعال</span>
+          <span>پرسنل</span>
         </button>
         <button
           onClick={() => setActiveTab("auditing")}
-          className={`flex-1 py-3 text-center text-xs font-bold transition-all rounded-xl flex items-center justify-center gap-2 cursor-pointer relative ${
+          className={`flex-1 shrink-0 whitespace-nowrap px-3 py-3 text-center text-xs font-bold transition-colors rounded-xl flex items-center justify-center gap-2 cursor-pointer relative ${
             activeTab === "auditing"
               ? "bg-white text-slate-900 shadow-sm font-bold"
               : "text-slate-500 hover:text-slate-800"
           }`}
         >
           <Award className="w-4 h-4" />
-          <span>ممیزی مدارک و تایید صلاحیت آرتیست‌ها</span>
+          <span>مدارک</span>
           {pendingCertificatesCount > 0 && (
-            <span className="bg-amber-500 text-white text-caption font-bold px-1.5 py-0.5 rounded-md animate-pulse shrink-0">
+            <span className="bg-amber-500 text-white text-caption font-bold px-1.5 py-0.5 rounded-md shrink-0">
               {toPersianDigits(pendingCertificatesCount)} جدید
             </span>
           )}
         </button>
         <button
           onClick={() => setActiveTab("training")}
-          className={`flex-1 py-3 text-center text-xs font-bold transition-all rounded-xl flex items-center justify-center gap-2 cursor-pointer relative ${
+          className={`flex-1 shrink-0 whitespace-nowrap px-3 py-3 text-center text-xs font-bold transition-colors rounded-xl flex items-center justify-center gap-2 cursor-pointer relative ${
             activeTab === "training"
               ? "bg-white text-slate-900 shadow-sm font-bold"
               : "text-slate-500 hover:text-slate-800"
           }`}
         >
           <BookOpen className="w-4 h-4" />
-          <span>آکادمی و دوره‌های آموزشی سالن</span>
+          <span>دوره‌ها</span>
           {courses.filter(c => c.status === "active").length > 0 && (
             <span className="bg-primary text-white text-caption font-bold px-1.5 py-0.5 rounded-md shrink-0">
               {toPersianDigits(courses.filter(c => c.status === "active").length)} فعال

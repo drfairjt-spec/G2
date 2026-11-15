@@ -760,28 +760,28 @@ export default function UserProfile({
       </div>
 
       {/* Profile Inner Navigation Tabs */}
-      <div className="flex border border-slate-200 bg-white p-1.5 rounded-2xl gap-1.5 shadow-2xs my-4">
+      <div role="tablist" aria-label="بخش‌های پروفایل" className="flex border border-slate-200 bg-white p-1.5 rounded-2xl gap-1.5 shadow-2xs my-4 overflow-x-auto no-scrollbar">
         <button
           onClick={() => setProfileTab("resume")}
-          className={`flex-1 text-center py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+          className={`flex-1 shrink-0 whitespace-nowrap px-3 text-center py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
             profileTab === "resume"
               ? "bg-primary text-white shadow-xs font-bold"
               : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
           }`}
         >
           <Award className="w-4 h-4" />
-          <span>رزومه و جزئیات فنی رزومه</span>
+          <span>رزومه</span>
         </button>
         <button
           onClick={() => setProfileTab("posts")}
-          className={`flex-1 text-center py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+          className={`flex-1 shrink-0 whitespace-nowrap px-3 text-center py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
             profileTab === "posts"
               ? "bg-primary text-white shadow-xs font-bold"
               : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
           }`}
         >
           <MessageSquare className="w-4 h-4" />
-          <span>پست‌ها و مطالب منتشر شده در انجمن زیبایی ({toPersianDigits(profilePosts.length)})</span>
+          <span>پست‌ها ({toPersianDigits(profilePosts.length)})</span>
         </button>
         {profileUser.role === "manager" && isOwnProfile && (
           <>
@@ -789,28 +789,28 @@ export default function UserProfile({
             <button
               id="desktop-finance-tab-btn"
               onClick={() => setProfileTab("finance")}
-              className={`hidden lg:flex flex-1 text-center py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer items-center justify-center gap-1.5 ${
+              className={`hidden lg:flex flex-1 shrink-0 whitespace-nowrap px-3 text-center py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer items-center justify-center gap-1.5 ${
                 profileTab === "finance"
                   ? "bg-primary text-white shadow-xs font-bold"
                   : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
               }`}
             >
               <DollarSign className="w-4 h-4" />
-              <span>بخش مالی سالن (حسابداری)</span>
+              <span>مالی سالن</span>
             </button>
             
             {/* Mobile only: Salon Inbox/Requests section */}
             <button
               id="mobile-inbox-tab-btn"
               onClick={() => setProfileTab("inbox")}
-              className={`lg:hidden flex flex-1 text-center py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer items-center justify-center gap-1.5 ${
+              className={`lg:hidden flex flex-1 shrink-0 whitespace-nowrap px-3 text-center py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer items-center justify-center gap-1.5 ${
                 profileTab === "inbox"
                   ? "bg-primary text-white shadow-xs font-bold"
                   : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
               }`}
             >
               <Inbox className="w-4 h-4" />
-              <span>صندوق</span>
+              <span>درخواست‌ها</span>
             </button>
           </>
         )}

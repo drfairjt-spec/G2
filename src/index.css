@@ -76,6 +76,18 @@
     background: var(--color-primary-soft);
     color: var(--color-primary-hover);
   }
+  /* Touch screens: every control is at least 44x44 (WCAG 2.5.5 / Apple HIG).
+     Height only grows, so dense rows wrap rather than overflow. Opt out with
+     .touch-compact where a control sits inside a larger hit area. */
+  @media (pointer: coarse) {
+    :where(button, select, [role="tab"], [role="button"], a.tap):not(.touch-compact) {
+      min-height: 44px;
+      min-width: 44px;
+    }
+    :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])):not(.touch-compact) {
+      min-height: 44px;
+    }
+  }
   button:disabled {
     cursor: not-allowed;
   }

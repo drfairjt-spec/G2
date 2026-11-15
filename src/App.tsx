@@ -570,7 +570,7 @@ export default function App() {
                   setAuthActionWarning(null);
                   setIsAuthModalOpen(true);
                 }}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-md transition-all cursor-pointer active:scale-95"
+                className="flex items-center gap-1.5 min-h-11 px-4 rounded-xl border border-primary text-primary hover:bg-primary-soft text-xs font-bold transition-colors cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
                 <span>ورود / عضویت</span>
