@@ -43,6 +43,7 @@ ensureColumn('colleague_messages', 'subject', 'TEXT');
 ensureColumn('colleague_messages', 'read_at', 'TEXT');
 ensureColumn('reviews', 'booking_id', 'TEXT');
 ensureColumn('reviews', 'reviewer_id', 'TEXT');
+ensureColumn('client_requests', 'reminder_sent_at', 'INTEGER');
 // One review per booking (after ensureColumn, so older databases get the column first).
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_reviews_booking ON reviews(booking_id) WHERE booking_id IS NOT NULL');
 

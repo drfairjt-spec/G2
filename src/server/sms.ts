@@ -11,6 +11,8 @@ export interface SmsProvider {
   /** Optional dedicated OTP path (provider verify templates are delivered faster
    * and are not blocked as advertising). Falls back to send() when absent. */
   sendOtp?(phone: string, code: string, text: string): Promise<void>;
+  /** Optional appointment reminder path (provider template). Falls back to send(). */
+  sendReminder?(phone: string, r: { date: string; time: string; place: string }, text: string): Promise<void>;
 }
 
 type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal }) =>
@@ -22,12 +24,15 @@ type FetchLike = (url: string, init: { method: string; headers: Record<string, s
  * KAVENEGAR_SENDER       sender line for plain messages (CRM campaigns).
  * KAVENEGAR_OTP_TEMPLATE verify template name; its %token is the login code.
  *                        Without it, login codes go out as plain messages.
+ * KAVENEGAR_REMINDER_TEMPLATE appointment reminder template: %token = time,
+ *                        %token2 = date, %token10 = salon/artist name.
+ *                        Without it, reminders go out as plain messages.
  */
 export class KavenegarSmsProvider implements SmsProvider {
   readonly name = 'kavenegar';
   constructor(
     private apiKey: string,
-    private opts: { sender?: string; otpTemplate?: string; fetch?: FetchLike; timeoutMs?: number } = {},
+    private opts: { sender?: string; otpTemplate?: string; reminderTemplate?: string; fetch?: FetchLike; timeoutMs?: number } = {},
   ) {
     if (!apiKey) throw new Error('SMS_PROVIDER=kavenegar needs SMS_API_KEY.');
   }
@@ -60,6 +65,18 @@ export class KavenegarSmsProvider implements SmsProvider {
     if (!this.opts.otpTemplate) return this.send(phone, text);
     await this.call('verify/lookup', { receptor: phone, token: code, template: this.opts.otpTemplate });
   }
+
+  async sendReminder(phone: string, r: { date: string; time: string; place: string }, text: string): Promise<void> {
+    if (!this.opts.reminderTemplate) return this.send(phone, text);
+    // token and token2 may not contain spaces; token10 allows up to five.
+    await this.call('verify/lookup', {
+      receptor: phone,
+      template: this.opts.reminderTemplate,
+      token: r.time.replace(/\s/g, ''),
+      token2: r.date.replace(/\s/g, ''),
+      token10: r.place.trim().split(/\s+/).slice(0, 6).join(' '),
+    });
+  }
 }
 
 class LogOnlySmsProvider implements SmsProvider {
@@ -86,6 +103,7 @@ export function getSmsProvider(): SmsProvider {
         provider = new KavenegarSmsProvider(process.env.SMS_API_KEY || '', {
           sender: process.env.KAVENEGAR_SENDER || undefined,
           otpTemplate: process.env.KAVENEGAR_OTP_TEMPLATE || undefined,
+          reminderTemplate: process.env.KAVENEGAR_REMINDER_TEMPLATE || undefined,
         });
         break;
       case undefined:
