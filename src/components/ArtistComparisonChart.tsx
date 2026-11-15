@@ -225,7 +225,7 @@ export default function ArtistComparisonChart({
             stroke="#be185d"
             strokeWidth="2.5"
             strokeLinejoin="round"
-            className="transition-all duration-300 hover:fill-opacity-40"
+            className="transition-all duration-200 hover:fill-opacity-40"
           />
 
           {/* Radar area Artist B (Midnight / Dark Indigo theme for high contrast comparison) */}
@@ -236,7 +236,7 @@ export default function ArtistComparisonChart({
             stroke="#0f172a"
             strokeWidth="2.5"
             strokeLinejoin="round"
-            className="transition-all duration-300 hover:fill-opacity-30"
+            className="transition-all duration-200 hover:fill-opacity-30"
           />
 
           {/* Individual markers / nodes on vertices */}

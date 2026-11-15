@@ -966,7 +966,7 @@ export default function StaffManagement({
               </p>
             </div>
             <div className="flex items-center gap-2.5 bg-amber-50 border border-amber-200/50 p-3 rounded-xl shrink-0">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
               <span className="text-xs font-bold text-amber-800">
                 {toPersianDigits(pendingCertificatesCount)} مدرک در انتظار بررسی سالن
               </span>
@@ -1052,7 +1052,7 @@ export default function StaffManagement({
                                 
                                 {/* Status badge */}
                                 {cert.status === "pending" && (
-                                  <span className="px-2 py-0.5 bg-amber-100 text-amber-800 text-caption font-bold rounded-md shrink-0 border border-amber-200/40 animate-pulse">
+                                  <span className="px-2 py-0.5 bg-amber-100 text-amber-800 text-caption font-bold rounded-md shrink-0 border border-amber-200/40">
                                     در انتظار بررسی
                                   </span>
                                 )}
@@ -1194,7 +1194,7 @@ export default function StaffManagement({
               {newCourseIsOnline && (
                 <div className="bg-primary-soft/50 border border-primary/25 p-4 rounded-xl space-y-1.5 animate-slide-down">
                   <label className="text-xs font-bold text-primary-hover flex items-center gap-1">
-                    <Video className="w-4 h-4 text-primary animate-pulse" />
+                    <Video className="w-4 h-4 text-primary" />
                     لینک اختصاصی ویدیوکنفرانس کلاس آنلاین (گوگل میت):
                   </label>
                   <p className="text-caption text-primary/80 font-bold">این لینک در زمان شروع کلاس جهت هدایت و ورود آنلاین مدرس (Salon Teacher) و آرتیست‌ها استفاده خواهد شد.</p>

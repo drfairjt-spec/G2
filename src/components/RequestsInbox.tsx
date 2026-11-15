@@ -680,7 +680,7 @@ export default function RequestsInbox({
               <div className="space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
                   <h3 className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                    <ArrowDownLeft className="w-4 h-4 text-emerald-600 animate-pulse" />
+                    <ArrowDownLeft className="w-4 h-4 text-emerald-600" />
                     درخواست‌های نوبت ورودی از طرف مشتریان ({toPersianDigits(managerIncomingRequests.length)})
                   </h3>
                   
@@ -1111,7 +1111,7 @@ export default function RequestsInbox({
                                     موضوع: {msg.subject}
                                   </span>
                                   {!isMsgRead && (
-                                    <span className="bg-red-500 text-white text-caption font-bold px-1.5 py-0.5 rounded-md animate-pulse">
+                                    <span className="bg-red-500 text-white text-caption font-bold px-1.5 py-0.5 rounded-md">
                                       پیام جدید
                                     </span>
                                   )}
@@ -1287,7 +1287,7 @@ export default function RequestsInbox({
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
               <h3 className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                <ArrowDownLeft className="w-4 h-4 text-emerald-600 animate-pulse" />
+                <ArrowDownLeft className="w-4 h-4 text-emerald-600" />
                 درخواست‌های نوبت ورودی مشتریان ({toPersianDigits(artistIncomingRequests.length)})
               </h3>
 

@@ -172,7 +172,7 @@ export default function Leaderboard({ allUsers = [], onSelectArtist, onChangeTab
                       onSelectArtist(artist);
                       onChangeTab("profile");
                     }}
-                    className="bg-slate-100 hover:bg-primary hover:text-white text-slate-600 px-3 py-2 sm:p-2 rounded-xl transition-all duration-300 flex items-center justify-center gap-1.5 text-xs sm:text-transparent shrink-0"
+                    className="bg-slate-100 hover:bg-primary hover:text-white text-slate-600 px-3 py-2 sm:p-2 rounded-xl transition-all duration-200 flex items-center justify-center gap-1.5 text-xs sm:text-transparent shrink-0"
                     title="مشاهده مشخصات و آلبوم نمونه‌کار"
                   >
                     <span className="sm:hidden font-bold">مشاهده رزومه</span>

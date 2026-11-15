@@ -898,7 +898,7 @@ export default function UserProfile({
                       <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-inner ${
                         profileUser.isVip ? "bg-gradient-to-tr from-amber-500 to-yellow-400 text-slate-950" : "bg-slate-100 text-slate-500"
                       }`}>
-                        <Sparkles className={`w-6 h-6 ${profileUser.isVip ? "animate-pulse" : ""}`} />
+                        <Sparkles className="w-6 h-6" />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
@@ -1214,7 +1214,7 @@ export default function UserProfile({
                           <img loading="lazy" decoding="async" 
                             src={item.imageUrl} 
                             alt={item.title} 
-                            className="w-full aspect-square object-cover group-hover:scale-105 transition-all duration-300" 
+                            className="w-full aspect-square object-cover group-hover:scale-105 transition-all duration-200" 
                           />
                           <div className="absolute inset-x-0 bottom-0 bg-slate-900/80 p-2.5 text-white transform translate-y-2 group-hover/item:translate-y-0 transition-transform">
                             <h4 className="text-xs font-bold truncate">{item.title}</h4>
@@ -1377,7 +1377,7 @@ export default function UserProfile({
                               <img loading="lazy" decoding="async" 
                                 src={doc.documentUrl} 
                                 alt={doc.title} 
-                                className="w-full h-full object-cover group-hover:scale-105 transition-all duration-300" 
+                                className="w-full h-full object-cover group-hover:scale-105 transition-all duration-200" 
                               />
                               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                 <span className="text-xs text-white font-bold bg-slate-900/80 px-2.5 py-1 rounded-lg">مشاهده سند بزرگتر</span>

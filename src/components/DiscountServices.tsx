@@ -63,7 +63,7 @@ export default function DiscountServices({
         <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#f9a8d4]/15 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 max-w-3xl space-y-3">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/30 text-[#fbcfe8] border border-primary/40 rounded-full text-xs font-bold tracking-wider animate-pulse">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/30 text-[#fbcfe8] border border-primary/40 rounded-full text-xs font-bold tracking-wider">
             <Percent className="w-3.5 h-3.5 text-amber-400" />
             فرصت‌های استثنایی و لحظه آخری
           </span>

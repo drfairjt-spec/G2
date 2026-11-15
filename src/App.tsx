@@ -874,7 +874,7 @@ export default function App() {
               currentUser?.role === "client" && !currentUser?.isVip ? (
                 <div className="bg-gradient-to-br from-slate-900 via-slate-950 to-[#0f172a] border border-amber-500/30 rounded-3xl p-10 text-center max-w-xl mx-auto my-8 space-y-6 shadow-xl animate-fade-in text-white">
                   <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-400 text-slate-950 flex items-center justify-center mx-auto shadow-lg">
-                    <Sparkles className="w-8 h-8 animate-pulse" />
+                    <Sparkles className="w-8 h-8" />
                   </div>
                   <div className="space-y-2">
                     <span className="bg-amber-400/10 text-amber-300 border border-amber-400/30 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">

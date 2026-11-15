@@ -163,7 +163,7 @@ export default function ArtistSkillRadar({
             {/* Sliders for self-editing or manager auditing */}
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3.5">
               <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
+                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                 {canEditProfile ? "تنظیم سطح تسلط تخصصی" : "جزئیات امتیاز مهارت‌ها"}
               </h4>
 
@@ -193,7 +193,7 @@ export default function ArtistSkillRadar({
                       ) : (
                         <div className="w-full h-1 bg-slate-100 rounded-full overflow-hidden">
                           <div 
-                            className="h-full bg-primary transition-all duration-300"
+                            className="h-full bg-primary transition-all duration-200"
                             style={{ width: `${currentLvl}%` }}
                           />
                         </div>

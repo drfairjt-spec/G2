@@ -295,7 +295,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
       
       {/* Toast Notification */}
       {showToast && (
-        <div className="fixed bottom-6 left-6 right-6 md:left-auto md:w-96 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 animate-bounce">
+        <div className="fixed bottom-6 left-6 right-6 md:left-auto md:w-96 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 animate-toast-in">
           <Sparkles className="w-5 h-5 text-amber-400 shrink-0" />
           <p className="text-xs font-bold leading-relaxed">{showToast}</p>
         </div>
@@ -964,7 +964,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
           <div className="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-100 overflow-hidden text-right" dir="rtl">
             <div className="bg-gradient-to-l from-primary to-primary-hover p-4 text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Mail className="w-5 h-5 animate-pulse" />
+                <Mail className="w-5 h-5" />
                 <h3 className="text-sm font-black">ارسال پیام مستقیم بین‌سالنی (مکاتبه همکار)</h3>
               </div>
               <button

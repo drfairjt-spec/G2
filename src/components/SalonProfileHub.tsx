@@ -43,8 +43,8 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
 
           {/* Hiring Banner Requirement 5 */}
           {showHiring && salonManager.openForHiring && (
-            <div className="absolute top-5 right-5 z-10 flex items-center gap-2 bg-emerald-500 text-white px-4 py-2 rounded-2xl text-xs font-bold shadow-xl border border-emerald-300/40 animate-pulse">
-              <span className="w-2.5 h-2.5 rounded-full bg-white animate-ping" />
+            <div className="absolute top-5 right-5 z-10 flex items-center gap-2 bg-emerald-500 text-white px-4 py-2 rounded-2xl text-xs font-bold shadow-xl border border-emerald-300/40">
+              <span className="w-2.5 h-2.5 rounded-full bg-white" />
               <span>در حال جذب نیرو</span>
             </div>
           )}
@@ -159,7 +159,7 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-1">
               {salonManager.portfolio.map((img) => (
                 <div key={img.id} className="group relative rounded-2xl overflow-hidden bg-slate-100 aspect-video border border-slate-200 shadow-xs">
-                  <img loading="lazy" decoding="async" src={img.imageUrl} alt={img.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                  <img loading="lazy" decoding="async" src={img.imageUrl} alt={img.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent opacity-0 group-hover:opacity-100 transition-opacity p-3 flex flex-col justify-end text-white">
                     <span className="text-xs font-bold truncate">{img.title}</span>
                   </div>
@@ -206,7 +206,7 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
                 <div
                   key={artist.id}
                   onClick={() => onSelectArtist(artist)}
-                  className="group bg-slate-50/70 hover:bg-white rounded-3xl border border-slate-200 hover:border-primary/40 p-5 sm:p-6 shadow-xs hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col justify-between"
+                  className="group bg-slate-50/70 hover:bg-white rounded-3xl border border-slate-200 hover:border-primary/40 p-5 sm:p-6 shadow-xs hover:shadow-xl transition-all duration-200 cursor-pointer flex flex-col justify-between"
                 >
                   <div className="space-y-4">
                     {/* Header: Photo, Name, Specialty, Independent Rating */}

@@ -276,7 +276,7 @@ export default function HiringMarketplace({
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="text-base sm:text-lg font-black text-slate-900">{salon.salonName || salon.name}</h3>
                         <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
                           فعال در جذب نیرو
                         </span>
                       </div>
@@ -663,7 +663,7 @@ export default function HiringMarketplace({
             return (
               <div 
                 key={artist.id} 
-                className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between relative group overflow-hidden"
+                className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between relative group overflow-hidden"
               >
                 {/* Ranking Ribbon Badge */}
                 <div className="absolute top-0 left-0 bg-slate-900 text-white text-xs font-bold px-3 py-1 rounded-br-xl flex items-center gap-1 z-10">
@@ -754,7 +754,7 @@ export default function HiringMarketplace({
                     <div className="grid grid-cols-3 gap-1.5 pt-1">
                       {artist.portfolio.slice(0, 3).map((item) => (
                         <div key={item.id} className="aspect-square rounded-lg overflow-hidden border border-slate-100" title={item.title}>
-                          <img loading="lazy" decoding="async" src={item.imageUrl} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-all duration-300" />
+                          <img loading="lazy" decoding="async" src={item.imageUrl} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-all duration-200" />
                         </div>
                       ))}
                     </div>
