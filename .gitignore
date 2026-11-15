@@ -12,3 +12,8 @@ data/*.db-shm
 uploads/
 graphify-out/
 data/backups/
+
+# Playwright
+
+/test-results/
+/playwright-report/

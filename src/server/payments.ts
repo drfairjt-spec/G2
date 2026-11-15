@@ -45,7 +45,10 @@ export function gatewayConfig(): { enabled: boolean; sandbox: boolean; merchantI
     enabled,
     sandbox,
     merchantId: merchant || SANDBOX_MERCHANT,
-    host: sandbox ? 'https://sandbox.zarinpal.com' : 'https://payment.zarinpal.com',
+    // ZARINPAL_TEST_HOST points development at a local fake gateway (browser
+    // tests in e2e/); it is ignored in production.
+    host: (process.env.NODE_ENV !== 'production' && process.env.ZARINPAL_TEST_HOST)
+      || (sandbox ? 'https://sandbox.zarinpal.com' : 'https://payment.zarinpal.com'),
   };
 }
 
