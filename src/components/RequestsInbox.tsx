@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import ShamsiCalendar, { currentShamsiMonth } from "./ui/ShamsiCalendar";
 import { User, HiringOffer, ClientRequest, LeaveRequest, JobApplication, StaffContract, CancellationDetails, DiscountedSlot, ColleagueMessage, MessageReply } from "../types";
-import { Inbox, ArrowUpRight, ArrowDownLeft, Check, X, Clock, HelpCircle, Phone, Calendar, UserCheck, DollarSign, ChevronRight, ChevronLeft, CalendarDays, FileText, CalendarRange, Mail, Send, Eye, Lock } from "lucide-react";
+import { Inbox, ArrowUpRight, ArrowDownLeft, Check, X, Clock, HelpCircle, Phone, Calendar, UserCheck, DollarSign, ChevronRight, ChevronLeft, CalendarDays, FileText, CalendarRange, Mail, Send, Eye } from "lucide-react";
 import { toPersianDigits, PERSIAN_MONTHS, jalaliToGregorian, isShamsiWeekend, formatToman, getCurrentJalaliDateString, toEnglishDigits } from "../utils/shamsi";
 import CancelReservationModal from "./CancelReservationModal";
 import { apiFetch, serverAction } from "../utils/api";
@@ -647,11 +647,9 @@ export default function RequestsInbox({
               { id: "leaves", label: "مرخصی", icon: CalendarRange, n: leaveRequests.length },
               {
                 id: "colleague_messages",
-                label: currentUser?.email === "fair.blizz@gmail.com" ? "پایش مکاتبات" : "مکاتبات",
+                label: "مکاتبات",
                 icon: Mail,
-                n: currentUser?.email === "fair.blizz@gmail.com"
-                  ? colleagueMessages.length
-                  : colleagueMessages.filter(m => m.senderId === currentUser.id || m.receiverId === currentUser.id).length,
+                n: colleagueMessages.filter(m => m.senderId === currentUser.id || m.receiverId === currentUser.id).length,
               },
             ] as const).map(t => (
               <button
@@ -1007,43 +1005,20 @@ export default function RequestsInbox({
                   <div className="space-y-1 text-right">
                     <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
                       <Mail className="text-primary w-4.5 h-4.5" />
-                      {currentUser?.email === "fair.blizz@gmail.com"
-                        ? "سامانه ممیزی و پایش مکاتبات بین‌سالنی (سوپر ادمین)"
-                        : "سامانه مکاتبات امن بین‌سالنی (ایمیل داخلی)"}
+                      {"سامانه مکاتبات امن بین‌سالنی (ایمیل داخلی)"}
                     </h3>
                     <p className="text-xs text-slate-500">
-                      {currentUser?.email === "fair.blizz@gmail.com"
-                        ? "به عنوان سوپر ادمین ارشد لجندین، شما دسترسی نامحدود به پایش، ممیزی و ثبت رسمی لاگ‌های مکاتبات سالن‌ها دارید."
-                        : "مجرای تبادل نظر، درخواست پرسنل کمکی، تهاتر ابزار زیبایی و تعاملات همکارانه میان سالن‌های لجندین."}
+                      {"مجرای تبادل نظر، درخواست پرسنل کمکی، تهاتر ابزار زیبایی و تعاملات همکارانه میان سالن‌های لجندین."}
                     </p>
                   </div>
 
-                  {currentUser?.email === "fair.blizz@gmail.com" && (
-                    <button
-                      onClick={() => {
-                        const formattedLog = colleagueMessages.map((m, index) => (
-                          `[Audit ID: ${m.id}] Sender: ${m.senderName} (${m.senderSalonName}) -> Receiver: ${m.receiverName} (${m.receiverSalonName}) | Subject: "${m.subject}" | Body: "${m.body}" | Date: ${m.createdAt}\n` +
-                          (m.replies.length > 0 ? m.replies.map((r, ri) => `   └ Reply [${ri+1}]: ${r.senderName} (${r.senderSalonName}): "${r.body}" at ${r.createdAt}\n`).join("") : "   └ No replies\n")
-                        )).join("\n");
-                        console.log("========== SALON MESSAGES AUDIT LOG DUMP ==========");
-                        console.log(formattedLog);
-                        console.log("==================================================");
-                        toast("تمامی پیام‌های بین‌سالنی جهت ممیزی حاکمیتی در کنسول توسعه با موفقیت لاگ (Log) شدند! ممیزی رسمی آرشیو گردید. 📁🔍");
-                      }}
-                      className="px-4 py-2.5 bg-slate-950 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition-all shadow-md flex items-center gap-2 shrink-0 cursor-pointer"
-                    >
-                      <Lock className="w-4 h-4 text-emerald-400" />
-                      ثبت رسمی و لاگ جامع ممیزی
-                    </button>
-                  )}
+                  
                 </div>
 
                 {/* Show messages list */}
                 {(() => {
-                  const isSuperAdmin = currentUser?.email === "fair.blizz@gmail.com";
-                  const visibleMessages = isSuperAdmin
-                    ? colleagueMessages
-                    : colleagueMessages.filter(
+                  // The server only returns messages this manager sent or received.
+                  const visibleMessages = colleagueMessages.filter(
                         (m) => m.senderId === currentUser.id || m.receiverId === currentUser.id
                       );
 
@@ -1105,11 +1080,6 @@ export default function RequestsInbox({
                                   {!isMsgRead && (
                                     <span className="bg-red-500 text-white text-caption font-bold px-1.5 py-0.5 rounded-md">
                                       پیام جدید
-                                    </span>
-                                  )}
-                                  {isSuperAdmin && (
-                                    <span className="bg-primary-soft text-primary-hover text-caption font-bold px-1.5 py-0.5 rounded-md border border-primary-soft">
-                                      آرشیو سوپر ادمین
                                     </span>
                                   )}
                                 </div>
