@@ -103,7 +103,7 @@ function isActive(item: NavItem, activeTab: TabId, ownProfileActive: boolean) {
 function CountBadge({ n, className = "" }: { n: number; className?: string }) {
   if (n <= 0) return null;
   return (
-    <span className={`min-w-5 h-5 px-1 rounded-full bg-rose-500 text-white text-caption font-bold flex items-center justify-center leading-none ${className}`}>
+    <span className={`min-w-5 h-5 px-1 rounded-full bg-red-500 text-white text-caption font-bold flex items-center justify-center leading-none ${className}`}>
       {toPersianDigits(n > 99 ? "99+" : n)}
     </span>
   );

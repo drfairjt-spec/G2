@@ -6,13 +6,14 @@ import { SalonDiscoveryView } from "./components/SalonDiscoveryView";
 import { ScreenSkeleton } from "./components/ui/primitives";
 import { apiFetch, enqueue, safeSetItem, useServerSync, serverAction, SERVER_CHANGED_EVENT, SYNC_ERROR_EVENT } from "./utils/api";
 import { 
-  X, Sparkles, Users, Award, MessageSquare, Search, Inbox, UserCircle, 
+  X, Sparkles, Award, MessageSquare, Search, Inbox, UserCircle, 
   Briefcase, Star, Settings, RefreshCw, Bell, LogOut, MapPin, Check, LogIn,
   AlertTriangle, Percent, DollarSign, HeartHandshake
 } from "lucide-react";
 import { toPersianDigits, formatToman } from "./utils/shamsi";
 import { calculateEmployeeBalance } from "./utils/employeeBalance";
 import { FeedbackHost, toast, confirmDialog } from "./components/ui/feedback";
+import { VipCheckoutButton } from "./components/ui/VipCheckoutButton";
 import { DesktopNav, BottomNav, defaultTabFor, type TabId } from "./components/AppNav";
 import { AccountMenu } from "./components/AccountMenu";
 
@@ -281,6 +282,23 @@ export default function App() {
     return () => window.removeEventListener(SERVER_CHANGED_EVENT, onChanged);
   }, []);
 
+  // Back from the Zarinpal gateway: /?payment=success|failed#/profile/<id>.
+  // VIP itself was set by the server; this only tells the user and cleans the URL.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const result = params.get("payment");
+    if (!result) return;
+    toast(
+      result === "success"
+        ? "پرداخت تأیید شد و اشتراک VIP شما فعال است. ✨"
+        : "پرداخت انجام نشد یا تأیید نشد. اگر مبلغی کم شده، ظرف ۷۲ ساعت به حساب شما برمی‌گردد.",
+      result === "success" ? "success" : "error",
+    );
+    params.delete("payment");
+    const query = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
+  }, []);
+
   // LOAD DATA FROM THE SERVER (re-runs on login/logout because the ledger is
   // scoped to the signed-in salon, and after server actions).
   const currentUserId = currentUser?.id ?? null;
@@ -511,11 +529,14 @@ export default function App() {
             className="flex items-center gap-3 cursor-pointer hover:opacity-90 active:scale-[0.98] transition-all"
             title="بازگشت به صفحه اصلی"
           >
-            <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shadow-md">
-              <Users className="w-5 h-5 text-white" />
-            </div>
+            {/* Brand mark: same glyph as public/favicon.svg */}
+            <svg viewBox="0 0 64 64" className="w-10 h-10 shrink-0" aria-hidden="true">
+              <rect width="64" height="64" rx="16" fill="var(--color-primary)" />
+              <path d="M22 16v26a6 6 0 0 0 6 6h16" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+              <circle cx="42" cy="22" r="5" fill="#fde68a" />
+            </svg>
             <div>
-              <h1 className="text-sm font-black text-slate-900 tracking-tight">لجندین</h1>
+              <span className="block text-lg leading-tight font-black text-slate-900 tracking-tight">لجندین</span>
               <p className="text-caption text-slate-500 font-medium hidden sm:block mt-0.5">
                 {currentUser?.role === "manager"
                   ? "مدیریت نوبت‌ها، پرسنل و مالی سالن"
@@ -549,7 +570,7 @@ export default function App() {
                   setAuthActionWarning(null);
                   setIsAuthModalOpen(true);
                 }}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-md transition-all cursor-pointer active:scale-95"
+                className="flex items-center gap-1.5 min-h-11 px-4 rounded-xl border border-primary text-primary hover:bg-primary-soft text-xs font-bold transition-colors cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
                 <span>ورود / عضویت</span>
@@ -582,7 +603,7 @@ export default function App() {
       {syncError && (
         <div
           role="alert"
-          className="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[calc(100%-2rem)] max-w-lg bg-rose-600 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg flex items-start justify-between gap-3"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[calc(100%-2rem)] max-w-lg bg-red-600 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg flex items-start justify-between gap-3"
         >
           <span className="leading-relaxed">{syncError}</span>
           <button
@@ -602,25 +623,20 @@ export default function App() {
           
           {/* SIDEBAR: Personal Card info (Desktop Only) */}
           {showSidebar && (
-          <aside className="lg:col-span-1 space-y-5 text-right hidden lg:block">
+          <aside className="lg:col-span-1 space-y-5 pt-2 text-right hidden lg:block">
             
             {isGuest ? (
-              <div className="bg-gradient-to-br from-white to-slate-50 border border-slate-200/80 rounded-2xl p-5 shadow-xs text-center space-y-4">
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mx-auto text-primary">
-                  <Sparkles className="w-6 h-6 animate-pulse" />
-                </div>
-                <div className="space-y-1">
-                  <h3 className="text-xs font-bold text-slate-800">خوش آمدید به لجندین</h3>
-                  <p className="text-caption text-primary font-bold leading-normal">رزرو آنلاین سالن و آرتیست زیبایی</p>
-                </div>
-                <p className="text-xs text-slate-500 leading-relaxed">برای رزرو نوبت و پیگیری آن وارد شوید یا حساب بسازید.</p>
+              <section className="space-y-2 pb-5 border-b border-slate-200">
+                <h2 className="text-sm font-bold text-slate-900">خوش آمدید به لجندین</h2>
+                <p className="text-xs text-slate-500">برای رزرو نوبت و پیگیری آن وارد شوید یا حساب بسازید.</p>
                 <button
+                  type="button"
                   onClick={() => setIsAuthModalOpen(true)}
-                  className="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-md transition-all cursor-pointer active:scale-95"
+                  className="w-full min-h-11 rounded-xl border border-primary text-primary hover:bg-primary-soft text-xs font-bold transition-colors cursor-pointer"
                 >
-                  ورود / عضویت سریع
+                  ورود / عضویت
                 </button>
-              </div>
+              </section>
             ) : (
               /* Short Profile Widget */
               <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-xs">
@@ -686,7 +702,7 @@ export default function App() {
                           </div>
                           <div className="flex justify-between items-center text-caption font-bold">
                             <span className="text-slate-400">مانده معین من:</span>
-                            <span className={artistBalance.netBalance > 0 ? "text-emerald-600 font-black" : artistBalance.netBalance < 0 ? "text-rose-500 font-black" : "text-slate-500 font-black"}>
+                            <span className={artistBalance.netBalance > 0 ? "text-emerald-600 font-black" : artistBalance.netBalance < 0 ? "text-red-500 font-black" : "text-slate-500 font-black"}>
                               {artistBalance.netBalance > 0 
                                 ? `بستانکار: ${formatToman(artistBalance.netBalance)}` 
                                 : artistBalance.netBalance < 0 
@@ -717,46 +733,41 @@ export default function App() {
               </div>
             )}
 
-            {/* AI Assistant Promo Sidebar Card */}
-            <div className="bg-gradient-to-br from-emerald-500/5 via-white to-slate-50/50 border border-primary/20 rounded-2xl p-4.5 shadow-xs text-right space-y-3">
-              <div className="flex items-center gap-2">
-                <span className="p-1.5 bg-primary/10 rounded-lg text-primary">
-                  <Sparkles className="w-4 h-4 animate-pulse" />
-                </span>
-                <span className="text-xs font-bold text-primary-hover">دستیار هوشمند لجندین</span>
-              </div>
-              <p className="text-caption text-slate-500 leading-relaxed font-semibold">
-                {currentUser?.role === "manager" 
-                  ? "تحلیل خودکار نوبت‌ها، لود کاری آرتیست‌ها و برآورد زنده سود مالی کل سالن!"
-                  : "به دنبال مدل خاص ناخن زیر ۲ میلیون تومان هستید؟ بهترین آرتیست‌ها و ترندها را بیابید!"}
+            {/* AI assistant: a text link, not another solid button competing with search */}
+            <section className="space-y-1.5 pb-5 border-b border-slate-200">
+              <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
+                <Sparkles className="w-4 h-4 text-primary" aria-hidden />
+                دستیار هوشمند
+              </h2>
+              <p className="text-xs text-slate-500">
+                {currentUser?.role === "manager"
+                  ? "تحلیل نوبت‌ها، بار کاری آرتیست‌ها و برآورد سود سالن."
+                  : "مدل ناخن یا رنگ موی دلخواهتان را بگویید تا آرتیست مناسب را پیدا کند."}
               </p>
               <button
+                type="button"
                 onClick={() => setActiveTab("assistant")}
-                className="w-full py-2 bg-primary hover:bg-primary-hover text-white text-caption font-bold rounded-lg transition-all active:scale-95 cursor-pointer shadow-3xs"
+                className="inline-flex items-center min-h-11 text-xs font-bold text-primary hover:text-primary-hover cursor-pointer"
               >
-                شروع گفتگو با مشاور AI ⚡
+                شروع گفتگو ←
               </button>
-            </div>
+            </section>
 
-            {/* Quick Community Stats Widget */}
-            <div className="bg-white border border-slate-200/80 rounded-2xl p-4.5 shadow-xs space-y-3.5">
-              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">لجندین در یک نگاه</h4>
-              
-              <div className="space-y-2.5 text-xs text-slate-600 font-bold">
-                <div className="flex justify-between">
-                  <span>آرتیست‌های عضو:</span>
-                  <span className="text-slate-900">{toPersianDigits((allUsers || []).filter(u => u.role === "artist").length)} نفر</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>مدیران سالن‌ها:</span>
-                  <span className="text-slate-900">{toPersianDigits((allUsers || []).filter(u => u.role === "manager").length)} نفر</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>کل پست‌های انجمن زیبایی:</span>
-                  <span className="text-slate-900">{toPersianDigits((posts || []).length)} پست</span>
-                </div>
-              </div>
-            </div>
+            <section className="space-y-3">
+              <h2 className="text-sm font-bold text-slate-900">لجندین در یک نگاه</h2>
+              <dl className="space-y-2 text-xs">
+                {[
+                  ["آرتیست‌های عضو", `${toPersianDigits((allUsers || []).filter(u => u.role === "artist").length)} نفر`],
+                  ["سالن‌ها", `${toPersianDigits((allUsers || []).filter(u => u.role === "manager").length)} سالن`],
+                  ["پست‌های انجمن", `${toPersianDigits((posts || []).length)} پست`],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex justify-between">
+                    <dt className="text-slate-500">{k}</dt>
+                    <dd className="font-bold text-slate-900">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
           </aside>
           )}
 
@@ -828,18 +839,7 @@ export default function App() {
                     </p>
                   </div>
                   <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-                    <button
-                      onClick={() => {
-                        if (currentUser) {
-                          handleUpdateCurrentUser({ ...currentUser, isVip: true });
-                          toast("تبریک! حساب شما به سطح VIP ارتقا یافت و دسترسی به بخش استخدام فعال شد! ✨");
-                        }
-                      }}
-                      className="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-bold px-6 py-3 rounded-xl text-xs shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
-                    >
-                      <Sparkles className="w-4 h-4" />
-                      خرید اشتراک ماهانه VIP و فعال‌سازی
-                    </button>
+                    <VipCheckoutButton label="خرید اشتراک ماهانه VIP" />
                     <button
                       onClick={() => setActiveTab("leaderboard")}
                       className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-3 rounded-xl text-xs transition-all cursor-pointer"
@@ -874,7 +874,7 @@ export default function App() {
               currentUser?.role === "client" && !currentUser?.isVip ? (
                 <div className="bg-gradient-to-br from-slate-900 via-slate-950 to-[#0f172a] border border-amber-500/30 rounded-3xl p-10 text-center max-w-xl mx-auto my-8 space-y-6 shadow-xl animate-fade-in text-white">
                   <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-400 text-slate-950 flex items-center justify-center mx-auto shadow-lg">
-                    <Sparkles className="w-8 h-8 animate-pulse" />
+                    <Sparkles className="w-8 h-8" />
                   </div>
                   <div className="space-y-2">
                     <span className="bg-amber-400/10 text-amber-300 border border-amber-400/30 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
@@ -885,18 +885,7 @@ export default function App() {
                       دسترسی به مشاور هوشمند AI برای مشتریان عادی قفل شده و مختص اعضای VIP و مدیران/آرتیست‌ها است. برای دریافت تحلیل چهره، پیشنهاد استایل مو و مشاوره تخصصی زیبایی، حساب خود را ارتقا دهید.
                     </p>
                   </div>
-                  <button
-                    onClick={() => {
-                      if (currentUser) {
-                        handleUpdateCurrentUser({ ...currentUser, isVip: true });
-                        toast("تبریک! حساب کاربری شما به سطح VIP ارتقا یافت و دسترسی به مشاور هوشمند AI بلافاصله باز شد! ✨");
-                      }
-                    }}
-                    className="w-full sm:w-auto bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-bold px-8 py-3.5 rounded-xl text-xs shadow-lg shadow-amber-500/20 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2 mx-auto"
-                  >
-                    <Sparkles className="w-4 h-4 text-slate-950" />
-                    خرید اشتراک ماهانه VIP (ارتقای فوری)
-                  </button>
+                  <VipCheckoutButton label="خرید اشتراک ماهانه VIP" className="w-full sm:w-auto" />
                 </div>
               ) : (
                 <AIAssistant

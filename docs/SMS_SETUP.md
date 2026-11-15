@@ -1,9 +1,7 @@
 # اتصال سرور پیامک — چک‌لیست (Connecting the SMS service)
 
-> **وضعیت فعلی:** هنوز هیچ سرویس پیامکی متصل نیست. ورود با کد یک‌بارمصرف (OTP) کامل پیاده شده، اما فعلاً در **حالت آزمایشی** کار می‌کند.
-> **Status:** no SMS provider is connected yet. OTP login is fully built and currently runs in **dev mode**.
->
-> Search the code for `TODO(SMS)` to find every place to touch.
+> **وضعیت فعلی:** آداپتر **کاوه‌نگار** پیاده شده است (`src/server/sms.ts`). تا وقتی `SMS_PROVIDER` خالی است، ورود در **حالت آزمایشی** کار می‌کند.
+> **Status:** the **Kavenegar** adapter is built (`KavenegarSmsProvider`). Login stays in **dev mode** until `SMS_PROVIDER=kavenegar` and a key are set.
 
 ## حالت آزمایشی فعلی چطور کار می‌کند (How dev mode works today)
 
@@ -15,35 +13,27 @@
 
   در این صورت کد ثابت دیگر کار نمی‌کند، دکمه‌های دمو مخفی می‌شوند و کدها تصادفی و ۵ رقمی هستند.
 
-## مراحل اتصال (Steps)
+## مراحل اتصال کاوه‌نگار (Kavenegar steps)
 
-1. **ثبت‌نام در سرویس پیامک** (مثلاً کاوه‌نگار یا SMS.ir) و دریافت کلید API.
-   - برای کد ورود معمولاً باید یک **قالب تأیید (Verify / OTP template)** در پنل سرویس ثبت کنید. پیام فعلی:
-     `کد ورود شما به لجندین: {code}`
-2. **نوشتن آداپتر** در `src/server/sms.ts`: یک کلاس که رابط `SmsProvider` را پیاده کند. نمونه:
-   ```ts
-   class KavenegarSmsProvider implements SmsProvider {
-     readonly name = 'kavenegar';
-     constructor(private apiKey: string) {}
-     async send(phone: string, text: string) {
-       // POST to the provider's REST API with this.apiKey; throw on non-2xx
-     }
-   }
-   ```
-   سپس در `getSmsProvider()` یک `case 'kavenegar'` اضافه کنید (کنار `TODO(SMS)`).
-   - اگر سرویس، کد را جدا از متن می‌گیرد (Verify API)، کد را در `requestOtp` در فایل `src/server/auth.ts` به آداپتر پاس بدهید.
-3. **دامنه سرویس را در فهرست مجاز شبکه سرور قرار دهید**، اگر محیط اجرا محدودیت شبکه دارد.
+1. در [kavenegar.com](https://kavenegar.com) ثبت‌نام کنید و **کلید API** را از پنل بردارید.
+2. در پنل، یک **قالب تأیید (Verify template)** بسازید، مثلاً با نام `legendin-otp` و متن:
+   `کد ورود شما به لجندین: %token`
+   پیام‌های قالب تأیید سریع‌تر می‌رسند و روی خطوط تبلیغاتی مسدود نمی‌شوند. بدون قالب، کد با پیامک عادی و از خط `KAVENEGAR_SENDER` ارسال می‌شود.
+3. اگر محیط اجرا محدودیت شبکه دارد، `api.kavenegar.com` را در فهرست مجاز قرار دهید.
 4. **متغیرهای محیطی سرور** را در `.env` تنظیم کنید (هرگز داخل کد یا git قرار ندهید):
    ```
    SMS_PROVIDER=kavenegar
-   SMS_API_KEY=...            # کلید API سرویس پیامک
-   AUTH_SECRET=...            # یک رشته تصادفی طولانی؛ کدهای در حال انتظار با ری‌استارت سرور باطل نمی‌شوند
+   SMS_API_KEY=...                 # کلید API کاوه‌نگار
+   KAVENEGAR_OTP_TEMPLATE=legendin-otp
+   KAVENEGAR_SENDER=...            # شماره خط ارسال برای کمپین‌های CRM (اختیاری)
+   AUTH_SECRET=...                 # رشته تصادفی طولانی
    NODE_ENV=production
-   TRUST_PROXY_HOPS=1         # پشت Cloud Run/nginx: 1 — اگر سرور مستقیم در دسترس است: 0
+   TRUST_PROXY_HOPS=1              # پشت Cloud Run/nginx: 1 — مستقیم: 0
    ```
-   اگر `SMS_PROVIDER` مقداری داشته باشد که آداپتری برایش وجود ندارد، سرور عمداً **خطا می‌دهد** تا بی‌صدا به حالت آزمایشی برنگردد.
+   اگر `SMS_PROVIDER` مقدار ناشناخته‌ای داشته باشد یا کلید خالی باشد، سرور عمداً **خطا می‌دهد** تا بی‌صدا به حالت آزمایشی برنگردد.
+   برای سرویس دیگر (مثلاً SMS.ir)، کلاسی مثل `KavenegarSmsProvider` بنویسید و در `getSmsProvider()` یک `case` اضافه کنید.
 5. **تست**:
-   - `npm test` (تست‌های OTP با یک آداپتر شبیه‌سازی‌شده اجرا می‌شوند).
+   - `npm test` (تست‌های OTP و آداپتر کاوه‌نگار با `fetch` شبیه‌سازی‌شده اجرا می‌شوند: `src/server/sms.test.ts`).
    - با شماره واقعی خودتان وارد شوید و بررسی کنید پیامک برسد.
    - بررسی کنید که دکمه‌های دمو دیگر نمایش داده نمی‌شوند و کد `12345` رد می‌شود.
 6. **کمپین‌های CRM** هم از همین آداپتر استفاده می‌کنند؛ بعد از اتصال، پیام کمپین‌ها واقعاً ارسال می‌شوند. قبل از ارسال انبوه، قوانین ارسال پیامک تبلیغاتی را بررسی کنید و لینک لغو عضویت (opt-out) اضافه کنید. فقط مشتریانی که رضایت داده‌اند پیام می‌گیرند.

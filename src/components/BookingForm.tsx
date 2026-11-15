@@ -145,7 +145,7 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
             }}
           />
           {shown("date") ? (
-            <p role="alert" className="text-xs text-rose-600 font-medium">{shown("date")}</p>
+            <p role="alert" className="text-xs text-red-600 font-medium">{shown("date")}</p>
           ) : dayNote ? (
             <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5">{dayNote}</p>
           ) : null}
@@ -224,7 +224,7 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
                 );
               })}
             </div>
-            {shown("time") && <p role="alert" className="text-xs text-rose-600 font-medium">{shown("time")}</p>}
+            {shown("time") && <p role="alert" className="text-xs text-red-600 font-medium">{shown("time")}</p>}
           </fieldset>
 
           <Field label="۴. توضیحات (اختیاری)">

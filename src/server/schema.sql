@@ -298,3 +298,19 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE INDEX IF NOT EXISTS idx_otp_phone ON otp_codes(phone, created_at);
 CREATE INDEX IF NOT EXISTS idx_otp_ip ON otp_codes(ip, created_at);
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+
+-- VIP subscription payments (Zarinpal). The server grants VIP only after
+-- verifying the payment with the gateway; the client never sets isVip.
+CREATE TABLE IF NOT EXISTS payments (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  product TEXT NOT NULL,
+  amount_rial INTEGER NOT NULL,
+  authority TEXT UNIQUE,
+  status TEXT NOT NULL DEFAULT 'pending',
+  ref_id TEXT,
+  sandbox INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL,
+  verified_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_payments_user ON payments(user_id);

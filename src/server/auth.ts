@@ -108,7 +108,9 @@ export async function requestOtp(rawPhone: unknown, ip: string, now = Date.now()
   db.prepare('INSERT INTO otp_codes (id, phone, code_hash, expires_at, ip, created_at) VALUES (?, ?, ?, ?, ?, ?)')
     .run(randomUUID(), phone, otpHash(phone, code), now + OTP_TTL_MS, ip, now);
 
-  await getSmsProvider().send(phone, `کد ورود شما به لجندین: ${code}\nاین کد را در اختیار دیگران قرار ندهید.`);
+  const sms = getSmsProvider();
+  const text = `کد ورود شما به لجندین: ${code}\nاین کد را در اختیار دیگران قرار ندهید.`;
+  await (sms.sendOtp ? sms.sendOtp(phone, code, text) : sms.send(phone, text));
 
   const isRegistered = Boolean(db.prepare('SELECT 1 FROM users WHERE phone = ?').get(phone));
   return {

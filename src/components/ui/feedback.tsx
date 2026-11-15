@@ -86,8 +86,8 @@ function closeConfirm(value: any) {
 
 const KIND_STYLE: Record<ToastKind, { box: string; icon: React.ReactNode }> = {
   success: { box: "bg-white border-emerald-200 text-slate-800", icon: <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" aria-hidden /> },
-  error: { box: "bg-white border-rose-200 text-slate-800", icon: <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" aria-hidden /> },
-  info: { box: "bg-white border-sky-200 text-slate-800", icon: <Info className="w-5 h-5 text-primary shrink-0" aria-hidden /> },
+  error: { box: "bg-white border-red-200 text-slate-800", icon: <AlertCircle className="w-5 h-5 text-red-600 shrink-0" aria-hidden /> },
+  info: { box: "bg-white border-primary/25 text-slate-800", icon: <Info className="w-5 h-5 text-primary shrink-0" aria-hidden /> },
 };
 
 function ConfirmView({ p }: { p: PendingConfirm }) {
@@ -117,7 +117,7 @@ function ConfirmView({ p }: { p: PendingConfirm }) {
         className="bg-white w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl shadow-xl p-5 space-y-4 text-right animate-toast-in pb-safe outline-none"
       >
         <div className="flex items-start gap-3">
-          <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${p.danger ? "bg-rose-50 text-rose-600" : "bg-primary-soft text-primary"}`}>
+          <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${p.danger ? "bg-red-50 text-red-600" : "bg-primary-soft text-primary"}`}>
             {p.danger ? <AlertTriangle className="w-5 h-5" aria-hidden /> : <Info className="w-5 h-5" aria-hidden />}
           </span>
           <div className="space-y-1 pt-1.5 min-w-0">
@@ -144,7 +144,7 @@ function ConfirmView({ p }: { p: PendingConfirm }) {
             ref={confirmRef}
             {...(p.input ? {} : { "data-autofocus": true })}
             type="submit"
-            className={`flex-1 h-11 rounded-xl text-sm font-bold text-white transition-colors ${p.danger ? "bg-rose-600 hover:bg-rose-700" : "bg-primary hover:bg-primary-hover"}`}
+            className={`flex-1 h-11 rounded-xl text-sm font-bold text-white transition-colors ${p.danger ? "bg-red-600 hover:bg-red-700" : "bg-primary hover:bg-primary-hover"}`}
           >
             {p.confirmLabel || "تایید"}
           </button>

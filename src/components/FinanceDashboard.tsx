@@ -282,37 +282,37 @@ export default function FinanceDashboard({
 
         {/* Total Cost */}
         <div className="bg-white border border-slate-100 rounded-3xl p-5 shadow-xs relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-16 h-16 bg-rose-500/5 rounded-full -mr-4 -mt-4" />
+          <div className="absolute top-0 right-0 w-16 h-16 bg-red-500/5 rounded-full -mr-4 -mt-4" />
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-slate-400">مجموع هزینه بازه</span>
-            <div className="w-7 h-7 rounded-lg bg-rose-50 flex items-center justify-center text-rose-600">
+            <div className="w-7 h-7 rounded-lg bg-red-50 flex items-center justify-center text-red-600">
               <TrendingDown className="w-4 h-4" />
             </div>
           </div>
           <p className="text-sm font-black text-slate-800 mb-1">{formatToman(stats.totalCost)}</p>
-          <span className="text-caption text-rose-600 font-bold">حقوق، اجاره، قبوض و ملزومات</span>
+          <span className="text-caption text-red-600 font-bold">حقوق، اجاره، قبوض و ملزومات</span>
         </div>
 
         {/* Net Balance / Profit */}
         <div className={`bg-white border rounded-3xl p-5 shadow-xs relative overflow-hidden ${
-          stats.netProfit >= 0 ? "border-emerald-100" : "border-rose-100"
+          stats.netProfit >= 0 ? "border-emerald-100" : "border-red-100"
         }`}>
           <div className={`absolute top-0 right-0 w-16 h-16 rounded-full -mr-4 -mt-4 ${
-            stats.netProfit >= 0 ? "bg-emerald-500/5" : "bg-rose-500/5"
+            stats.netProfit >= 0 ? "bg-emerald-500/5" : "bg-red-500/5"
           }`} />
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-slate-400">سود خالص سالن</span>
             <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-              stats.netProfit >= 0 ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"
+              stats.netProfit >= 0 ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600"
             }`}>
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
           <p className={`text-sm font-black mb-1 ${
-            stats.netProfit >= 0 ? "text-emerald-600" : "text-rose-600"
+            stats.netProfit >= 0 ? "text-emerald-600" : "text-red-600"
           }`}>{formatToman(stats.netProfit)}</p>
           <span className={`text-caption font-bold ${
-            stats.netProfit >= 0 ? "text-emerald-600" : "text-rose-500"
+            stats.netProfit >= 0 ? "text-emerald-600" : "text-red-500"
           }`}>
             {stats.netProfit >= 0 ? "موازنه مثبت مالی" : "موازنه منفی مالی"}
           </span>
@@ -415,7 +415,7 @@ export default function FinanceDashboard({
         <div className="lg:col-span-4 bg-white border border-slate-100 rounded-3xl p-5 shadow-xs flex flex-col justify-between space-y-4">
           <div>
             <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5 mb-1">
-              <TrendingDown className="w-4 h-4 text-rose-500" /> تفکیک هزینه‌ها بر اساس دسته
+              <TrendingDown className="w-4 h-4 text-red-500" /> تفکیک هزینه‌ها بر اساس دسته
             </h4>
             <p className="text-xs text-slate-400 font-bold">بیشترین سرفصل هزینه‌های سالن</p>
           </div>
@@ -551,7 +551,7 @@ export default function FinanceDashboard({
                     balanceColor = "text-emerald-700 bg-emerald-50 border-emerald-100/50";
                     balanceText = `بستانکار: ${formatToman(item.netBalance)}`;
                   } else if (item.netBalance < 0) {
-                    balanceColor = "text-rose-700 bg-rose-50 border-rose-100/50";
+                    balanceColor = "text-red-700 bg-red-50 border-red-100/50";
                     balanceText = `بدهکار: ${formatToman(Math.abs(item.netBalance))}`;
                   } else if (item.contractType === "نامشخص") {
                     balanceText = "نامشخص (فاقد قرارداد)";
@@ -580,7 +580,7 @@ export default function FinanceDashboard({
                             : item.contractType === "اجاره‌ای"
                             ? "bg-violet-50 text-violet-700 border border-violet-100"
                             : item.contractType === "حقوق ثابت"
-                            ? "bg-sky-50 text-sky-700 border border-sky-100"
+                            ? "bg-primary-soft text-primary-hover border border-primary-soft"
                             : "bg-slate-50 text-slate-400 border border-slate-100"
                         }`}>
                           {item.contractType}
@@ -690,7 +690,7 @@ export default function FinanceDashboard({
                     className={`p-3.5 border rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-2 transition-all ${
                       t.direction === "income" 
                         ? "bg-emerald-50/20 border-emerald-100/50" 
-                        : "bg-rose-50/20 border-rose-100/50"
+                        : "bg-red-50/20 border-red-100/50"
                     }`}
                   >
                     <div className="space-y-1.5">
@@ -698,7 +698,7 @@ export default function FinanceDashboard({
                         <span className={`inline-flex text-caption font-bold px-2 py-0.5 rounded-full ${
                           t.direction === "income" 
                             ? "bg-emerald-100 text-emerald-800" 
-                            : "bg-rose-100 text-rose-800"
+                            : "bg-red-100 text-red-800"
                         }`}>
                           {t.direction === "income" ? "درآمد برای سالن" : "پرداختی/هزینه"}
                         </span>
@@ -726,7 +726,7 @@ export default function FinanceDashboard({
 
                     <div className="text-left">
                       <span className={`text-xs font-bold ${
-                        t.direction === "income" ? "text-emerald-600" : "text-rose-600"
+                        t.direction === "income" ? "text-emerald-600" : "text-red-600"
                       }`}>
                         {t.direction === "income" ? "+" : "-"} {formatToman(t.amount)}
                       </span>
@@ -753,7 +753,7 @@ export default function FinanceDashboard({
                   balColor = "text-emerald-600 font-black";
                   text = `بستانکار (طلبکار از سالن): ${formatToman(bal.netBalance)}`;
                 } else if (bal.netBalance < 0) {
-                  balColor = "text-rose-600 font-black";
+                  balColor = "text-red-600 font-black";
                   text = `بدهکار (بدهکار به سالن): ${formatToman(Math.abs(bal.netBalance))}`;
                 }
                 return <span className={balColor}>{text}</span>;

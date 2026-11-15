@@ -30,7 +30,7 @@ const TAG_TRANSLATIONS: Record<string, string> = {
 };
 
 const TAG_COLORS: Record<string, string> = {
-  "تجربه": "bg-sky-50 text-sky-700 border-sky-100",
+  "تجربه": "bg-primary-soft text-primary-hover border-primary-soft",
   "استخدام": "bg-amber-50 text-amber-700 border-amber-100",
   "ترند": "bg-emerald-50 text-emerald-700 border-emerald-100",
   "آموزش": "bg-violet-50 text-violet-700 border-violet-100"
@@ -278,7 +278,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
         return { label: "آرتیست متخصص", color: "text-emerald-700 bg-emerald-50 border-emerald-100" };
       case "client":
       default:
-        return { label: "عضو جامعه", color: "text-sky-700 bg-sky-50 border-sky-100" };
+        return { label: "عضو جامعه", color: "text-primary-hover bg-primary-soft border-primary-soft" };
     }
   };
 
@@ -295,7 +295,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
       
       {/* Toast Notification */}
       {showToast && (
-        <div className="fixed bottom-6 left-6 right-6 md:left-auto md:w-96 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 animate-bounce">
+        <div className="fixed bottom-6 left-6 right-6 md:left-auto md:w-96 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 animate-toast-in">
           <Sparkles className="w-5 h-5 text-amber-400 shrink-0" />
           <p className="text-xs font-bold leading-relaxed">{showToast}</p>
         </div>
@@ -349,7 +349,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                       onChange={(e) => setNewPostText(e.target.value)}
                       placeholder={`${currentUser.name} عزیز، یک نمونه کار، فرصت شغلی یا تجربه جدید به اشتراک بگذارید...`}
                       rows={3}
-                      className="w-full text-xs sm:text-sm text-slate-800 placeholder-slate-400 bg-slate-50 border border-slate-200/80 rounded-xl p-3 sm:p-3.5 focus:outline-none focus:border-sky-300 focus:bg-white transition-all resize-none break-words"
+                      className="w-full text-xs sm:text-sm text-slate-800 placeholder-slate-400 bg-slate-50 border border-slate-200/80 rounded-xl p-3 sm:p-3.5 focus:outline-none focus:border-primary/40 focus:bg-white transition-all resize-none break-words"
                     />
 
                     {/* Attached Image Preview */}
@@ -505,7 +505,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                     {/* Like & Comments Summary Stats */}
                     <div className="flex items-center justify-between text-xs text-slate-400 font-bold border-y border-slate-50 py-2 px-1">
                       <span className="flex items-center gap-1">
-                        <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500/20" />
+                        <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500/20" />
                         {toPersianDigits(post.likesCount)} پسند
                       </span>
                       <span>
@@ -519,11 +519,11 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                         onClick={() => handleLikePost(post.id)}
                         className={`flex items-center gap-1.5 py-1 px-2.5 rounded-lg transition-all cursor-pointer ${
                           isLikedByMe 
-                            ? "text-rose-600 bg-rose-50" 
-                            : "hover:text-rose-600 hover:bg-slate-50"
+                            ? "text-red-600 bg-red-50" 
+                            : "hover:text-red-600 hover:bg-slate-50"
                         }`}
                       >
-                        <Heart className={`w-4 h-4 ${isLikedByMe ? "fill-rose-600" : ""}`} />
+                        <Heart className={`w-4 h-4 ${isLikedByMe ? "fill-red-600" : ""}`} />
                         {isLikedByMe ? "پسندیدم" : "پسندیدن"}
                       </button>
 
@@ -582,7 +582,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                                   {/* Comment like count & button */}
                                   <div className="flex items-center gap-3 mt-2 pt-2 border-t border-slate-50 justify-between">
                                     <span className="text-caption text-slate-400 font-bold flex items-center gap-0.5">
-                                      <Heart className="w-2.5 h-2.5 text-rose-500 fill-rose-500/20" />
+                                      <Heart className="w-2.5 h-2.5 text-red-500 fill-red-500/20" />
                                       {toPersianDigits(comment.likesCount)} پسند
                                     </span>
                                     
@@ -590,8 +590,8 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                                       onClick={() => handleLikeComment(post.id, comment.id)}
                                       className={`text-xs font-bold px-2 py-0.5 rounded-md transition-all cursor-pointer ${
                                         isCommentLikedByMe 
-                                          ? "text-rose-600 bg-rose-50" 
-                                          : "text-slate-400 hover:text-rose-600 hover:bg-slate-100"
+                                          ? "text-red-600 bg-red-50" 
+                                          : "text-slate-400 hover:text-red-600 hover:bg-slate-100"
                                       }`}
                                     >
                                       {isCommentLikedByMe ? "پسندیده شد" : "پسندیدن"}
@@ -618,7 +618,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                           value={commentInputs[post.id] || ""}
                           onChange={(e) => setCommentInputs({ ...commentInputs, [post.id]: e.target.value })}
                           placeholder="دیدگاه خود را بنویسید..."
-                          className="flex-1 bg-white border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-slate-700 outline-none focus:border-sky-300 transition-colors"
+                          className="flex-1 bg-white border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs text-slate-700 outline-none focus:border-primary/40 transition-colors"
                         />
                         <button
                           type="submit"
@@ -964,7 +964,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
           <div className="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-100 overflow-hidden text-right" dir="rtl">
             <div className="bg-gradient-to-l from-primary to-primary-hover p-4 text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Mail className="w-5 h-5 animate-pulse" />
+                <Mail className="w-5 h-5" />
                 <h3 className="text-sm font-black">ارسال پیام مستقیم بین‌سالنی (مکاتبه همکار)</h3>
               </div>
               <button

@@ -440,10 +440,10 @@ export default function StaffManagement({
       <div className="bg-gradient-to-l from-primary to-primary-hover rounded-2xl p-5 text-white shadow-md space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
           <div className="space-y-1">
-            <h2 className="text-base font-black flex items-center gap-2">
-              <Users className="w-5 h-5" />
-              مدیریت و مانیتورینگ پرسنل سالن
-            </h2>
+            <h1 className="text-xl font-black flex items-center gap-2">
+              <Users className="w-6 h-6" aria-hidden />
+              پرسنل سالن
+            </h1>
             <p className="text-xs text-white/80">
               تعریف پرسنل جدید، تخصیص خدمات، مانیتورینگ عملکرد، تسویه حساب‌های مالی و مدیریت مرخصی‌های فعالان سالن {currentUser.salonName || "خانه زیبایی لجند"}.
             </p>
@@ -481,44 +481,44 @@ export default function StaffManagement({
       </div>
 
       {/* Segmented Tab Selectors */}
-      <div className="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200/60 shadow-inner">
+      <div role="tablist" aria-label="بخش‌های پرسنل" className="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200/60 overflow-x-auto no-scrollbar gap-1">
         <button
           onClick={() => setActiveTab("directory")}
-          className={`flex-1 py-3 text-center text-xs font-bold transition-all rounded-xl flex items-center justify-center gap-2 cursor-pointer ${
+          className={`flex-1 shrink-0 whitespace-nowrap px-3 py-3 text-center text-xs font-bold transition-colors rounded-xl flex items-center justify-center gap-2 cursor-pointer ${
             activeTab === "directory"
               ? "bg-white text-slate-900 shadow-sm font-bold"
               : "text-slate-500 hover:text-slate-800"
           }`}
         >
           <Users className="w-4 h-4" />
-          <span>پرونده‌ها و مدیریت پرسنل فعال</span>
+          <span>پرسنل</span>
         </button>
         <button
           onClick={() => setActiveTab("auditing")}
-          className={`flex-1 py-3 text-center text-xs font-bold transition-all rounded-xl flex items-center justify-center gap-2 cursor-pointer relative ${
+          className={`flex-1 shrink-0 whitespace-nowrap px-3 py-3 text-center text-xs font-bold transition-colors rounded-xl flex items-center justify-center gap-2 cursor-pointer relative ${
             activeTab === "auditing"
               ? "bg-white text-slate-900 shadow-sm font-bold"
               : "text-slate-500 hover:text-slate-800"
           }`}
         >
           <Award className="w-4 h-4" />
-          <span>ممیزی مدارک و تایید صلاحیت آرتیست‌ها</span>
+          <span>مدارک</span>
           {pendingCertificatesCount > 0 && (
-            <span className="bg-amber-500 text-white text-caption font-bold px-1.5 py-0.5 rounded-md animate-pulse shrink-0">
+            <span className="bg-amber-500 text-white text-caption font-bold px-1.5 py-0.5 rounded-md shrink-0">
               {toPersianDigits(pendingCertificatesCount)} جدید
             </span>
           )}
         </button>
         <button
           onClick={() => setActiveTab("training")}
-          className={`flex-1 py-3 text-center text-xs font-bold transition-all rounded-xl flex items-center justify-center gap-2 cursor-pointer relative ${
+          className={`flex-1 shrink-0 whitespace-nowrap px-3 py-3 text-center text-xs font-bold transition-colors rounded-xl flex items-center justify-center gap-2 cursor-pointer relative ${
             activeTab === "training"
               ? "bg-white text-slate-900 shadow-sm font-bold"
               : "text-slate-500 hover:text-slate-800"
           }`}
         >
           <BookOpen className="w-4 h-4" />
-          <span>آکادمی و دوره‌های آموزشی سالن</span>
+          <span>دوره‌ها</span>
           {courses.filter(c => c.status === "active").length > 0 && (
             <span className="bg-primary text-white text-caption font-bold px-1.5 py-0.5 rounded-md shrink-0">
               {toPersianDigits(courses.filter(c => c.status === "active").length)} فعال
@@ -865,7 +865,7 @@ export default function StaffManagement({
                           <p className="text-caption text-slate-400 font-bold">تراز نهایی معین پرسنل:</p>
                           <p className={`text-sm font-black ${
                             balanceSummary.netBalance > 0 ? "text-emerald-600" : 
-                            balanceSummary.netBalance < 0 ? "text-rose-600" : "text-slate-600"
+                            balanceSummary.netBalance < 0 ? "text-red-600" : "text-slate-600"
                           }`}>
                             {balanceSummary.netBalance > 0 ? `${formatToman(balanceSummary.netBalance)} + طلبکار` :
                              balanceSummary.netBalance < 0 ? `${formatToman(Math.abs(balanceSummary.netBalance))} - بدهکار` : "تسویه کامل"}
@@ -966,7 +966,7 @@ export default function StaffManagement({
               </p>
             </div>
             <div className="flex items-center gap-2.5 bg-amber-50 border border-amber-200/50 p-3 rounded-xl shrink-0">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
               <span className="text-xs font-bold text-amber-800">
                 {toPersianDigits(pendingCertificatesCount)} مدرک در انتظار بررسی سالن
               </span>
@@ -999,7 +999,7 @@ export default function StaffManagement({
                           <div className="flex items-center gap-2">
                             <h4 className="text-xs font-bold text-slate-900">{artist.name}</h4>
                             {artist.isVerified ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-sky-50 text-sky-600 text-caption font-bold rounded-md border border-sky-200">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-primary-soft text-primary text-caption font-bold rounded-md border border-primary/25">
                                 <Check className="w-3 h-3 shrink-0" />
                                 تایید شده (Verified)
                               </span>
@@ -1052,7 +1052,7 @@ export default function StaffManagement({
                                 
                                 {/* Status badge */}
                                 {cert.status === "pending" && (
-                                  <span className="px-2 py-0.5 bg-amber-100 text-amber-800 text-caption font-bold rounded-md shrink-0 border border-amber-200/40 animate-pulse">
+                                  <span className="px-2 py-0.5 bg-amber-100 text-amber-800 text-caption font-bold rounded-md shrink-0 border border-amber-200/40">
                                     در انتظار بررسی
                                   </span>
                                 )}
@@ -1062,7 +1062,7 @@ export default function StaffManagement({
                                   </span>
                                 )}
                                 {cert.status === "rejected" && (
-                                  <span className="px-2 py-0.5 bg-rose-100 text-rose-800 text-caption font-bold rounded-md shrink-0 border border-rose-200/40">
+                                  <span className="px-2 py-0.5 bg-red-100 text-red-800 text-caption font-bold rounded-md shrink-0 border border-red-200/40">
                                     مردود شده
                                   </span>
                                 )}
@@ -1094,7 +1094,7 @@ export default function StaffManagement({
                                     <button
                                       type="button"
                                       onClick={() => handleUpdateCertificateStatus(artist.id, cert.id, "rejected")}
-                                      className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition-all flex items-center gap-1 cursor-pointer"
+                                      className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg transition-all flex items-center gap-1 cursor-pointer"
                                     >
                                       <X className="w-3.5 h-3.5" />
                                       عدم تایید
@@ -1192,19 +1192,19 @@ export default function StaffManagement({
               </div>
 
               {newCourseIsOnline && (
-                <div className="bg-sky-50/50 border border-sky-200 p-4 rounded-xl space-y-1.5 animate-slide-down">
-                  <label className="text-xs font-bold text-sky-800 flex items-center gap-1">
-                    <Video className="w-4 h-4 text-sky-600 animate-pulse" />
+                <div className="bg-primary-soft/50 border border-primary/25 p-4 rounded-xl space-y-1.5 animate-slide-down">
+                  <label className="text-xs font-bold text-primary-hover flex items-center gap-1">
+                    <Video className="w-4 h-4 text-primary" />
                     لینک اختصاصی ویدیوکنفرانس کلاس آنلاین (گوگل میت):
                   </label>
-                  <p className="text-caption text-sky-600/80 font-bold">این لینک در زمان شروع کلاس جهت هدایت و ورود آنلاین مدرس (Salon Teacher) و آرتیست‌ها استفاده خواهد شد.</p>
+                  <p className="text-caption text-primary/80 font-bold">این لینک در زمان شروع کلاس جهت هدایت و ورود آنلاین مدرس (Salon Teacher) و آرتیست‌ها استفاده خواهد شد.</p>
                   <input
                     type="url"
                     required={newCourseIsOnline}
                     placeholder="https://meet.google.com/abc-defg-hij"
                     value={newCourseMeetUrl}
                     onChange={(e) => setNewCourseMeetUrl(e.target.value)}
-                    className="w-full text-xs text-slate-800 bg-white border border-sky-200 rounded-xl p-3 focus:outline-none focus:border-primary transition-all"
+                    className="w-full text-xs text-slate-800 bg-white border border-primary/25 rounded-xl p-3 focus:outline-none focus:border-primary transition-all"
                   />
                 </div>
               )}
@@ -1236,7 +1236,7 @@ export default function StaffManagement({
                           onClick={() => toggleArtistForCourse(artist.id)}
                           className={`p-2.5 rounded-xl border text-right flex items-center gap-2 transition-all cursor-pointer ${
                             isSelected
-                              ? "bg-sky-50 border-sky-300 text-sky-900 shadow-xs"
+                              ? "bg-primary-soft border-primary/40 text-primary-hover shadow-xs"
                               : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
                           }`}
                         >

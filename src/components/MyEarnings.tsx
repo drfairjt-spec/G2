@@ -42,7 +42,7 @@ export default function MyEarnings({
     balanceBadge = "طلب شما از سالن (بستانکار)";
     balanceValueText = formatToman(balanceSummary.netBalance);
   } else if (balanceSummary.netBalance < 0) {
-    balanceBg = "bg-rose-50/70 border-rose-100 text-rose-800";
+    balanceBg = "bg-red-50/70 border-red-100 text-red-800";
     balanceBadge = "بدهی شما به سالن (بدهکار)";
     balanceValueText = formatToman(Math.abs(balanceSummary.netBalance));
   } else if (balanceSummary.contractType === "نامشخص") {
@@ -53,12 +53,12 @@ export default function MyEarnings({
     <div className="space-y-6 animate-fade-in" dir="rtl">
       
       {/* Title section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-slate-200/80 rounded-2xl p-5 shadow-3xs">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-2">
         <div>
-          <h2 className="text-sm font-black text-slate-900 flex items-center gap-2">
-            <DollarSign className="w-5 h-5 text-primary" />
-            حسابداری و تراز مالی من
-          </h2>
+          <h1 className="text-xl font-black text-slate-900 flex items-center gap-2">
+            <DollarSign className="w-6 h-6 text-primary" aria-hidden />
+            درآمد و تراز من
+          </h1>
           <p className="text-xs text-slate-400 font-bold mt-1.5 leading-relaxed">
             مشاهده زنده کارکرد خدمات، پرداختی‌های سالن، مانده تصفیه‌نشده و جزئیات قرارداد رسمی پرسنلی شما
           </p>
@@ -156,7 +156,7 @@ export default function MyEarnings({
                           </td>
                           <td className="p-3 text-slate-600 font-bold min-w-[150px]">{t.description || "—"}</td>
                           <td className="p-3 text-center whitespace-nowrap">
-                            <span className={`text-xs font-bold ${isIncome ? 'text-emerald-600' : 'text-rose-500'}`}>
+                            <span className={`text-xs font-bold ${isIncome ? 'text-emerald-600' : 'text-red-500'}`}>
                               {isIncome ? "درآمد برای شما" : "هزینه / پرداختی سالن"}
                             </span>
                           </td>
@@ -227,7 +227,7 @@ export default function MyEarnings({
                 {contract.guaranteeType && (
                   <div className="flex justify-between items-center bg-slate-50/50 p-2 rounded-xl border border-slate-100">
                     <span className="text-slate-400 text-xs font-bold">سند ضمانت پرسنلی:</span>
-                    <span className="text-sky-600 bg-sky-50 px-2 py-0.5 rounded-md text-caption font-bold">
+                    <span className="text-primary bg-primary-soft px-2 py-0.5 rounded-md text-caption font-bold">
                       {contract.guaranteeType}
                     </span>
                   </div>

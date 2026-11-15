@@ -41,6 +41,12 @@ const ExpiredNote = () => (
 );
 
 type BookingFilter = "all" | "pending" | "accepted" | "closed";
+
+/** Bookings that still need an answer come first; the rest keep their order. */
+function pendingFirst<T extends { status: string; preferredDate: string }>(list: T[]): T[] {
+  const needsAnswer = (r: T) => r.status === "pending" && !isExpired(r as any);
+  return [...list.filter(needsAnswer), ...list.filter(r => !needsAnswer(r))];
+}
 const FILTERS: { id: BookingFilter; label: string }[] = [
   { id: "all", label: "همه" },
   { id: "pending", label: "در انتظار" },
@@ -190,7 +196,7 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
                         <button
                           type="button"
                           onClick={() => onUpdateStatus(req.id, "declined")}
-                          className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-caption font-bold py-1 rounded-lg transition-all cursor-pointer"
+                          className="flex-1 bg-red-50 hover:bg-red-100 text-red-700 text-caption font-bold py-1 rounded-lg transition-all cursor-pointer"
                         >
                           رد درخواست
                         </button>
@@ -244,7 +250,7 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
                                 onUpdateLeaveRequests(leaveRequests.filter(item => item.id !== l.id));
                                 try { await fetch(`/api/leave-requests/${l.id}`, { method: 'DELETE' }); } catch (e) { /* ignore */ }
                               }}
-                              className="text-rose-500 hover:text-rose-700 font-bold text-xs cursor-pointer bg-rose-50 px-2 py-0.5 rounded"
+                              className="text-red-500 hover:text-red-700 font-bold text-xs cursor-pointer bg-red-50 px-2 py-0.5 rounded"
                             >
                               حذف
                             </button>
@@ -355,11 +361,7 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
               </div>
             )}
           </>
-        ) : (
-          <div className="p-5 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
-            <p className="text-xs text-slate-500 font-bold">📅 جهت مشاهده جزئیات برنامه کاری و تایید سریع نوبت‌ها، روی یکی از روزهای تقویم بالا کلیک کنید.</p>
-          </div>
-        )}
+        ) : null}
       </div>
     </div>
   );
@@ -390,7 +392,8 @@ export default function RequestsInbox({
   
   // View mode toggles
   const [bookingFilter, setBookingFilter] = useState<BookingFilter>("all");
-  const [managerViewMode, setManagerViewMode] = useState<"list" | "calendar">("calendar");
+  // The list (bookings that need an answer first) is the default; the calendar is the second view.
+  const [managerViewMode, setManagerViewMode] = useState<"list" | "calendar">("list");
   const [artistViewMode, setArtistViewMode] = useState<"list" | "calendar">("calendar");
 
   // Manager sub-tabs
@@ -605,7 +608,7 @@ export default function RequestsInbox({
         );
       case "declined":
         return (
-          <span className="inline-flex items-center gap-1 bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold px-2.5 py-1 rounded-full">
+          <span className="inline-flex items-center gap-1 bg-red-50 text-red-700 border border-red-200 text-xs font-bold px-2.5 py-1 rounded-full">
             <X className="w-3 h-3" /> رد شده
           </span>
         );
@@ -617,7 +620,7 @@ export default function RequestsInbox({
         );
       case "logged":
         return (
-          <span className="inline-flex items-center gap-1 bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold px-2.5 py-1 rounded-full">
+          <span className="inline-flex items-center gap-1 bg-primary-soft text-primary-hover border border-primary/25 text-xs font-bold px-2.5 py-1 rounded-full">
             <FileText className="w-3 h-3" /> ثبت مکانیزه
           </span>
         );
@@ -627,14 +630,10 @@ export default function RequestsInbox({
   return (
     <div className="space-y-6 text-right" dir="rtl">
       
-      {/* Box Header */}
-      <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm flex items-center gap-2.5">
-        <Inbox className="w-5 h-5 text-primary" />
-        <div>
-          <h2 className="text-base font-bold text-slate-950">صندوق ورودی و خروجی درخواست‌ها</h2>
-          <p className="text-xs text-slate-500">لیست کلیه پیشنهادهای همکاری پرسنلی، درخواست‌های مرخصی و نوبت‌های مراجعین شما.</p>
-        </div>
-      </div>
+      <h1 className="flex items-center gap-2 text-xl font-bold text-slate-950">
+        <Inbox className="w-6 h-6 text-primary" aria-hidden />
+        درخواست‌ها
+      </h1>
 
       {/* VIEW FOR SALON MANAGER */}
       {currentUser.role === "manager" && (
@@ -677,15 +676,15 @@ export default function RequestsInbox({
           </div>
 
           {activeManagerTab === "bookings" && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="max-w-3xl">
               <div className="space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
                   <h3 className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                    <ArrowDownLeft className="w-4 h-4 text-emerald-600 animate-pulse" />
+                    <ArrowDownLeft className="w-4 h-4 text-emerald-600" />
                     درخواست‌های نوبت ورودی از طرف مشتریان ({toPersianDigits(managerIncomingRequests.length)})
                   </h3>
                   
-                  <div className="flex bg-slate-100 p-0.5 rounded-lg gap-0.5">
+                  <div className="flex self-start sm:self-auto bg-slate-100 p-0.5 rounded-lg gap-0.5">
                     <button
                       type="button"
                       onClick={() => setManagerViewMode("calendar")}
@@ -720,7 +719,7 @@ export default function RequestsInbox({
                   <div className="space-y-3">
                     <FilterChips value={bookingFilter} onChange={setBookingFilter} list={managerIncomingRequests} />
                     {managerIncomingRequests.some(r => matchesFilter(r, bookingFilter)) ? (
-                      managerIncomingRequests.filter(r => matchesFilter(r, bookingFilter)).map((req) => (
+                      pendingFirst(managerIncomingRequests.filter(r => matchesFilter(r, bookingFilter))).map((req) => (
                         <div key={req.id} className="bg-white border border-slate-100 rounded-2xl p-4.5 shadow-2xs space-y-3.5">
                           <div className="flex items-center justify-between">
                             <div>
@@ -750,7 +749,7 @@ export default function RequestsInbox({
                               </button>
                               <button
                                 onClick={() => handleUpdateClientRequestStatus(req.id, "declined")}
-                                className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold py-1.5 rounded-lg transition-all"
+                                className="flex-1 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold py-1.5 rounded-lg transition-all"
                               >
                                 رد درخواست
                               </button>
@@ -764,14 +763,6 @@ export default function RequestsInbox({
                   </div>
                 )}
               </div>
-
-              {/* Informative Help Panel */}
-              <div className="bg-white border border-slate-100 rounded-2xl p-5 space-y-4 shadow-sm self-start">
-                <h3 className="text-xs font-bold text-slate-700">💡 راهنمای مدیریت نوبت‌های سالن</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  از طریق تقویم کاری یا لیست هوشمند بالا، می‌توانید نوبت‌های ورودی مراجعین سالن را پایش و در شیفت مربوطه تایید یا رد نمایید. نوبت‌های پذیرفته شده به صورت خودکار به لود کاری و پرونده آرتیست‌های لاین افزوده شده و در محاسبات سود و زیان مالی کل سالن لحاظ خواهد گردید.
-                </p>
-              </div>
             </div>
           )}
 
@@ -779,7 +770,7 @@ export default function RequestsInbox({
           {activeManagerTab === "hiring" && (
             <div className="space-y-4">
               <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-                <ArrowUpRight className="w-4 h-4 text-sky-600" />
+                <ArrowUpRight className="w-4 h-4 text-primary" />
                 پیشنهادهای استخدامی ارسالی شما به آرتیست‌ها ({toPersianDigits(managerOutgoingOffers.length)})
               </h3>
 
@@ -793,7 +784,7 @@ export default function RequestsInbox({
                       </div>
                       <p className="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg leading-relaxed">{offer.message}</p>
                       {offer.offerAmount && (
-                        <div className="text-xs text-sky-600 font-bold">مبلغ پیشنهادی: {offer.offerAmount}</div>
+                        <div className="text-xs text-primary font-bold">مبلغ پیشنهادی: {offer.offerAmount}</div>
                       )}
                       <div className="text-caption text-slate-400 font-bold">ثبت شده در: {toPersianDigits(offer.createdAt)}</div>
                     </div>
@@ -841,11 +832,11 @@ export default function RequestsInbox({
                               بررسی و استخدام رسمی
                             </button>
                             {declineConfirmId === app.id ? (
-                              <div className="flex items-center gap-1.5 bg-rose-50 border border-rose-100 p-1 px-2 rounded-lg text-caption">
-                                <span className="font-bold text-rose-700">رد شود؟</span>
+                              <div className="flex items-center gap-1.5 bg-red-50 border border-red-100 p-1 px-2 rounded-lg text-caption">
+                                <span className="font-bold text-red-700">رد شود؟</span>
                                 <button
                                   onClick={() => handleDeclineApplication(app.id)}
-                                  className="bg-rose-600 hover:bg-rose-700 text-white font-bold px-2 py-0.5 rounded-md cursor-pointer text-caption"
+                                  className="bg-red-600 hover:bg-red-700 text-white font-bold px-2 py-0.5 rounded-md cursor-pointer text-caption"
                                 >
                                   بله
                                 </button>
@@ -859,7 +850,7 @@ export default function RequestsInbox({
                             ) : (
                               <button
                                 onClick={() => setDeclineConfirmId(app.id)}
-                                className="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                                className="bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg transition-all cursor-pointer"
                               >
                                 رد درخواست
                               </button>
@@ -978,7 +969,7 @@ export default function RequestsInbox({
                           {lr.note && (
                             <p className="text-xs text-slate-400 italic pt-1 border-t border-slate-200">توضیح پرسنل: {lr.note}</p>
                           )}
-                          <p className="text-caption text-sky-600 font-bold pt-1">
+                          <p className="text-caption text-primary font-bold pt-1">
                             {lr.requiresApproval ? "⚠️ نیاز به تایید مدیریت (قرارداد حقوق ثابت)" : "✓ ثبت مکانیزه موجه (کادر غیرثابت)"}
                           </p>
                         </div>
@@ -993,7 +984,7 @@ export default function RequestsInbox({
                             </button>
                             <button
                               onClick={() => handleUpdateLeaveStatus(lr.id, "declined")}
-                              className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold py-1.5 rounded-lg transition-all cursor-pointer"
+                              className="flex-1 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold py-1.5 rounded-lg transition-all cursor-pointer"
                             >
                               مخالفت با مرخصی
                             </button>
@@ -1112,12 +1103,12 @@ export default function RequestsInbox({
                                     موضوع: {msg.subject}
                                   </span>
                                   {!isMsgRead && (
-                                    <span className="bg-rose-500 text-white text-caption font-bold px-1.5 py-0.5 rounded-md animate-pulse">
+                                    <span className="bg-red-500 text-white text-caption font-bold px-1.5 py-0.5 rounded-md">
                                       پیام جدید
                                     </span>
                                   )}
                                   {isSuperAdmin && (
-                                    <span className="bg-sky-50 text-sky-700 text-caption font-bold px-1.5 py-0.5 rounded-md border border-sky-100">
+                                    <span className="bg-primary-soft text-primary-hover text-caption font-bold px-1.5 py-0.5 rounded-md border border-primary-soft">
                                       آرشیو سوپر ادمین
                                     </span>
                                   )}
@@ -1256,7 +1247,7 @@ export default function RequestsInbox({
                     <div className="bg-slate-50 p-2.5 rounded-lg text-xs text-slate-700 leading-relaxed space-y-1">
                       <p>{offer.message}</p>
                       {offer.offerAmount && (
-                        <p className="text-xs text-sky-600 font-bold pt-1.5 border-t border-slate-200">بسته پیشنهادی: {offer.offerAmount}</p>
+                        <p className="text-xs text-primary font-bold pt-1.5 border-t border-slate-200">بسته پیشنهادی: {offer.offerAmount}</p>
                       )}
                     </div>
 
@@ -1270,7 +1261,7 @@ export default function RequestsInbox({
                         </button>
                         <button
                           onClick={() => handleUpdateOfferStatus(offer.id, "declined")}
-                          className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold py-1.5 rounded-lg transition-all"
+                          className="flex-1 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold py-1.5 rounded-lg transition-all"
                         >
                           رد پیشنهاد
                         </button>
@@ -1288,11 +1279,11 @@ export default function RequestsInbox({
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
               <h3 className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                <ArrowDownLeft className="w-4 h-4 text-emerald-600 animate-pulse" />
+                <ArrowDownLeft className="w-4 h-4 text-emerald-600" />
                 درخواست‌های نوبت ورودی مشتریان ({toPersianDigits(artistIncomingRequests.length)})
               </h3>
 
-              <div className="flex bg-slate-100 p-0.5 rounded-lg gap-0.5">
+              <div className="flex self-start sm:self-auto bg-slate-100 p-0.5 rounded-lg gap-0.5">
                 <button
                   type="button"
                   onClick={() => setArtistViewMode("calendar")}
@@ -1327,7 +1318,7 @@ export default function RequestsInbox({
               <div className="space-y-3">
                 <FilterChips value={bookingFilter} onChange={setBookingFilter} list={artistIncomingRequests} />
                 {artistIncomingRequests.some(r => matchesFilter(r, bookingFilter)) ? (
-                  artistIncomingRequests.filter(r => matchesFilter(r, bookingFilter)).map((req) => (
+                  pendingFirst(artistIncomingRequests.filter(r => matchesFilter(r, bookingFilter))).map((req) => (
                     <div key={req.id} className="bg-white border border-slate-100 rounded-2xl p-4.5 shadow-2xs space-y-3.5">
                       <div className="flex items-center justify-between">
                         <div>
@@ -1357,7 +1348,7 @@ export default function RequestsInbox({
                           </button>
                           <button
                             onClick={() => handleUpdateClientRequestStatus(req.id, "declined")}
-                            className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold py-1.5 rounded-lg transition-all"
+                            className="flex-1 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold py-1.5 rounded-lg transition-all"
                           >
                             رد درخواست
                           </button>
@@ -1405,13 +1396,13 @@ export default function RequestsInbox({
                     </div>
 
                     {req.status === "cancelled" && req.cancellation && (
-                      <div className="p-2.5 bg-rose-50/40 rounded-xl border border-rose-100 text-xs text-rose-800 space-y-1 font-bold">
+                      <div className="p-2.5 bg-red-50/40 rounded-xl border border-red-100 text-xs text-red-800 space-y-1 font-bold">
                         <p>علت لغو: {req.cancellation.reasonCategory}</p>
                         {req.cancellation.reasonNote && (
                           <p className="text-slate-500">توضیح: {req.cancellation.reasonNote}</p>
                         )}
                         {req.cancellation.feeApplied && req.cancellation.feeAmount !== undefined && (
-                          <p className="text-rose-600 font-black">جریمه لغو اعمال شده: {formatToman(req.cancellation.feeAmount)}</p>
+                          <p className="text-red-600 font-black">جریمه لغو اعمال شده: {formatToman(req.cancellation.feeAmount)}</p>
                         )}
                       </div>
                     )}
@@ -1421,7 +1412,7 @@ export default function RequestsInbox({
                     <button
                       type="button"
                       onClick={() => setCancellingRequest(req)}
-                      className="w-full mt-2.5 py-2 bg-rose-50 hover:bg-rose-100/80 text-rose-700 text-xs font-bold rounded-xl transition-all cursor-pointer text-center border border-rose-100/50"
+                      className="w-full mt-2.5 py-2 bg-red-50 hover:bg-red-100/80 text-red-700 text-xs font-bold rounded-xl transition-all cursor-pointer text-center border border-red-100/50"
                     >
                       لغو نوبت
                     </button>

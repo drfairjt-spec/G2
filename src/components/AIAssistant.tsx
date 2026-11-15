@@ -154,7 +154,7 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
       <div className="bg-gradient-to-l from-primary to-primary-hover p-4.5 text-white flex items-center justify-between shadow-sm shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white ring-2 ring-white/10 shadow-inner">
-            {isManager ? <TrendingUp className="w-5 h-5 animate-pulse" /> : <Sparkles className="w-5 h-5 animate-pulse" />}
+            {isManager ? <TrendingUp className="w-5 h-5" /> : <Sparkles className="w-5 h-5" />}
           </div>
           <div>
             <div className="flex items-center gap-1.5">
@@ -175,7 +175,7 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
               <button
                 type="button"
                 onClick={handleClearChat}
-                className="bg-rose-600 hover:bg-rose-700 text-white font-bold px-2 py-0.5 rounded-md cursor-pointer text-caption"
+                className="bg-red-600 hover:bg-red-700 text-white font-bold px-2 py-0.5 rounded-md cursor-pointer text-caption"
               >
                 بله
               </button>

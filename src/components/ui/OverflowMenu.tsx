@@ -42,7 +42,7 @@ export function OverflowMenu({ items, label = "کارهای بیشتر" }: { ite
               type="button"
               role="menuitem"
               onClick={() => { setOpen(false); item.onSelect(); }}
-              className={`w-full flex items-center gap-2.5 h-11 px-3 rounded-xl text-sm text-right cursor-pointer ${item.danger ? "text-rose-700 hover:bg-rose-50" : "text-slate-700 hover:bg-slate-50"}`}
+              className={`w-full flex items-center gap-2.5 h-11 px-3 rounded-xl text-sm text-right cursor-pointer ${item.danger ? "text-red-700 hover:bg-red-50" : "text-slate-700 hover:bg-slate-50"}`}
             >
               {item.icon && <item.icon className="w-4.5 h-4.5 shrink-0" />}
               {item.label}

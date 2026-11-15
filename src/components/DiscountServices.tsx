@@ -60,30 +60,30 @@ export default function DiscountServices({
       {/* Tab Header Banner */}
       <div className="relative overflow-hidden bg-gradient-to-br from-primary-hover via-[#2D3321] to-slate-950 border border-slate-800 rounded-3xl p-6 md:p-8 text-white shadow-xl">
         <div className="absolute top-0 right-0 w-80 h-80 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#7dd3fc]/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#f9a8d4]/15 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 max-w-3xl space-y-3">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/30 text-[#bae6fd] border border-primary/40 rounded-full text-xs font-bold tracking-wider animate-pulse">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/30 text-[#fbcfe8] border border-primary/40 rounded-full text-xs font-bold tracking-wider">
             <Percent className="w-3.5 h-3.5 text-amber-400" />
             فرصت‌های استثنایی و لحظه آخری
           </span>
-          <h2 className="text-xl md:text-2xl font-black text-white leading-tight">
+          <h1 className="text-xl md:text-2xl font-black text-white leading-tight">
             نوبت‌های فوق‌العاده با تخفیف‌های ویژه (Discount Services)
-          </h2>
+          </h1>
           <p className="text-xs md:text-sm text-slate-300 leading-relaxed font-medium">
             این نوبت‌ها به دلیل جابه‌جایی یا لغو ناگهانی سایر مراجعین، با تخفیف‌های استثنایی آزاد شده‌اند. با رزرو این نوبت‌های لحظه آخری، هم در هزینه‌های خود صرفه‌جویی کنید و هم به تداوم درآمد آرتیست محبوب خود کمک نمایید!
           </p>
           <div className="flex flex-wrap gap-4 pt-1 text-xs text-slate-300">
             <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#7dd3fc]" />
+              <span className="w-2 h-2 rounded-full bg-[#f9a8d4]" />
               <span>۲۰٪ تخفیف گارانتی‌شده لحظه‌آخری</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#7dd3fc]" />
+              <span className="w-2 h-2 rounded-full bg-[#f9a8d4]" />
               <span>تضمین همان کیفیت خدمات عادی</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#7dd3fc]" />
+              <span className="w-2 h-2 rounded-full bg-[#f9a8d4]" />
               <span>رزرو فوری و خودکار بدون پیش‌پرداخت</span>
             </div>
           </div>
@@ -126,7 +126,7 @@ export default function DiscountServices({
                   className="bg-white border border-slate-100 hover:border-primary/30 hover:shadow-md transition-all rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-4 relative overflow-hidden group"
                 >
                   {/* Accent Line */}
-                  <div className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-l from-primary to-[#7dd3fc]" />
+                  <div className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-l from-primary to-[#f9a8d4]" />
 
                   <div className="flex gap-4.5">
                     {/* Artist Avatar */}
@@ -169,9 +169,9 @@ export default function DiscountServices({
                     </div>
 
                     {/* Discount Badge */}
-                    <div className="shrink-0 bg-rose-50 border border-rose-100 rounded-2xl px-2.5 py-1.5 text-center flex flex-col justify-center">
-                      <span className="text-xs text-rose-500 font-bold leading-none">تخفیف ویژه</span>
-                      <span className="text-base font-black text-rose-600 mt-1 leading-none">
+                    <div className="shrink-0 bg-red-50 border border-red-100 rounded-2xl px-2.5 py-1.5 text-center flex flex-col justify-center">
+                      <span className="text-xs text-red-500 font-bold leading-none">تخفیف ویژه</span>
+                      <span className="text-base font-black text-red-600 mt-1 leading-none">
                         ٪{toPersianDigits(slot.discountPercent)}
                       </span>
                     </div>

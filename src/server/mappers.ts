@@ -88,6 +88,8 @@ function mapUserRow(u: any, portfolioRows: any[], reviewRows: any[]) {
           guaranteeFileUrl: u.guarantee_file_url,
         }
       : undefined,
+    // A paid VIP month ends at vipUntil (set by src/server/payments.ts).
+    ...(typeof extra.vipUntil === 'number' && extra.vipUntil < Date.now() ? { isVip: false } : {}) as Record<string, unknown>,
   };
 }
 
