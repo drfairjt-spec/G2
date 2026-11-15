@@ -62,7 +62,7 @@ export default function CancelReservationModal({
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-slate-100">
           <div className="flex items-center gap-2">
-            <div className="p-2 bg-rose-50 rounded-xl text-rose-600">
+            <div className="p-2 bg-red-50 rounded-xl text-red-600">
               <AlertTriangle className="w-5 h-5" />
             </div>
             <h3 className="text-sm font-black text-slate-950">لغو نوبت رزرو</h3>
@@ -101,11 +101,11 @@ export default function CancelReservationModal({
               <span>توجه: بسته به فاصله زمانی تا نوبت، لغو این رزرو ممکن است مشمول جریمه لغو شود.</span>
             </p>
             {feeInfo.feeApplied ? (
-              <p className="text-rose-700 bg-rose-50/50 p-2 rounded-lg border border-rose-100/50 mt-1">
+              <p className="text-red-700 bg-red-50/50 p-2 rounded-lg border border-red-100/50 mt-1">
                 ⚠️ لغو نوبت کمتر از ۲۴ ساعت مانده به زمان رزرو انجام می‌شود. طبق سیاست سالن، شما مشمول{" "}
                 <span className="font-extrabold">۳۰٪ جریمه لغو نوبت</span>{" "}
                 {feeInfo.feeAmount !== undefined ? (
-                  <>به مبلغ <span className="font-extrabold text-rose-800">{formatToman(feeInfo.feeAmount)}</span></>
+                  <>به مبلغ <span className="font-extrabold text-red-800">{formatToman(feeInfo.feeAmount)}</span></>
                 ) : (
                   <>خواهید بود (مبلغ جریمه توسط سالن مشخص می‌شود)</>
                 )}
@@ -164,7 +164,7 @@ export default function CancelReservationModal({
           {selectedReason === "سایر" && (
             <div className="space-y-1.5 animate-fade-in">
               <label className="block text-xs font-bold text-slate-600">
-                لطفاً دلیل خود را شرح دهید: <span className="text-rose-500">*</span>
+                لطفاً دلیل خود را شرح دهید: <span className="text-red-500">*</span>
               </label>
               <textarea
                 value={reasonNote}
@@ -199,7 +199,7 @@ export default function CancelReservationModal({
             type="button"
             onClick={handleConfirm}
             disabled={isConfirmDisabled}
-            className="flex-1 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 disabled:hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer text-center"
+            className="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:hover:bg-red-600 text-white text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer text-center"
           >
             تایید لغو نوبت
           </button>

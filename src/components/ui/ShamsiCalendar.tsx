@@ -95,7 +95,7 @@ export default function ShamsiCalendar({ year, month, onMonthChange, selected, o
 
       <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-slate-500" aria-hidden>
         {WEEKDAYS.map((w, i) => (
-          <div key={w.full} title={w.full} className={i === 6 ? "text-rose-500" : ""}>
+          <div key={w.full} title={w.full} className={i === 6 ? "text-red-500" : ""}>
             <span className="sm:hidden">{w.short}</span>
             <span className="hidden sm:inline">{w.full}</span>
           </div>
@@ -125,7 +125,7 @@ export default function ShamsiCalendar({ year, month, onMonthChange, selected, o
                   : deco?.tone === "leave"
                     ? "bg-violet-50 text-violet-800 hover:bg-violet-100"
                     : isFriday
-                      ? "text-rose-600 hover:bg-rose-50"
+                      ? "text-red-600 hover:bg-red-50"
                       : "text-slate-700 hover:bg-slate-100"
               } ${isToday && !isSelected ? "ring-2 ring-primary/50 font-bold" : ""}`}
             >

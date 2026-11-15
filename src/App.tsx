@@ -6,7 +6,7 @@ import { SalonDiscoveryView } from "./components/SalonDiscoveryView";
 import { ScreenSkeleton } from "./components/ui/primitives";
 import { apiFetch, enqueue, safeSetItem, useServerSync, serverAction, SERVER_CHANGED_EVENT, SYNC_ERROR_EVENT } from "./utils/api";
 import { 
-  X, Sparkles, Users, Award, MessageSquare, Search, Inbox, UserCircle, 
+  X, Sparkles, Award, MessageSquare, Search, Inbox, UserCircle, 
   Briefcase, Star, Settings, RefreshCw, Bell, LogOut, MapPin, Check, LogIn,
   AlertTriangle, Percent, DollarSign, HeartHandshake
 } from "lucide-react";
@@ -529,9 +529,12 @@ export default function App() {
             className="flex items-center gap-3 cursor-pointer hover:opacity-90 active:scale-[0.98] transition-all"
             title="بازگشت به صفحه اصلی"
           >
-            <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shadow-md">
-              <Users className="w-5 h-5 text-white" />
-            </div>
+            {/* Brand mark: same glyph as public/favicon.svg */}
+            <svg viewBox="0 0 64 64" className="w-10 h-10 shrink-0" aria-hidden="true">
+              <rect width="64" height="64" rx="16" fill="var(--color-primary)" />
+              <path d="M22 16v26a6 6 0 0 0 6 6h16" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+              <circle cx="42" cy="22" r="5" fill="#fde68a" />
+            </svg>
             <div>
               <h1 className="text-sm font-black text-slate-900 tracking-tight">لجندین</h1>
               <p className="text-caption text-slate-500 font-medium hidden sm:block mt-0.5">
@@ -600,7 +603,7 @@ export default function App() {
       {syncError && (
         <div
           role="alert"
-          className="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[calc(100%-2rem)] max-w-lg bg-rose-600 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg flex items-start justify-between gap-3"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[calc(100%-2rem)] max-w-lg bg-red-600 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg flex items-start justify-between gap-3"
         >
           <span className="leading-relaxed">{syncError}</span>
           <button
@@ -704,7 +707,7 @@ export default function App() {
                           </div>
                           <div className="flex justify-between items-center text-caption font-bold">
                             <span className="text-slate-400">مانده معین من:</span>
-                            <span className={artistBalance.netBalance > 0 ? "text-emerald-600 font-black" : artistBalance.netBalance < 0 ? "text-rose-500 font-black" : "text-slate-500 font-black"}>
+                            <span className={artistBalance.netBalance > 0 ? "text-emerald-600 font-black" : artistBalance.netBalance < 0 ? "text-red-500 font-black" : "text-slate-500 font-black"}>
                               {artistBalance.netBalance > 0 
                                 ? `بستانکار: ${formatToman(artistBalance.netBalance)}` 
                                 : artistBalance.netBalance < 0 

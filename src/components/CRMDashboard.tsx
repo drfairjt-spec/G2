@@ -90,9 +90,9 @@ interface CustomerDetail extends Customer {
 const SEGMENT_STYLE: Record<Segment, string> = {
   champions: "bg-amber-50 text-amber-700 border-amber-200",
   loyal: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  new: "bg-sky-50 text-sky-700 border-sky-200",
-  promising: "bg-sky-50 text-sky-700 border-sky-200",
-  at_risk: "bg-rose-50 text-rose-700 border-rose-200",
+  new: "bg-primary-soft text-primary-hover border-primary/25",
+  promising: "bg-primary-soft text-primary-hover border-primary/25",
+  at_risk: "bg-red-50 text-red-700 border-red-200",
   hibernating: "bg-slate-100 text-slate-600 border-slate-200",
   lost: "bg-zinc-100 text-zinc-500 border-zinc-200",
   prospect: "bg-violet-50 text-violet-700 border-violet-200",
@@ -118,8 +118,8 @@ function shamsiInDays(days: number): string {
 
 function Kpi({ icon: Icon, label, value, hint, tone = "sky" }: { icon: React.ElementType; label: string; value: string; hint?: string; tone?: "sky" | "rose" | "amber" | "emerald" }) {
   const tones = {
-    sky: "bg-sky-50 text-primary",
-    rose: "bg-rose-50 text-rose-600",
+    sky: "bg-primary-soft text-primary",
+    rose: "bg-red-50 text-red-600",
     amber: "bg-amber-50 text-amber-600",
     emerald: "bg-emerald-50 text-emerald-600",
   };
@@ -189,9 +189,9 @@ export default function CRMDashboard({ currentUser }: { currentUser: User }) {
 
   if (error && !summary) {
     return (
-      <div className="bg-white border border-rose-200 rounded-2xl p-8 text-center space-y-3">
-        <AlertTriangle className="w-6 h-6 text-rose-500 mx-auto" />
-        <p className="text-xs font-bold text-rose-700">{error}</p>
+      <div className="bg-white border border-red-200 rounded-2xl p-8 text-center space-y-3">
+        <AlertTriangle className="w-6 h-6 text-red-500 mx-auto" />
+        <p className="text-xs font-bold text-red-700">{error}</p>
         <button onClick={load} className="text-xs font-bold text-primary cursor-pointer">تلاش مجدد</button>
       </div>
     );
@@ -210,7 +210,7 @@ export default function CRMDashboard({ currentUser }: { currentUser: User }) {
           </div>
           <div>
             <h2 className="text-sm font-black">باشگاه مشتریان و CRM</h2>
-            <p className="text-xs font-bold text-sky-100 mt-0.5">{s.salonName} • بخش‌بندی هوشمند RFM، وفاداری و پیگیری مشتریان</p>
+            <p className="text-xs font-bold text-primary-soft mt-0.5">{s.salonName} • بخش‌بندی هوشمند RFM، وفاداری و پیگیری مشتریان</p>
           </div>
         </div>
         <div className="flex gap-2">
@@ -241,12 +241,12 @@ export default function CRMDashboard({ currentUser }: { currentUser: User }) {
       {/* Alerts strip */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 flex items-center gap-2.5 text-xs font-bold text-slate-700">
-          <CalendarClock className="w-4 h-4 text-rose-500" />
+          <CalendarClock className="w-4 h-4 text-red-500" />
           <span>{fa(s.rebookingOverdueCount)} مشتری از چرخه مراجعه همیشگی خود عقب افتاده‌اند</span>
         </div>
         <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 flex items-center gap-2.5 text-xs font-bold text-slate-700">
           <CheckCircle2 className="w-4 h-4 text-primary" />
-          <span>{fa(s.openFollowUps)} پیگیری باز{s.overdueFollowUps > 0 && <b className="text-rose-600"> ({fa(s.overdueFollowUps)} مورد سررسید گذشته)</b>}</span>
+          <span>{fa(s.openFollowUps)} پیگیری باز{s.overdueFollowUps > 0 && <b className="text-red-600"> ({fa(s.overdueFollowUps)} مورد سررسید گذشته)</b>}</span>
         </div>
         <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 flex items-center gap-2.5 text-xs font-bold text-slate-700">
           <Cake className="w-4 h-4 text-amber-500" />
@@ -265,7 +265,7 @@ export default function CRMDashboard({ currentUser }: { currentUser: User }) {
           </button>
           <button
             onClick={() => setSegmentFilter("attention")}
-            className={`text-xs font-bold px-3 py-1.5 rounded-lg border cursor-pointer ${segmentFilter === "attention" ? "bg-rose-600 text-white border-rose-600" : "bg-white text-rose-600 border-rose-200"}`}
+            className={`text-xs font-bold px-3 py-1.5 rounded-lg border cursor-pointer ${segmentFilter === "attention" ? "bg-red-600 text-white border-red-600" : "bg-white text-red-600 border-red-200"}`}
           >
             نیازمند اقدام امروز ({fa(attentionCount)})
           </button>
@@ -310,7 +310,7 @@ export default function CRMDashboard({ currentUser }: { currentUser: User }) {
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-xs font-bold text-slate-900">{c.name}</span>
                 <span className={`text-caption font-bold px-1.5 py-0.5 rounded-md border ${SEGMENT_STYLE[c.segment]}`}>{c.segmentLabel}</span>
-                {c.rebookingOverdue && <span className="text-caption font-bold px-1.5 py-0.5 rounded-md bg-rose-600 text-white">موعد مراجعه گذشته</span>}
+                {c.rebookingOverdue && <span className="text-caption font-bold px-1.5 py-0.5 rounded-md bg-red-600 text-white">موعد مراجعه گذشته</span>}
                 {c.overdueFollowUps > 0 && <span className="text-caption font-bold px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700">پیگیری معوق</span>}
                 {c.daysUntilBirthday !== null && c.daysUntilBirthday <= 14 && (
                   <span className="text-caption font-bold px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-700 flex items-center gap-0.5">
@@ -470,7 +470,7 @@ function CustomerDrawer({ clientId, onClose, onChanged }: { clientId: string; on
         </div>
 
         {!detail && !error && <p className="p-8 text-center text-xs font-bold text-slate-500">در حال بارگذاری...</p>}
-        {error && <p className="m-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700">{error}</p>}
+        {error && <p className="m-4 p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-700">{error}</p>}
 
         {detail && (
           <div className="p-4 space-y-4">
@@ -505,10 +505,10 @@ function CustomerDrawer({ clientId, onClose, onChanged }: { clientId: string; on
             </div>
 
             {/* Next best action */}
-            <div className="bg-sky-50 border border-sky-200 rounded-2xl p-4 space-y-2">
+            <div className="bg-primary-soft border border-primary/25 rounded-2xl p-4 space-y-2">
               <p className="text-xs font-bold text-primary-hover">اقدام پیشنهادی بعدی</p>
               <p className="text-xs font-bold text-slate-700 leading-relaxed">{detail.nextBestAction}</p>
-              <div className="bg-white rounded-xl p-3 text-xs font-bold text-slate-600 leading-relaxed border border-sky-100">{detail.suggestedMessage}</div>
+              <div className="bg-white rounded-xl p-3 text-xs font-bold text-slate-600 leading-relaxed border border-primary-soft">{detail.suggestedMessage}</div>
               <button onClick={copyMessage} className="text-xs font-bold text-primary flex items-center gap-1 cursor-pointer">
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />} {copied ? "کپی شد" : "کپی متن پیام"}
               </button>
@@ -625,7 +625,7 @@ function CustomerDrawer({ clientId, onClose, onChanged }: { clientId: string; on
                       </div>
                       {i.type !== "campaign" && (
                         <button onClick={() => run(() => apiJson(`/api/crm/interactions/${i.id}`, { method: "DELETE" }))}
-                          className="text-slate-300 hover:text-rose-500 cursor-pointer" aria-label="حذف">
+                          className="text-slate-300 hover:text-red-500 cursor-pointer" aria-label="حذف">
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       )}
@@ -673,7 +673,7 @@ function CustomerDrawer({ clientId, onClose, onChanged }: { clientId: string; on
                   </div>
                   <div className="text-left">
                     <p className="text-slate-700">{formatToman(h.price)}</p>
-                    <p className={`text-caption ${h.status === "accepted" ? "text-emerald-600" : h.status === "cancelled" ? "text-rose-500" : "text-slate-400"}`}>
+                    <p className={`text-caption ${h.status === "accepted" ? "text-emerald-600" : h.status === "cancelled" ? "text-red-500" : "text-slate-400"}`}>
                       {{ accepted: "انجام/تایید شده", pending: "در انتظار", declined: "رد شده", cancelled: "لغو شده" }[h.status] || h.status}
                     </p>
                   </div>
@@ -778,7 +778,7 @@ function CampaignModal({ segments, counts, onClose, onSent }: { segments: Segmen
           </div>
         )}
 
-        {error && <p className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700">{error}</p>}
+        {error && <p className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-700">{error}</p>}
         {result && <p className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700">{result}</p>}
 
         <button onClick={send} disabled={sending || !preview || preview.recipients.length === 0 || !message.trim()}

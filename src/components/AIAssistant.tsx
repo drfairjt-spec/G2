@@ -175,7 +175,7 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
               <button
                 type="button"
                 onClick={handleClearChat}
-                className="bg-rose-600 hover:bg-rose-700 text-white font-bold px-2 py-0.5 rounded-md cursor-pointer text-caption"
+                className="bg-red-600 hover:bg-red-700 text-white font-bold px-2 py-0.5 rounded-md cursor-pointer text-caption"
               >
                 بله
               </button>

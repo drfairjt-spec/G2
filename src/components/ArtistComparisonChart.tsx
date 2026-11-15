@@ -220,9 +220,9 @@ export default function ArtistComparisonChart({
           {/* Radar area Artist A (Emerald / Olive theme to match brand) */}
           <polygon
             points={pathA}
-            fill="#0284c7"
+            fill="#be185d"
             fillOpacity={0.25}
-            stroke="#0284c7"
+            stroke="#be185d"
             strokeWidth="2.5"
             strokeLinejoin="round"
             className="transition-all duration-300 hover:fill-opacity-40"
@@ -250,7 +250,7 @@ export default function ArtistComparisonChart({
                   cx={nodeA.x}
                   cy={nodeA.y}
                   r="4"
-                  fill="#0284c7"
+                  fill="#be185d"
                   stroke="#ffffff"
                   strokeWidth="1.5"
                   className="cursor-pointer"
@@ -308,7 +308,7 @@ export default function ArtistComparisonChart({
                   textAnchor={textAnchor}
                   className="text-caption font-bold"
                 >
-                  <tspan fill="#0284c7">{m.displayValueA}</tspan>
+                  <tspan fill="#be185d">{m.displayValueA}</tspan>
                   <tspan fill="#64748b" dx="6"> | </tspan>
                   <tspan fill="#0f172a" dx="6">{m.displayValueB}</tspan>
                 </text>

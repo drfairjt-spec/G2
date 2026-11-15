@@ -140,7 +140,7 @@ export default function AddTransactionForm({ artists, salonId, onClose, onSubmit
                 onClick={() => handleDirectionChange("cost")}
                 className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer text-center ${
                   direction === "cost"
-                    ? "bg-rose-600 text-white shadow-sm"
+                    ? "bg-red-600 text-white shadow-sm"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >

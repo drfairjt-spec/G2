@@ -47,7 +47,7 @@ const TAG_TRANSLATIONS: Record<string, string> = {
 };
 
 const TAG_COLORS: Record<string, string> = {
-  "تجربه": "bg-sky-50 text-sky-700 border-sky-100",
+  "تجربه": "bg-primary-soft text-primary-hover border-primary-soft",
   "استخدام": "bg-amber-50 text-amber-700 border-amber-100",
   "ترند": "bg-emerald-50 text-emerald-700 border-emerald-100",
   "آموزش": "bg-violet-50 text-violet-700 border-violet-100"
@@ -60,7 +60,7 @@ const getRoleBadge = (role?: UserRole | string) => {
     case "artist":
       return { label: "آرتیست زیبایی", color: "bg-emerald-50 text-emerald-700 border-emerald-100" };
     case "client":
-      return { label: "مشتری عادی", color: "bg-sky-50 text-sky-700 border-sky-100" };
+      return { label: "مشتری عادی", color: "bg-primary-soft text-primary-hover border-primary-soft" };
     default:
       return { label: "عضو جامعه", color: "bg-slate-50 text-slate-700 border-slate-100" };
   }
@@ -612,7 +612,7 @@ export default function UserProfile({
                     </span>
                   )}
                   {profileUser.role === "client" && (
-                    <span className="bg-sky-50 text-sky-700 border border-sky-100 text-caption font-bold px-2 py-0.5 rounded-full">
+                    <span className="bg-primary-soft text-primary-hover border border-primary-soft text-caption font-bold px-2 py-0.5 rounded-full">
                       عضو فعال انجمن زیبایی
                     </span>
                   )}
@@ -869,7 +869,7 @@ export default function UserProfile({
                       value={bioText}
                       onChange={(e) => setBioText(e.target.value)}
                       rows={4}
-                      className="w-full text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-sky-300 resize-none"
+                      className="w-full text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-primary/40 resize-none"
                       placeholder="رزومه، تجارب و افتخارات کاری خود را بنویسید..."
                     />
                     <button
@@ -947,7 +947,7 @@ export default function UserProfile({
                       }`}>
                         <div className="flex items-center justify-between font-bold text-xs">
                           <span className="flex items-center gap-1.5">
-                            <Search className="w-4 h-4 text-sky-600" />
+                            <Search className="w-4 h-4 text-primary" />
                             فرصت‌های شغلی
                           </span>
                           <span className={`text-caption px-2 py-0.5 rounded-md font-bold ${
@@ -1005,8 +1005,8 @@ export default function UserProfile({
                       <div className="border-t border-slate-200/50 pt-3 flex justify-between items-center gap-4">
                         <p className="text-xs text-slate-500 leading-normal">در صورت لغو قرارداد یا عدم پایبندی به شرایط کتبی، می‌توانید همکاری را از این بخش قطع نمایید.</p>
                         {isTerminatingContract ? (
-                          <div className="flex flex-col gap-2 bg-rose-50 border border-rose-200 p-3 rounded-xl">
-                            <span className="text-xs font-bold text-rose-800">آیا از قطع همکاری و لغو رسمی قرارداد اطمینان دارید؟</span>
+                          <div className="flex flex-col gap-2 bg-red-50 border border-red-200 p-3 rounded-xl">
+                            <span className="text-xs font-bold text-red-800">آیا از قطع همکاری و لغو رسمی قرارداد اطمینان دارید؟</span>
                             <div className="flex gap-2 justify-end">
                               <button
                                 onClick={async () => {
@@ -1020,7 +1020,7 @@ export default function UserProfile({
                                   }
                                   toast(`همکاری با (${profileUser.name}) پایان یافت.`);
                                 }}
-                                className="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer"
+                                className="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer"
                               >
                                 بله، قطع همکاری
                               </button>
@@ -1035,7 +1035,7 @@ export default function UserProfile({
                         ) : (
                           <button
                             onClick={() => setIsTerminatingContract(true)}
-                            className="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all cursor-pointer whitespace-nowrap"
+                            className="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all cursor-pointer whitespace-nowrap"
                           >
                             قطع همکاری و تسویه حساب
                           </button>
@@ -1070,7 +1070,7 @@ export default function UserProfile({
                             <button
                               type="button"
                               onClick={() => handleRemoveSkill(skill.name)}
-                              className="text-rose-500 hover:text-rose-700 mr-1.5 font-bold cursor-pointer"
+                              className="text-red-500 hover:text-red-700 mr-1.5 font-bold cursor-pointer"
                               title="حذف مهارت"
                             >
                               ×
@@ -1092,7 +1092,7 @@ export default function UserProfile({
                         placeholder="عنوان مهارت (مثال: آمبره روسی)"
                         value={newSkillName}
                         onChange={(e) => setNewSkillName(e.target.value)}
-                        className="flex-1 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs text-slate-700 outline-none focus:border-sky-300"
+                        className="flex-1 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs text-slate-700 outline-none focus:border-primary/40"
                       />
                       <select
                         value={newSkillCategory}
@@ -1158,7 +1158,7 @@ export default function UserProfile({
                             placeholder="مثال: فرنچ لمینت ناخن"
                             value={newPortfolioTitle}
                             onChange={(e) => setNewPortfolioTitle(e.target.value)}
-                            className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-sky-300"
+                            className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-primary/40"
                           />
                         </div>
                         <div>
@@ -1169,7 +1169,7 @@ export default function UserProfile({
                               placeholder="آدرس عکس یا انتخاب فایل..."
                               value={newPortfolioImg}
                               onChange={(e) => setNewPortfolioImg(e.target.value)}
-                              className="flex-1 bg-white border border-slate-200 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-sky-300"
+                              className="flex-1 bg-white border border-slate-200 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-primary/40"
                             />
                             <label className="bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold px-3 py-2 rounded-lg cursor-pointer flex items-center justify-center gap-1 transition-all shrink-0">
                               <Upload className="w-3.5 h-3.5" />
@@ -1191,7 +1191,7 @@ export default function UserProfile({
                           placeholder="مثال: استفاده از تاپ شاین کریستالی با تکنیک روسی بدون سوهان زبر"
                           value={newPortfolioDesc}
                           onChange={(e) => setNewPortfolioDesc(e.target.value)}
-                          className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-sky-300"
+                          className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-primary/40"
                         />
                       </div>
                       <button
@@ -1225,7 +1225,7 @@ export default function UserProfile({
                             <button
                               type="button"
                               onClick={() => handleRemovePortfolioItem(item.id)}
-                              className="absolute top-2 right-2 bg-rose-600/95 hover:bg-rose-700 text-white p-1 rounded-lg shadow-sm transition-all"
+                              className="absolute top-2 right-2 bg-red-600/95 hover:bg-red-700 text-white p-1 rounded-lg shadow-sm transition-all"
                               title="حذف نمونه‌کار"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -1253,7 +1253,7 @@ export default function UserProfile({
                     {canEditProfile && (
                       <button
                         onClick={() => setShowUploadCertForm(!showUploadCertForm)}
-                        className="text-xs bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold px-3 py-1.5 rounded-xl border border-sky-100 transition-all flex items-center gap-1 cursor-pointer"
+                        className="text-xs bg-primary-soft hover:bg-primary-soft text-primary-hover font-bold px-3 py-1.5 rounded-xl border border-primary-soft transition-all flex items-center gap-1 cursor-pointer"
                       >
                         {showUploadCertForm ? "بستن فرم آپلود" : "آپلود سند تصویری مدرک"}
                       </button>
@@ -1271,14 +1271,14 @@ export default function UserProfile({
                             className="bg-slate-50/75 border border-slate-200 rounded-xl p-3 flex items-center justify-between text-xs text-slate-700"
                           >
                             <span className="flex items-center gap-1.5 font-bold text-slate-800">
-                              <ShieldCheck className="w-4 h-4 text-sky-600 shrink-0" />
+                              <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
                               <span className="truncate">{cert}</span>
                             </span>
                             {canEditProfile && (
                               <button
                                 type="button"
                                 onClick={() => handleRemoveCertification(cert)}
-                                className="text-rose-500 hover:text-rose-700 font-bold text-xs cursor-pointer"
+                                className="text-red-500 hover:text-red-700 font-bold text-xs cursor-pointer"
                               >
                                 حذف
                               </button>
@@ -1312,35 +1312,35 @@ export default function UserProfile({
 
                   {/* Upload Certificate Document Form */}
                   {canEditProfile && showUploadCertForm && (
-                    <form onSubmit={handleAddUploadedCertificate} className="p-4 bg-sky-50/40 border border-sky-100 rounded-xl space-y-3.5 animate-slide-down">
-                      <h4 className="text-xs font-bold text-sky-900 flex items-center gap-1.5">
-                        <Upload className="w-4 h-4 text-sky-600" />
+                    <form onSubmit={handleAddUploadedCertificate} className="p-4 bg-primary-soft/40 border border-primary-soft rounded-xl space-y-3.5 animate-slide-down">
+                      <h4 className="text-xs font-bold text-primary-hover flex items-center gap-1.5">
+                        <Upload className="w-4 h-4 text-primary" />
                         آپلود فایل تصویری گواهینامه برای تایید پلتفرم
                       </h4>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="space-y-1">
-                          <label className="block text-xs text-sky-950 font-bold">عنوان گواهینامه آموزشی:</label>
+                          <label className="block text-xs text-primary-hover font-bold">عنوان گواهینامه آموزشی:</label>
                           <input
                             type="text"
                             required
                             placeholder="مثال: سرتیفیکیت مستر ناخن فنی حرفه‌ای"
                             value={newUploadCertTitle}
                             onChange={(e) => setNewUploadCertTitle(e.target.value)}
-                            className="w-full bg-white border border-sky-200/80 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-sky-500 font-bold"
+                            className="w-full bg-white border border-primary/20 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-primary font-bold"
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="block text-xs text-sky-950 font-bold">انتخاب تصویر سند مدرک:</label>
+                          <label className="block text-xs text-primary-hover font-bold">انتخاب تصویر سند مدرک:</label>
                           <div className="flex gap-2">
                             <input
                               type="text"
                               placeholder="آدرس عکس یا آپلود فایل..."
                               value={newUploadCertImg}
                               onChange={(e) => setNewUploadCertImg(e.target.value)}
-                              className="flex-1 bg-white border border-sky-200/80 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-sky-500 text-left font-bold"
+                              className="flex-1 bg-white border border-primary/20 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-primary text-left font-bold"
                               dir="ltr"
                             />
-                            <label className="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer flex items-center justify-center gap-1 transition-all shrink-0">
+                            <label className="bg-primary hover:bg-primary-hover text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer flex items-center justify-center gap-1 transition-all shrink-0">
                               <Upload className="w-3.5 h-3.5" />
                               <span>انتخاب فایل</span>
                               <input
@@ -1355,7 +1355,7 @@ export default function UserProfile({
                       </div>
                       <button
                         type="submit"
-                        className="w-full bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold py-2.5 rounded-xl transition-all cursor-pointer shadow-xs"
+                        className="w-full bg-primary hover:bg-primary-hover text-white text-xs font-bold py-2.5 rounded-xl transition-all cursor-pointer shadow-xs"
                       >
                         ارسال برای تایید مدیریت سالن
                       </button>
@@ -1404,8 +1404,8 @@ export default function UserProfile({
                                   </span>
                                 )}
                                 {doc.status === "rejected" && (
-                                  <span className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-0.5">
-                                    <AlertCircle className="w-3 h-3 text-rose-600" />
+                                  <span className="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 flex items-center gap-0.5">
+                                    <AlertCircle className="w-3 h-3 text-red-600" />
                                     رد شده
                                   </span>
                                 )}
@@ -1416,7 +1416,7 @@ export default function UserProfile({
                               <button
                                 type="button"
                                 onClick={() => handleRemoveUploadedCertificate(doc.id)}
-                                className="absolute top-1.5 right-1.5 bg-slate-900/70 hover:bg-rose-600 text-white p-1 rounded-lg shadow-sm transition-all"
+                                className="absolute top-1.5 right-1.5 bg-slate-900/70 hover:bg-red-600 text-white p-1 rounded-lg shadow-sm transition-all"
                                 title="حذف سند"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -1615,11 +1615,11 @@ export default function UserProfile({
                             )}
                             {post.authorId === currentUser.id && (
                               postIdToDelete === post.id ? (
-                                <div className="flex items-center gap-1.5 bg-rose-50 border border-rose-100 p-1 px-2 rounded-xl text-xs">
-                                  <span className="font-bold text-rose-700">حذف شود؟</span>
+                                <div className="flex items-center gap-1.5 bg-red-50 border border-red-100 p-1 px-2 rounded-xl text-xs">
+                                  <span className="font-bold text-red-700">حذف شود؟</span>
                                   <button
                                     onClick={() => handleProfileDeletePost(post.id)}
-                                    className="bg-rose-600 hover:bg-rose-700 text-white font-bold px-2 py-0.5 rounded-md cursor-pointer text-caption"
+                                    className="bg-red-600 hover:bg-red-700 text-white font-bold px-2 py-0.5 rounded-md cursor-pointer text-caption"
                                   >
                                     بله
                                   </button>
@@ -1633,7 +1633,7 @@ export default function UserProfile({
                               ) : (
                                 <button
                                   onClick={() => setPostIdToDelete(post.id)}
-                                  className="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-slate-50 transition-all cursor-pointer"
+                                  className="text-slate-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-slate-50 transition-all cursor-pointer"
                                   title="حذف این پست"
                                 >
                                   <Trash2 className="w-4 h-4" />
@@ -1658,10 +1658,10 @@ export default function UserProfile({
                           <button
                             onClick={() => handleProfileLikePost(post.id)}
                             className={`flex items-center gap-1.5 transition-all hover:scale-105 cursor-pointer ${
-                              isLikedByMe ? "text-rose-600 font-extrabold" : "hover:text-slate-700"
+                              isLikedByMe ? "text-red-600 font-extrabold" : "hover:text-slate-700"
                             }`}
                           >
-                            <Heart className={`w-4.5 h-4.5 ${isLikedByMe ? "fill-rose-600 text-rose-600" : ""}`} />
+                            <Heart className={`w-4.5 h-4.5 ${isLikedByMe ? "fill-red-600 text-red-600" : ""}`} />
                             <span>{toPersianDigits(post.likesCount)} پسند</span>
                           </button>
 

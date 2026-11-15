@@ -67,7 +67,7 @@ export function AccountMenu({ user, onOpenProfile, onLogout }: Props) {
             type="button"
             role="menuitem"
             onClick={() => { setOpen(false); onLogout(); }}
-            className="w-full flex items-center gap-2.5 h-11 px-3 rounded-xl text-sm text-right text-rose-700 hover:bg-rose-50"
+            className="w-full flex items-center gap-2.5 h-11 px-3 rounded-xl text-sm text-right text-red-700 hover:bg-red-50"
           >
             <LogOut className="w-4.5 h-4.5" />
             خروج از حساب

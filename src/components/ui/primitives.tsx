@@ -8,8 +8,8 @@ const VARIANTS: Record<ButtonVariant, string> = {
   primary: "bg-primary text-white hover:bg-primary-hover shadow-sm",
   secondary: "bg-white text-slate-700 border border-slate-300 hover:bg-slate-50",
   ghost: "bg-transparent text-slate-600 hover:bg-slate-100",
-  danger: "bg-rose-600 text-white hover:bg-rose-700 shadow-sm",
-  "danger-outline": "bg-white text-rose-600 border border-rose-200 hover:bg-rose-50",
+  danger: "bg-red-600 text-white hover:bg-red-700 shadow-sm",
+  "danger-outline": "bg-white text-red-600 border border-red-200 hover:bg-red-50",
   success: "bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm",
 };
 
@@ -53,7 +53,7 @@ export function Field({ label, hint, error, children, className = "" }: {
       <label htmlFor={id} className="block text-xs font-medium text-slate-700">{label}</label>
       {children({ id, "aria-invalid": error ? true : undefined, "aria-describedby": describedBy })}
       {hint && !error && <p id={hintId} className="text-xs text-slate-500">{hint}</p>}
-      {error && <p id={errorId} className="text-xs text-rose-600 font-medium">{error}</p>}
+      {error && <p id={errorId} className="text-xs text-red-600 font-medium">{error}</p>}
     </div>
   );
 }
@@ -61,7 +61,7 @@ export function Field({ label, hint, error, children, className = "" }: {
 /** Standard text input styling (h-11, rounded-xl, visible focus). */
 export const inputClass =
   "w-full h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 " +
-  "focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none aria-[invalid=true]:border-rose-400";
+  "focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none aria-[invalid=true]:border-red-400";
 
 export function EmptyState({ icon: Icon, title, hint, action }: {
   icon: React.ComponentType<{ className?: string }>;
@@ -134,7 +134,7 @@ export function Badge({ tone = "neutral", children, className = "" }: { tone?: "
     primary: "bg-primary-soft text-primary-hover",
     success: "bg-emerald-50 text-emerald-700",
     warning: "bg-amber-50 text-amber-800",
-    danger: "bg-rose-50 text-rose-700",
+    danger: "bg-red-50 text-red-700",
     vip: "bg-amber-100 text-amber-900",
   };
   return <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-caption font-bold whitespace-nowrap ${tones[tone]} ${className}`}>{children}</span>;

@@ -129,7 +129,7 @@ export default function HiringMarketplace({
     if (user.yearsOfExperience && user.yearsOfExperience >= 7) {
       badges.push({ 
         label: "تأییدشده", 
-        color: "bg-sky-50 text-sky-800 border-sky-200", 
+        color: "bg-primary-soft text-primary-hover border-primary/25", 
         desc: "بیش از ۷ سال سابقه ممیزی شده" 
       });
     } else if (strength >= 80) {
@@ -451,7 +451,7 @@ export default function HiringMarketplace({
                         <button
                           type="button"
                           onClick={() => setJobAppFile(null)}
-                          className="text-slate-400 hover:text-rose-500 p-1.5 text-xs transition-colors shrink-0 font-bold"
+                          className="text-slate-400 hover:text-red-500 p-1.5 text-xs transition-colors shrink-0 font-bold"
                         >
                           حذف
                         </button>
@@ -836,7 +836,7 @@ export default function HiringMarketplace({
                   placeholder="مثال: ۱۵,۰۰۰,۰۰۰ تومان ثابت + ۳۰ درصد پورسانت"
                   value={offerAmount}
                   onChange={(e) => setOfferAmount(e.target.value)}
-                  className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-sky-300"
+                  className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-primary/40"
                 />
               </div>
 
@@ -848,7 +848,7 @@ export default function HiringMarketplace({
                   value={offerMessage}
                   onChange={(e) => setOfferMessage(e.target.value)}
                   rows={4}
-                  className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-sky-300 resize-none"
+                  className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs text-slate-700 outline-none focus:border-primary/40 resize-none"
                 />
               </div>
 

@@ -217,7 +217,7 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
   // Code entry block, shown under the form once a code has been sent.
   const renderOtpStep = (mode: "login" | "register") =>
     otpPhone && (
-      <div className="space-y-2 p-3 bg-sky-50 border border-sky-200 rounded-2xl animate-fade-in">
+      <div className="space-y-2 p-3 bg-primary-soft border border-primary/25 rounded-2xl animate-fade-in">
         <label className="block text-xs text-slate-600 font-bold mr-1">
           کد ۵ رقمی ارسال‌شده به {toPersianDigits(otpPhone)} *
         </label>
@@ -292,7 +292,7 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
             
             {/* Feedback Notifications */}
             {errorMsg && (
-              <div className="bg-rose-50 border border-rose-200 text-rose-700 p-3.5 rounded-2xl text-xs font-bold flex items-center gap-2 animate-fade-in">
+              <div className="bg-red-50 border border-red-200 text-red-700 p-3.5 rounded-2xl text-xs font-bold flex items-center gap-2 animate-fade-in">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{errorMsg}</span>
               </div>

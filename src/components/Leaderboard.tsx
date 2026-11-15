@@ -84,8 +84,8 @@ export default function Leaderboard({ allUsers = [], onSelectArtist, onChangeTab
 
       {/* Gamification Badges Explainer */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-white border border-sky-100 rounded-xl p-3 space-y-1.5 text-right">
-          <div className="flex items-center gap-1.5 text-sky-700">
+        <div className="bg-white border border-primary-soft rounded-xl p-3 space-y-1.5 text-right">
+          <div className="flex items-center gap-1.5 text-primary-hover">
             <CheckCircle className="w-3.5 h-3.5" />
             <h4 className="text-xs font-bold">نشان طلایی «تأییدشده»</h4>
           </div>

@@ -865,7 +865,7 @@ export default function StaffManagement({
                           <p className="text-caption text-slate-400 font-bold">تراز نهایی معین پرسنل:</p>
                           <p className={`text-sm font-black ${
                             balanceSummary.netBalance > 0 ? "text-emerald-600" : 
-                            balanceSummary.netBalance < 0 ? "text-rose-600" : "text-slate-600"
+                            balanceSummary.netBalance < 0 ? "text-red-600" : "text-slate-600"
                           }`}>
                             {balanceSummary.netBalance > 0 ? `${formatToman(balanceSummary.netBalance)} + طلبکار` :
                              balanceSummary.netBalance < 0 ? `${formatToman(Math.abs(balanceSummary.netBalance))} - بدهکار` : "تسویه کامل"}
@@ -999,7 +999,7 @@ export default function StaffManagement({
                           <div className="flex items-center gap-2">
                             <h4 className="text-xs font-bold text-slate-900">{artist.name}</h4>
                             {artist.isVerified ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-sky-50 text-sky-600 text-caption font-bold rounded-md border border-sky-200">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-primary-soft text-primary text-caption font-bold rounded-md border border-primary/25">
                                 <Check className="w-3 h-3 shrink-0" />
                                 تایید شده (Verified)
                               </span>
@@ -1062,7 +1062,7 @@ export default function StaffManagement({
                                   </span>
                                 )}
                                 {cert.status === "rejected" && (
-                                  <span className="px-2 py-0.5 bg-rose-100 text-rose-800 text-caption font-bold rounded-md shrink-0 border border-rose-200/40">
+                                  <span className="px-2 py-0.5 bg-red-100 text-red-800 text-caption font-bold rounded-md shrink-0 border border-red-200/40">
                                     مردود شده
                                   </span>
                                 )}
@@ -1094,7 +1094,7 @@ export default function StaffManagement({
                                     <button
                                       type="button"
                                       onClick={() => handleUpdateCertificateStatus(artist.id, cert.id, "rejected")}
-                                      className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition-all flex items-center gap-1 cursor-pointer"
+                                      className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg transition-all flex items-center gap-1 cursor-pointer"
                                     >
                                       <X className="w-3.5 h-3.5" />
                                       عدم تایید
@@ -1192,19 +1192,19 @@ export default function StaffManagement({
               </div>
 
               {newCourseIsOnline && (
-                <div className="bg-sky-50/50 border border-sky-200 p-4 rounded-xl space-y-1.5 animate-slide-down">
-                  <label className="text-xs font-bold text-sky-800 flex items-center gap-1">
-                    <Video className="w-4 h-4 text-sky-600 animate-pulse" />
+                <div className="bg-primary-soft/50 border border-primary/25 p-4 rounded-xl space-y-1.5 animate-slide-down">
+                  <label className="text-xs font-bold text-primary-hover flex items-center gap-1">
+                    <Video className="w-4 h-4 text-primary animate-pulse" />
                     لینک اختصاصی ویدیوکنفرانس کلاس آنلاین (گوگل میت):
                   </label>
-                  <p className="text-caption text-sky-600/80 font-bold">این لینک در زمان شروع کلاس جهت هدایت و ورود آنلاین مدرس (Salon Teacher) و آرتیست‌ها استفاده خواهد شد.</p>
+                  <p className="text-caption text-primary/80 font-bold">این لینک در زمان شروع کلاس جهت هدایت و ورود آنلاین مدرس (Salon Teacher) و آرتیست‌ها استفاده خواهد شد.</p>
                   <input
                     type="url"
                     required={newCourseIsOnline}
                     placeholder="https://meet.google.com/abc-defg-hij"
                     value={newCourseMeetUrl}
                     onChange={(e) => setNewCourseMeetUrl(e.target.value)}
-                    className="w-full text-xs text-slate-800 bg-white border border-sky-200 rounded-xl p-3 focus:outline-none focus:border-primary transition-all"
+                    className="w-full text-xs text-slate-800 bg-white border border-primary/25 rounded-xl p-3 focus:outline-none focus:border-primary transition-all"
                   />
                 </div>
               )}
@@ -1236,7 +1236,7 @@ export default function StaffManagement({
                           onClick={() => toggleArtistForCourse(artist.id)}
                           className={`p-2.5 rounded-xl border text-right flex items-center gap-2 transition-all cursor-pointer ${
                             isSelected
-                              ? "bg-sky-50 border-sky-300 text-sky-900 shadow-xs"
+                              ? "bg-primary-soft border-primary/40 text-primary-hover shadow-xs"
                               : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
                           }`}
                         >

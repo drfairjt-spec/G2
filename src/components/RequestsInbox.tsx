@@ -190,7 +190,7 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
                         <button
                           type="button"
                           onClick={() => onUpdateStatus(req.id, "declined")}
-                          className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-caption font-bold py-1 rounded-lg transition-all cursor-pointer"
+                          className="flex-1 bg-red-50 hover:bg-red-100 text-red-700 text-caption font-bold py-1 rounded-lg transition-all cursor-pointer"
                         >
                           رد درخواست
                         </button>
@@ -244,7 +244,7 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
                                 onUpdateLeaveRequests(leaveRequests.filter(item => item.id !== l.id));
                                 try { await fetch(`/api/leave-requests/${l.id}`, { method: 'DELETE' }); } catch (e) { /* ignore */ }
                               }}
-                              className="text-rose-500 hover:text-rose-700 font-bold text-xs cursor-pointer bg-rose-50 px-2 py-0.5 rounded"
+                              className="text-red-500 hover:text-red-700 font-bold text-xs cursor-pointer bg-red-50 px-2 py-0.5 rounded"
                             >
                               حذف
                             </button>
@@ -605,7 +605,7 @@ export default function RequestsInbox({
         );
       case "declined":
         return (
-          <span className="inline-flex items-center gap-1 bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold px-2.5 py-1 rounded-full">
+          <span className="inline-flex items-center gap-1 bg-red-50 text-red-700 border border-red-200 text-xs font-bold px-2.5 py-1 rounded-full">
             <X className="w-3 h-3" /> رد شده
           </span>
         );
@@ -617,7 +617,7 @@ export default function RequestsInbox({
         );
       case "logged":
         return (
-          <span className="inline-flex items-center gap-1 bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold px-2.5 py-1 rounded-full">
+          <span className="inline-flex items-center gap-1 bg-primary-soft text-primary-hover border border-primary/25 text-xs font-bold px-2.5 py-1 rounded-full">
             <FileText className="w-3 h-3" /> ثبت مکانیزه
           </span>
         );
@@ -750,7 +750,7 @@ export default function RequestsInbox({
                               </button>
                               <button
                                 onClick={() => handleUpdateClientRequestStatus(req.id, "declined")}
-                                className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold py-1.5 rounded-lg transition-all"
+                                className="flex-1 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold py-1.5 rounded-lg transition-all"
                               >
                                 رد درخواست
                               </button>
@@ -779,7 +779,7 @@ export default function RequestsInbox({
           {activeManagerTab === "hiring" && (
             <div className="space-y-4">
               <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-                <ArrowUpRight className="w-4 h-4 text-sky-600" />
+                <ArrowUpRight className="w-4 h-4 text-primary" />
                 پیشنهادهای استخدامی ارسالی شما به آرتیست‌ها ({toPersianDigits(managerOutgoingOffers.length)})
               </h3>
 
@@ -793,7 +793,7 @@ export default function RequestsInbox({
                       </div>
                       <p className="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg leading-relaxed">{offer.message}</p>
                       {offer.offerAmount && (
-                        <div className="text-xs text-sky-600 font-bold">مبلغ پیشنهادی: {offer.offerAmount}</div>
+                        <div className="text-xs text-primary font-bold">مبلغ پیشنهادی: {offer.offerAmount}</div>
                       )}
                       <div className="text-caption text-slate-400 font-bold">ثبت شده در: {toPersianDigits(offer.createdAt)}</div>
                     </div>
@@ -841,11 +841,11 @@ export default function RequestsInbox({
                               بررسی و استخدام رسمی
                             </button>
                             {declineConfirmId === app.id ? (
-                              <div className="flex items-center gap-1.5 bg-rose-50 border border-rose-100 p-1 px-2 rounded-lg text-caption">
-                                <span className="font-bold text-rose-700">رد شود؟</span>
+                              <div className="flex items-center gap-1.5 bg-red-50 border border-red-100 p-1 px-2 rounded-lg text-caption">
+                                <span className="font-bold text-red-700">رد شود؟</span>
                                 <button
                                   onClick={() => handleDeclineApplication(app.id)}
-                                  className="bg-rose-600 hover:bg-rose-700 text-white font-bold px-2 py-0.5 rounded-md cursor-pointer text-caption"
+                                  className="bg-red-600 hover:bg-red-700 text-white font-bold px-2 py-0.5 rounded-md cursor-pointer text-caption"
                                 >
                                   بله
                                 </button>
@@ -859,7 +859,7 @@ export default function RequestsInbox({
                             ) : (
                               <button
                                 onClick={() => setDeclineConfirmId(app.id)}
-                                className="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                                className="bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg transition-all cursor-pointer"
                               >
                                 رد درخواست
                               </button>
@@ -978,7 +978,7 @@ export default function RequestsInbox({
                           {lr.note && (
                             <p className="text-xs text-slate-400 italic pt-1 border-t border-slate-200">توضیح پرسنل: {lr.note}</p>
                           )}
-                          <p className="text-caption text-sky-600 font-bold pt-1">
+                          <p className="text-caption text-primary font-bold pt-1">
                             {lr.requiresApproval ? "⚠️ نیاز به تایید مدیریت (قرارداد حقوق ثابت)" : "✓ ثبت مکانیزه موجه (کادر غیرثابت)"}
                           </p>
                         </div>
@@ -993,7 +993,7 @@ export default function RequestsInbox({
                             </button>
                             <button
                               onClick={() => handleUpdateLeaveStatus(lr.id, "declined")}
-                              className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold py-1.5 rounded-lg transition-all cursor-pointer"
+                              className="flex-1 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold py-1.5 rounded-lg transition-all cursor-pointer"
                             >
                               مخالفت با مرخصی
                             </button>
@@ -1112,12 +1112,12 @@ export default function RequestsInbox({
                                     موضوع: {msg.subject}
                                   </span>
                                   {!isMsgRead && (
-                                    <span className="bg-rose-500 text-white text-caption font-bold px-1.5 py-0.5 rounded-md animate-pulse">
+                                    <span className="bg-red-500 text-white text-caption font-bold px-1.5 py-0.5 rounded-md animate-pulse">
                                       پیام جدید
                                     </span>
                                   )}
                                   {isSuperAdmin && (
-                                    <span className="bg-sky-50 text-sky-700 text-caption font-bold px-1.5 py-0.5 rounded-md border border-sky-100">
+                                    <span className="bg-primary-soft text-primary-hover text-caption font-bold px-1.5 py-0.5 rounded-md border border-primary-soft">
                                       آرشیو سوپر ادمین
                                     </span>
                                   )}
@@ -1256,7 +1256,7 @@ export default function RequestsInbox({
                     <div className="bg-slate-50 p-2.5 rounded-lg text-xs text-slate-700 leading-relaxed space-y-1">
                       <p>{offer.message}</p>
                       {offer.offerAmount && (
-                        <p className="text-xs text-sky-600 font-bold pt-1.5 border-t border-slate-200">بسته پیشنهادی: {offer.offerAmount}</p>
+                        <p className="text-xs text-primary font-bold pt-1.5 border-t border-slate-200">بسته پیشنهادی: {offer.offerAmount}</p>
                       )}
                     </div>
 
@@ -1270,7 +1270,7 @@ export default function RequestsInbox({
                         </button>
                         <button
                           onClick={() => handleUpdateOfferStatus(offer.id, "declined")}
-                          className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold py-1.5 rounded-lg transition-all"
+                          className="flex-1 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold py-1.5 rounded-lg transition-all"
                         >
                           رد پیشنهاد
                         </button>
@@ -1357,7 +1357,7 @@ export default function RequestsInbox({
                           </button>
                           <button
                             onClick={() => handleUpdateClientRequestStatus(req.id, "declined")}
-                            className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold py-1.5 rounded-lg transition-all"
+                            className="flex-1 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold py-1.5 rounded-lg transition-all"
                           >
                             رد درخواست
                           </button>
@@ -1405,13 +1405,13 @@ export default function RequestsInbox({
                     </div>
 
                     {req.status === "cancelled" && req.cancellation && (
-                      <div className="p-2.5 bg-rose-50/40 rounded-xl border border-rose-100 text-xs text-rose-800 space-y-1 font-bold">
+                      <div className="p-2.5 bg-red-50/40 rounded-xl border border-red-100 text-xs text-red-800 space-y-1 font-bold">
                         <p>علت لغو: {req.cancellation.reasonCategory}</p>
                         {req.cancellation.reasonNote && (
                           <p className="text-slate-500">توضیح: {req.cancellation.reasonNote}</p>
                         )}
                         {req.cancellation.feeApplied && req.cancellation.feeAmount !== undefined && (
-                          <p className="text-rose-600 font-black">جریمه لغو اعمال شده: {formatToman(req.cancellation.feeAmount)}</p>
+                          <p className="text-red-600 font-black">جریمه لغو اعمال شده: {formatToman(req.cancellation.feeAmount)}</p>
                         )}
                       </div>
                     )}
@@ -1421,7 +1421,7 @@ export default function RequestsInbox({
                     <button
                       type="button"
                       onClick={() => setCancellingRequest(req)}
-                      className="w-full mt-2.5 py-2 bg-rose-50 hover:bg-rose-100/80 text-rose-700 text-xs font-bold rounded-xl transition-all cursor-pointer text-center border border-rose-100/50"
+                      className="w-full mt-2.5 py-2 bg-red-50 hover:bg-red-100/80 text-red-700 text-xs font-bold rounded-xl transition-all cursor-pointer text-center border border-red-100/50"
                     >
                       لغو نوبت
                     </button>
