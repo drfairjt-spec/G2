@@ -45,6 +45,18 @@ function routeHash(tab: TabId, profileId: string) {
   return tab === "profile" ? `#/profile/${encodeURIComponent(profileId)}` : `#/${tab}`;
 }
 
+/**
+ * Per-account data cached in this browser (bookings, ledger, leave and hiring
+ * offers). Cleared on sign-out or an expired session so the next person on a
+ * shared salon device does not find the previous account's data in storage.
+ */
+const PRIVATE_CACHE_KEYS = ["logged_in_user_id", "client_requests", "transactions", "leave_requests", "offers"];
+function clearPrivateCache() {
+  for (const k of PRIVATE_CACHE_KEYS) {
+    try { localStorage.removeItem(`legendin_${k}`); } catch { /* storage blocked */ }
+  }
+}
+
 function safeLoadArray<T>(key: string, fallback: T[]): T[] {
   try {
     const saved = localStorage.getItem(key);
@@ -438,6 +450,17 @@ export default function App() {
   // LOGIN & REGISTER HANDLERS
   const getDefaultTabForRole = defaultTabFor;
 
+  // Signed out (or session expired): drop the account's cached data from
+  // memory and from this browser's storage.
+  const forgetAccountData = () => {
+    clearPrivateCache();
+    setClientRequests([]);
+    setTransactions([]);
+    setLeaveRequests([]);
+    setHiringOffers([]);
+    setCurrentUser(null);
+  };
+
   // The cached user id only lets the UI render immediately; the session
   // cookie is the real identity, so confirm it with the server on load.
   useEffect(() => {
@@ -446,8 +469,7 @@ export default function App() {
       .then(async res => {
         if (cancelled) return;
         if (res.status === 401) {
-          localStorage.removeItem("legendin_logged_in_user_id");
-          setCurrentUser(null);
+          forgetAccountData();
           return;
         }
         if (!res.ok) return; // server hiccup: keep the cached view
@@ -488,8 +510,7 @@ export default function App() {
     if (!ok) return;
     // End the server session (httpOnly cookie) as well as the local cache.
     apiFetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
-    localStorage.removeItem("legendin_logged_in_user_id");
-    setCurrentUser(null);
+    forgetAccountData();
   };
 
   // RESET ALL SIMULATION DATA TO ORIGINAL SEED STATES
