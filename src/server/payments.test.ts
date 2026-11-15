@@ -138,3 +138,17 @@ test('production without a merchant id turns payments off', () => {
     process.env.NODE_ENV = env;
   }
 });
+
+test('the fake-gateway host used by browser tests is ignored in production', () => {
+  const env = process.env.NODE_ENV;
+  process.env.ZARINPAL_TEST_HOST = 'http://127.0.0.1:3980';
+  try {
+    process.env.NODE_ENV = 'development';
+    assert.equal(payments.gatewayConfig().host, 'http://127.0.0.1:3980');
+    process.env.NODE_ENV = 'production';
+    assert.match(payments.gatewayConfig().host, /^https:\/\/(sandbox|payment)\.zarinpal\.com$/);
+  } finally {
+    process.env.NODE_ENV = env;
+    delete process.env.ZARINPAL_TEST_HOST;
+  }
+});
