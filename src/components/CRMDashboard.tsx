@@ -209,7 +209,7 @@ export default function CRMDashboard({ currentUser }: { currentUser: User }) {
             <HeartHandshake className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-sm font-black">باشگاه مشتریان و CRM</h2>
+            <h1 className="text-xl font-black">باشگاه مشتریان</h1>
             <p className="text-xs font-bold text-primary-soft mt-0.5">{s.salonName} • بخش‌بندی هوشمند RFM، وفاداری و پیگیری مشتریان</p>
           </div>
         </div>

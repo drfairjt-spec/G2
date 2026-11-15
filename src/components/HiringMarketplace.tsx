@@ -219,9 +219,9 @@ export default function HiringMarketplace({
               کاریابی انحصاری
             </span>
           </div>
-          <h2 className="text-base sm:text-2xl font-black leading-snug">
-            فرصت‌های شغلی فعال و استخدام در سالن‌های برتر کشور
-          </h2>
+          <h1 className="text-xl sm:text-2xl font-black leading-snug">
+            فرصت‌های شغلی در سالن‌های برتر
+          </h1>
           <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-medium max-w-2xl">
             آگهی‌های استخدام سالن‌های معتبر را بررسی کرده، شرح موقعیت شغلی را ببینید و رزومه یا فایل نمونه‌کار خود را ارسال کنید.
           </p>
@@ -554,7 +554,7 @@ export default function HiringMarketplace({
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-primary shrink-0" />
           <div>
-            <h2 className="text-sm sm:text-base font-bold text-slate-950">بازار کار و مأموریت استخدامی کشور</h2>
+            <h1 className="text-xl font-bold text-slate-950">بازار استخدام</h1>
             <p className="text-xs sm:text-xs text-slate-500">پروفایل‌های ممیزی شده پرسنل را مرور کنید، قدرت رزومه‌ها را ببینید و استخدام هوشمند را آغاز کنید.</p>
           </div>
         </div>

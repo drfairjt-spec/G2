@@ -67,9 +67,9 @@ export default function DiscountServices({
             <Percent className="w-3.5 h-3.5 text-amber-400" />
             فرصت‌های استثنایی و لحظه آخری
           </span>
-          <h2 className="text-xl md:text-2xl font-black text-white leading-tight">
+          <h1 className="text-xl md:text-2xl font-black text-white leading-tight">
             نوبت‌های فوق‌العاده با تخفیف‌های ویژه (Discount Services)
-          </h2>
+          </h1>
           <p className="text-xs md:text-sm text-slate-300 leading-relaxed font-medium">
             این نوبت‌ها به دلیل جابه‌جایی یا لغو ناگهانی سایر مراجعین، با تخفیف‌های استثنایی آزاد شده‌اند. با رزرو این نوبت‌های لحظه آخری، هم در هزینه‌های خود صرفه‌جویی کنید و هم به تداوم درآمد آرتیست محبوب خود کمک نمایید!
           </p>

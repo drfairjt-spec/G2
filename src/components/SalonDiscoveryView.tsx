@@ -114,7 +114,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
   return (
     <div className="w-full space-y-5">
       {/* Compact hero: one line of value, then search */}
-      <section className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-6 space-y-3">
+      <section className="pt-2 space-y-4">
         <div className="space-y-1">
           <h1 className="text-xl font-bold text-slate-900">سالن و آرتیست زیبایی پیدا کنید و آنلاین نوبت بگیرید</h1>
           <p className="text-sm text-slate-500">نمونه‌کار ببینید، خدمت را انتخاب کنید و زمان آزاد را رزرو کنید.</p>

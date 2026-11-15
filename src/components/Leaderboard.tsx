@@ -67,11 +67,11 @@ export default function Leaderboard({ allUsers = [], onSelectArtist, onChangeTab
     <div className="space-y-4 sm:space-y-5 text-right" dir="rtl">
       
       {/* Intro Header */}
-      <div className="bg-white border border-slate-100 rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3 min-w-0">
+      <div className="pt-2 flex flex-col md:flex-row md:items-center justify-between gap-3 min-w-0">
         <div className="flex items-center gap-2 min-w-0">
           <Award className="w-5 h-5 text-primary shrink-0" />
           <div className="min-w-0">
-            <h2 className="text-xs sm:text-sm font-bold text-slate-950 break-words">باشگاه نخبگان زیبایی و تالار مشاهیر</h2>
+            <h1 className="text-xl font-bold text-slate-950 break-words">برترین آرتیست‌ها</h1>
             <p className="text-caption sm:text-xs text-slate-500 break-words">جایگاه هنرمندان ممیزی‌شده با بیشترین میزان رضایت مشتری و تکمیل رزومه کاری.</p>
           </div>
         </div>

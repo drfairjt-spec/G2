@@ -41,6 +41,12 @@ const ExpiredNote = () => (
 );
 
 type BookingFilter = "all" | "pending" | "accepted" | "closed";
+
+/** Bookings that still need an answer come first; the rest keep their order. */
+function pendingFirst<T extends { status: string; preferredDate: string }>(list: T[]): T[] {
+  const needsAnswer = (r: T) => r.status === "pending" && !isExpired(r as any);
+  return [...list.filter(needsAnswer), ...list.filter(r => !needsAnswer(r))];
+}
 const FILTERS: { id: BookingFilter; label: string }[] = [
   { id: "all", label: "همه" },
   { id: "pending", label: "در انتظار" },
@@ -355,11 +361,7 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
               </div>
             )}
           </>
-        ) : (
-          <div className="p-5 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
-            <p className="text-xs text-slate-500 font-bold">📅 جهت مشاهده جزئیات برنامه کاری و تایید سریع نوبت‌ها، روی یکی از روزهای تقویم بالا کلیک کنید.</p>
-          </div>
-        )}
+        ) : null}
       </div>
     </div>
   );
@@ -390,7 +392,8 @@ export default function RequestsInbox({
   
   // View mode toggles
   const [bookingFilter, setBookingFilter] = useState<BookingFilter>("all");
-  const [managerViewMode, setManagerViewMode] = useState<"list" | "calendar">("calendar");
+  // The list (bookings that need an answer first) is the default; the calendar is the second view.
+  const [managerViewMode, setManagerViewMode] = useState<"list" | "calendar">("list");
   const [artistViewMode, setArtistViewMode] = useState<"list" | "calendar">("calendar");
 
   // Manager sub-tabs
@@ -627,14 +630,10 @@ export default function RequestsInbox({
   return (
     <div className="space-y-6 text-right" dir="rtl">
       
-      {/* Box Header */}
-      <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm flex items-center gap-2.5">
-        <Inbox className="w-5 h-5 text-primary" />
-        <div>
-          <h2 className="text-base font-bold text-slate-950">صندوق ورودی و خروجی درخواست‌ها</h2>
-          <p className="text-xs text-slate-500">لیست کلیه پیشنهادهای همکاری پرسنلی، درخواست‌های مرخصی و نوبت‌های مراجعین شما.</p>
-        </div>
-      </div>
+      <h1 className="flex items-center gap-2 text-xl font-bold text-slate-950">
+        <Inbox className="w-6 h-6 text-primary" aria-hidden />
+        درخواست‌ها
+      </h1>
 
       {/* VIEW FOR SALON MANAGER */}
       {currentUser.role === "manager" && (
@@ -685,7 +684,7 @@ export default function RequestsInbox({
                     درخواست‌های نوبت ورودی از طرف مشتریان ({toPersianDigits(managerIncomingRequests.length)})
                   </h3>
                   
-                  <div className="flex bg-slate-100 p-0.5 rounded-lg gap-0.5">
+                  <div className="flex self-start sm:self-auto bg-slate-100 p-0.5 rounded-lg gap-0.5">
                     <button
                       type="button"
                       onClick={() => setManagerViewMode("calendar")}
@@ -720,7 +719,7 @@ export default function RequestsInbox({
                   <div className="space-y-3">
                     <FilterChips value={bookingFilter} onChange={setBookingFilter} list={managerIncomingRequests} />
                     {managerIncomingRequests.some(r => matchesFilter(r, bookingFilter)) ? (
-                      managerIncomingRequests.filter(r => matchesFilter(r, bookingFilter)).map((req) => (
+                      pendingFirst(managerIncomingRequests.filter(r => matchesFilter(r, bookingFilter))).map((req) => (
                         <div key={req.id} className="bg-white border border-slate-100 rounded-2xl p-4.5 shadow-2xs space-y-3.5">
                           <div className="flex items-center justify-between">
                             <div>
@@ -1292,7 +1291,7 @@ export default function RequestsInbox({
                 درخواست‌های نوبت ورودی مشتریان ({toPersianDigits(artistIncomingRequests.length)})
               </h3>
 
-              <div className="flex bg-slate-100 p-0.5 rounded-lg gap-0.5">
+              <div className="flex self-start sm:self-auto bg-slate-100 p-0.5 rounded-lg gap-0.5">
                 <button
                   type="button"
                   onClick={() => setArtistViewMode("calendar")}
@@ -1327,7 +1326,7 @@ export default function RequestsInbox({
               <div className="space-y-3">
                 <FilterChips value={bookingFilter} onChange={setBookingFilter} list={artistIncomingRequests} />
                 {artistIncomingRequests.some(r => matchesFilter(r, bookingFilter)) ? (
-                  artistIncomingRequests.filter(r => matchesFilter(r, bookingFilter)).map((req) => (
+                  pendingFirst(artistIncomingRequests.filter(r => matchesFilter(r, bookingFilter))).map((req) => (
                     <div key={req.id} className="bg-white border border-slate-100 rounded-2xl p-4.5 shadow-2xs space-y-3.5">
                       <div className="flex items-center justify-between">
                         <div>

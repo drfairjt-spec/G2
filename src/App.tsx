@@ -623,25 +623,20 @@ export default function App() {
           
           {/* SIDEBAR: Personal Card info (Desktop Only) */}
           {showSidebar && (
-          <aside className="lg:col-span-1 space-y-5 text-right hidden lg:block">
+          <aside className="lg:col-span-1 space-y-5 pt-2 text-right hidden lg:block">
             
             {isGuest ? (
-              <div className="bg-gradient-to-br from-white to-slate-50 border border-slate-200/80 rounded-2xl p-5 shadow-xs text-center space-y-4">
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mx-auto text-primary">
-                  <Sparkles className="w-6 h-6 animate-pulse" />
-                </div>
-                <div className="space-y-1">
-                  <h3 className="text-xs font-bold text-slate-800">خوش آمدید به لجندین</h3>
-                  <p className="text-caption text-primary font-bold leading-normal">رزرو آنلاین سالن و آرتیست زیبایی</p>
-                </div>
-                <p className="text-xs text-slate-500 leading-relaxed">برای رزرو نوبت و پیگیری آن وارد شوید یا حساب بسازید.</p>
+              <section className="space-y-2 pb-5 border-b border-slate-200">
+                <h2 className="text-sm font-bold text-slate-900">خوش آمدید به لجندین</h2>
+                <p className="text-xs text-slate-500">برای رزرو نوبت و پیگیری آن وارد شوید یا حساب بسازید.</p>
                 <button
+                  type="button"
                   onClick={() => setIsAuthModalOpen(true)}
-                  className="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-md transition-all cursor-pointer active:scale-95"
+                  className="w-full min-h-11 rounded-xl border border-primary text-primary hover:bg-primary-soft text-xs font-bold transition-colors cursor-pointer"
                 >
-                  ورود / عضویت سریع
+                  ورود / عضویت
                 </button>
-              </div>
+              </section>
             ) : (
               /* Short Profile Widget */
               <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-xs">
@@ -738,46 +733,41 @@ export default function App() {
               </div>
             )}
 
-            {/* AI Assistant Promo Sidebar Card */}
-            <div className="bg-gradient-to-br from-emerald-500/5 via-white to-slate-50/50 border border-primary/20 rounded-2xl p-4.5 shadow-xs text-right space-y-3">
-              <div className="flex items-center gap-2">
-                <span className="p-1.5 bg-primary/10 rounded-lg text-primary">
-                  <Sparkles className="w-4 h-4 animate-pulse" />
-                </span>
-                <span className="text-xs font-bold text-primary-hover">دستیار هوشمند لجندین</span>
-              </div>
-              <p className="text-caption text-slate-500 leading-relaxed font-semibold">
-                {currentUser?.role === "manager" 
-                  ? "تحلیل خودکار نوبت‌ها، لود کاری آرتیست‌ها و برآورد زنده سود مالی کل سالن!"
-                  : "به دنبال مدل خاص ناخن زیر ۲ میلیون تومان هستید؟ بهترین آرتیست‌ها و ترندها را بیابید!"}
+            {/* AI assistant: a text link, not another solid button competing with search */}
+            <section className="space-y-1.5 pb-5 border-b border-slate-200">
+              <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
+                <Sparkles className="w-4 h-4 text-primary" aria-hidden />
+                دستیار هوشمند
+              </h2>
+              <p className="text-xs text-slate-500">
+                {currentUser?.role === "manager"
+                  ? "تحلیل نوبت‌ها، بار کاری آرتیست‌ها و برآورد سود سالن."
+                  : "مدل ناخن یا رنگ موی دلخواهتان را بگویید تا آرتیست مناسب را پیدا کند."}
               </p>
               <button
+                type="button"
                 onClick={() => setActiveTab("assistant")}
-                className="w-full py-2 bg-primary hover:bg-primary-hover text-white text-caption font-bold rounded-lg transition-all active:scale-95 cursor-pointer shadow-3xs"
+                className="inline-flex items-center min-h-11 text-xs font-bold text-primary hover:text-primary-hover cursor-pointer"
               >
-                شروع گفتگو با مشاور AI ⚡
+                شروع گفتگو ←
               </button>
-            </div>
+            </section>
 
-            {/* Quick Community Stats Widget */}
-            <div className="bg-white border border-slate-200/80 rounded-2xl p-4.5 shadow-xs space-y-3.5">
-              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">لجندین در یک نگاه</h4>
-              
-              <div className="space-y-2.5 text-xs text-slate-600 font-bold">
-                <div className="flex justify-between">
-                  <span>آرتیست‌های عضو:</span>
-                  <span className="text-slate-900">{toPersianDigits((allUsers || []).filter(u => u.role === "artist").length)} نفر</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>مدیران سالن‌ها:</span>
-                  <span className="text-slate-900">{toPersianDigits((allUsers || []).filter(u => u.role === "manager").length)} نفر</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>کل پست‌های انجمن زیبایی:</span>
-                  <span className="text-slate-900">{toPersianDigits((posts || []).length)} پست</span>
-                </div>
-              </div>
-            </div>
+            <section className="space-y-3">
+              <h2 className="text-sm font-bold text-slate-900">لجندین در یک نگاه</h2>
+              <dl className="space-y-2 text-xs">
+                {[
+                  ["آرتیست‌های عضو", `${toPersianDigits((allUsers || []).filter(u => u.role === "artist").length)} نفر`],
+                  ["سالن‌ها", `${toPersianDigits((allUsers || []).filter(u => u.role === "manager").length)} سالن`],
+                  ["پست‌های انجمن", `${toPersianDigits((posts || []).length)} پست`],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex justify-between">
+                    <dt className="text-slate-500">{k}</dt>
+                    <dd className="font-bold text-slate-900">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
           </aside>
           )}
 

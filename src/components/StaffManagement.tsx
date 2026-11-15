@@ -440,10 +440,10 @@ export default function StaffManagement({
       <div className="bg-gradient-to-l from-primary to-primary-hover rounded-2xl p-5 text-white shadow-md space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
           <div className="space-y-1">
-            <h2 className="text-base font-black flex items-center gap-2">
-              <Users className="w-5 h-5" />
-              مدیریت و مانیتورینگ پرسنل سالن
-            </h2>
+            <h1 className="text-xl font-black flex items-center gap-2">
+              <Users className="w-6 h-6" aria-hidden />
+              پرسنل سالن
+            </h1>
             <p className="text-xs text-white/80">
               تعریف پرسنل جدید، تخصیص خدمات، مانیتورینگ عملکرد، تسویه حساب‌های مالی و مدیریت مرخصی‌های فعالان سالن {currentUser.salonName || "خانه زیبایی لجند"}.
             </p>

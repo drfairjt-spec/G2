@@ -53,12 +53,12 @@ export default function MyEarnings({
     <div className="space-y-6 animate-fade-in" dir="rtl">
       
       {/* Title section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-slate-200/80 rounded-2xl p-5 shadow-3xs">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-2">
         <div>
-          <h2 className="text-sm font-black text-slate-900 flex items-center gap-2">
-            <DollarSign className="w-5 h-5 text-primary" />
-            حسابداری و تراز مالی من
-          </h2>
+          <h1 className="text-xl font-black text-slate-900 flex items-center gap-2">
+            <DollarSign className="w-6 h-6 text-primary" aria-hidden />
+            درآمد و تراز من
+          </h1>
           <p className="text-xs text-slate-400 font-bold mt-1.5 leading-relaxed">
             مشاهده زنده کارکرد خدمات، پرداختی‌های سالن، مانده تصفیه‌نشده و جزئیات قرارداد رسمی پرسنلی شما
           </p>
