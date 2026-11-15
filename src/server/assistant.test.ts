@@ -55,3 +55,33 @@ test('a refused client does not use up the hourly allowance', () => {
   const t0 = Date.now() + 20 * 60 * 60_000;
   for (let i = 0; i < 5; i++) assert.equal(status(() => admit({ id: 'c-free', role: 'client' }, t0 + i)), 403);
 });
+
+test('status: not configured without a key; down for ten minutes after a failure', async () => {
+  const a = await import('./assistant');
+  const key = process.env.GEMINI_API_KEY;
+  try {
+    delete process.env.GEMINI_API_KEY;
+    assert.deepEqual(a.assistantStatus(), { available: false, reason: 'not-configured' });
+    assert.equal(status(() => a.assertAssistantAvailable()), 503);
+    process.env.GEMINI_API_KEY = 'test-key';
+    const t = Date.now();
+    assert.deepEqual(a.assistantStatus(t), { available: true });
+    a.markAssistantDown(t);
+    assert.deepEqual(a.assistantStatus(t + 60_000), { available: false, reason: 'unreachable' });
+    assert.deepEqual(a.assistantStatus(t + 10 * 60_000 + 1), { available: true });
+    a.markAssistantDown(t);
+    a.markAssistantUp();
+    assert.deepEqual(a.assistantStatus(t + 1), { available: true });
+  } finally {
+    if (key === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = key;
+  }
+});
+
+test('a failed Gemini call gives the hourly allowance back', async () => {
+  const a = await import('./assistant');
+  const t0 = Date.now() + 40 * 60 * 60_000;
+  const ids = [0, 1, 2].map(i => admit({ id: 'm1', role: 'manager' }, t0 + i) as unknown as string);
+  assert.equal(status(() => admit({ id: 'm1', role: 'manager' }, t0 + 5)), 429);
+  a.refundChatRequest(ids[2]);
+  assert.equal(status(() => admit({ id: 'm1', role: 'manager' }, t0 + 6)), 'ok');
+});

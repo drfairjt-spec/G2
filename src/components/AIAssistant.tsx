@@ -37,6 +37,9 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  // Server-side availability (key configured, Gemini reachable): /api/chat/status.
+  const [unavailable, setUnavailable] = useState(false);
+  const blocked = isLoading || unavailable;
   const [isConfirmingClear, setIsConfirmingClear] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -59,6 +62,15 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
   ];
 
   const currentSuggestions = isManager ? managerSuggestions : clientSuggestions;
+
+  useEffect(() => {
+    let alive = true;
+    apiFetch("/api/chat/status")
+      .then(r => (r.ok ? r.json() : null))
+      .then(st => { if (alive && st && st.available === false) setUnavailable(true); })
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, []);
 
   // Auto-scroll to bottom of conversation
   useEffect(() => {
@@ -84,7 +96,7 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
   }, [isManager, userName]);
 
   const handleSendMessage = async (textToSend: string) => {
-    if (!textToSend.trim() || isLoading) return;
+    if (!textToSend.trim() || blocked) return;
 
     const userMsg: ChatMessage = {
       id: Math.random().toString(),
@@ -113,7 +125,11 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
       });
 
       if (!response.ok) {
-        throw new Error("خطا در پاسخ سرور");
+        // The server explains VIP (403), the hourly cap (429) and an
+        // unavailable assistant (503) in Persian; show that text.
+        const body = await response.json().catch(() => null);
+        if (response.status === 503) setUnavailable(true);
+        throw new Error(body?.error || "خطا در پاسخ سرور");
       }
 
       const data = await response.json();
@@ -134,7 +150,9 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
         {
           id: Math.random().toString(),
           role: "assistant",
-          content: "متأسفانه در اتصال به مرکز هوش مصنوعی خطایی رخ داد. لطفا چند لحظه دیگر دوباره تلاش فرمایید.",
+          content: error instanceof Error && error.message !== "Failed to fetch"
+            ? error.message
+            : "متأسفانه در اتصال به مرکز هوش مصنوعی خطایی رخ داد. لطفا چند لحظه دیگر دوباره تلاش فرمایید.",
           timestamp: new Date()
         }
       ]);
@@ -281,7 +299,7 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
                 key={idx}
                 type="button"
                 onClick={() => handleSendMessage(item.query)}
-                disabled={isLoading}
+                disabled={blocked}
                 className="text-caption font-bold bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 px-3 py-1.5 rounded-xl transition-all cursor-pointer shadow-3xs disabled:opacity-50"
               >
                 {item.text}
@@ -289,6 +307,12 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
             ))}
           </div>
         </div>
+      )}
+
+      {unavailable && (
+        <p role="status" className="mx-3 mb-2 text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+          دستیار هوشمند در حال حاضر در دسترس نیست. بقیه بخش‌های لجندین مثل همیشه کار می‌کنند؛ کمی بعد دوباره سر بزنید.
+        </p>
       )}
 
       {/* Message Input Box */}
@@ -302,9 +326,9 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
         <button
           type="submit"
           aria-label="ارسال پیام"
-          disabled={!input.trim() || isLoading}
+          disabled={!input.trim() || blocked}
           className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-            input.trim() && !isLoading
+            input.trim() && !blocked
               ? "bg-primary hover:bg-primary-hover text-white cursor-pointer active:scale-95"
               : "bg-slate-100 text-slate-400 cursor-not-allowed"
           }`}
@@ -318,7 +342,7 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
           onChange={(e) => setInput(e.target.value)}
           placeholder={isManager ? "از من بپرسید... مثلا: گزارش درآمد نوبت‌های تایید شده" : "سوالی داری؟ مثلا: مدل کاشت ناخن تا رنج قیمت ۲ میلیون تومن..."}
           className="flex-1 bg-slate-50 hover:bg-slate-100/70 focus:bg-white text-xs text-slate-800 placeholder-slate-400 border border-slate-200 focus:border-primary rounded-xl px-4 py-3 text-right outline-none transition-all font-semibold"
-          disabled={isLoading}
+          disabled={blocked}
         />
       </form>
     </div>
