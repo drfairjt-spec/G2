@@ -39,3 +39,23 @@ test('runBackup writes a readable copy and removes expired ones', async () => {
   assert.equal((copy.prepare('SELECT count(*) AS n FROM users').get() as { n: number }).n, live);
   copy.close();
 });
+
+test('checkBackup passes a real backup and fails a damaged or foreign file', async () => {
+  const { runBackup, checkBackup } = await import('./backup');
+  const good = await runBackup(path.join(dir, 'check'), 14, new Date());
+  const r = await checkBackup(good);
+  assert.equal(r.ok, true);
+  assert.equal(r.integrity, 'ok');
+  assert.equal(typeof r.counts.users, 'number');
+
+  const junk = path.join(dir, 'junk.db');
+  fs.writeFileSync(junk, 'not a database at all, just text '.repeat(200));
+  await assert.rejects(checkBackup(junk));
+
+  const Database = (await import('better-sqlite3')).default;
+  const other = path.join(dir, 'other.db');
+  new Database(other).exec('CREATE TABLE notes (x)').close();
+  const o = await checkBackup(other);
+  assert.equal(o.ok, false);
+  assert.equal(o.counts.users, null);
+});

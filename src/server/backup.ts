@@ -77,3 +77,29 @@ export function scheduleNightlyBackup(): NodeJS.Timeout | null {
   timer.unref();
   return timer;
 }
+
+/** Tables whose row counts the restore check prints, so a copy can be compared with what you expect. */
+export const KEY_TABLES = ['users', 'client_requests', 'transactions', 'payments', 'reviews', 'crm_customer_profiles'] as const;
+
+export interface BackupCheck { ok: boolean; integrity: string; counts: Record<string, number | null> }
+
+/**
+ * Opens a backup read-only and checks it before a restore: SQLite integrity
+ * check plus row counts of the key tables (null when a table is missing).
+ * Never writes to the file. See docs/RESTORE.md.
+ */
+export async function checkBackup(file: string): Promise<BackupCheck> {
+  const Database = (await import('better-sqlite3')).default;
+  const copy = new Database(file, { readonly: true, fileMustExist: true });
+  try {
+    const integrity = String((copy.pragma('integrity_check', { simple: true }) as unknown) ?? '');
+    const counts: Record<string, number | null> = {};
+    for (const t of KEY_TABLES) {
+      const exists = copy.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(t);
+      counts[t] = exists ? (copy.prepare(`SELECT COUNT(*) AS n FROM "${t}"`).get() as { n: number }).n : null;
+    }
+    return { ok: integrity === 'ok' && counts.users !== null, integrity, counts };
+  } finally {
+    copy.close();
+  }
+}
