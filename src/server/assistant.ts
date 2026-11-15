@@ -69,3 +69,16 @@ export function assertAssistantAvailable(now = Date.now()) {
 export function refundChatRequest(usageId: string) {
   db.prepare('DELETE FROM ai_usage WHERE id = ?').run(usageId);
 }
+
+/**
+ * Whether a failed Gemini call means the service is unusable for everyone
+ * (network block, timeout, region refusal, provider outage or quota), as
+ * opposed to a problem with this one request (other 4xx). Only the first kind
+ * pauses the assistant, so one user cannot switch it off for all.
+ */
+export function isServiceFailure(err: unknown): boolean {
+  const status = Number((err as { status?: unknown })?.status);
+  if (!Number.isFinite(status) || status === 0) return true; // no HTTP answer: network, DNS, timeout
+  if (status === 403 || status === 429) return true;          // region refusal, quota
+  return status >= 500;
+}

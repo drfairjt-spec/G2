@@ -85,3 +85,14 @@ test('a failed Gemini call gives the hourly allowance back', async () => {
   a.refundChatRequest(ids[2]);
   assert.equal(status(() => admit({ id: 'm1', role: 'manager' }, t0 + 6)), 'ok');
 });
+
+test('only service-wide Gemini failures pause the assistant', async () => {
+  const { isServiceFailure } = await import('./assistant');
+  assert.equal(isServiceFailure(new TypeError('fetch failed')), true);
+  assert.equal(isServiceFailure(Object.assign(new Error('timeout'), { status: 0 })), true);
+  assert.equal(isServiceFailure({ status: 403 }), true);
+  assert.equal(isServiceFailure({ status: 429 }), true);
+  assert.equal(isServiceFailure({ status: 503 }), true);
+  assert.equal(isServiceFailure({ status: 400 }), false);
+  assert.equal(isServiceFailure({ status: 404 }), false);
+});

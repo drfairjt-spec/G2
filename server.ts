@@ -21,7 +21,7 @@ import { messagesRouter } from './src/server/messages';
 import { coursesRouter } from './src/server/courses';
 import { paymentsRouter } from './src/server/payments';
 import { reviewsRouter, reviewedBookingIds } from './src/server/reviews';
-import { admitChatRequest, assertAssistantAvailable, assistantStatus, markAssistantDown, markAssistantUp, refundChatRequest, ASSISTANT_UNAVAILABLE } from './src/server/assistant';
+import { admitChatRequest, assertAssistantAvailable, assistantStatus, markAssistantDown, markAssistantUp, refundChatRequest, isServiceFailure, ASSISTANT_UNAVAILABLE } from './src/server/assistant';
 import { claimedSlotFor, assertBookable, syncBookingIncome, normalizeShamsiDate, isSlotTime, BOOKING_INCOME_PREFIX } from './src/server/bookings';
 import {
   HttpError, viewUser, applyProfileEdit, visibleClientRequests, bookedSlots,
@@ -777,7 +777,7 @@ app.post('/api/chat', asyncHandler(async (req, res) => {
     // user's allowance and pause the assistant briefly (see assistant.ts).
     console.error('[assistant] Gemini call failed:', (err as Error).message);
     refundChatRequest(usageId);
-    markAssistantDown();
+    if (isServiceFailure(err)) markAssistantDown();
     throw new HttpError(503, ASSISTANT_UNAVAILABLE);
   }
   res.json({ content: text || 'پاسخی دریافت نشد.' });
