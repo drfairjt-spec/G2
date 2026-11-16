@@ -36,6 +36,6 @@ test('template API not enabled points to the panel', async () => {
 
 test('rejected template fails, pending is a note', async () => {
   const fetch = async () => reply({ return: { status: 200 }, entries: [
-    { name: 'legendinOtp', status: 'Rejected' }, { name: 'legendinReminder', status: 'PendingReview' }] });
+    { name: 'legendinOtp', approvalstatus: 'Rejected' }, { name: 'legendinReminder', approvalstatus: 'PendingReview' }] });
   assert.deepEqual((await setupKavenegarTemplates(ENV, fetch)).map(l => l.ok), [false, null]);
 });
