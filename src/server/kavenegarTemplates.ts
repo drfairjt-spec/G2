@@ -73,7 +73,7 @@ export async function setupKavenegarTemplates(env: NodeJS.ProcessEnv, fetch: Fet
   for (const w of wanted) {
     const found = existing.get(w.name.toLowerCase());
     if (found) {
-      const state = String(pick(found, 'status', 'Status', 'approvalStatus', 'ApprovalStatus', 'state') ?? 'unknown');
+      const state = String(pick(found, 'approvalstatus', 'approvalStatus', 'ApprovalStatus', 'status', 'Status', 'state') ?? 'unknown');
       const rejected = /reject/i.test(state);
       out.push({
         name: w.name, ok: /approved/i.test(state) ? true : rejected ? false : null,
