@@ -16,16 +16,17 @@
 ## مراحل اتصال کاوه‌نگار (Kavenegar steps)
 
 1. در [kavenegar.com](https://kavenegar.com) ثبت‌نام کنید و **کلید API** را از پنل بردارید.
-2. در پنل، یک **قالب تأیید (Verify template)** بسازید، مثلاً با نام `legendin-otp` و متن:
+2. در پنل، یک **قالب تأیید (Verify template)** بسازید، مثلاً با نام `legendinOtp` و متن:
    `کد ورود شما به لجندین: %token`
+   **راه سریع:** بعد از گذاشتن `SMS_API_KEY` و نام دو قالب در `.env`، دستور `npm run setup:kavenegar` هر دو قالب (ورود و یادآوری) را از طریق API قالب‌های کاوه‌نگار ([customers.html](https://kavenegar.com/customers.html)) می‌سازد؛ اجرای دوباره فقط وضعیت بررسی (PendingReview / Approved) را نشان می‌دهد. نام قالب فقط حروف انگلیسی، عدد یا `-` (بدون `_` و فاصله). اگر خطای 407 گرفتید، API قالب برای حساب شما فعال نیست و باید قالب را دستی در پنل بسازید.
    پیام‌های قالب تأیید سریع‌تر می‌رسند و روی خطوط تبلیغاتی مسدود نمی‌شوند. بدون قالب، کد با پیامک عادی و از خط `KAVENEGAR_SENDER` ارسال می‌شود.
 3. اگر محیط اجرا محدودیت شبکه دارد، `api.kavenegar.com` را در فهرست مجاز قرار دهید.
 4. **متغیرهای محیطی سرور** را در `.env` تنظیم کنید (هرگز داخل کد یا git قرار ندهید):
    ```
    SMS_PROVIDER=kavenegar
    SMS_API_KEY=...                 # کلید API کاوه‌نگار
-   KAVENEGAR_OTP_TEMPLATE=legendin-otp
-   KAVENEGAR_REMINDER_TEMPLATE=legendin-reminder   # یادآوری نوبت (اختیاری)
+   KAVENEGAR_OTP_TEMPLATE=legendinOtp
+   KAVENEGAR_REMINDER_TEMPLATE=legendinReminder   # یادآوری نوبت (اختیاری)
    KAVENEGAR_SENDER=...            # شماره خط ارسال برای کمپین‌های CRM (اختیاری)
    AUTH_SECRET=...                 # رشته تصادفی طولانی
    NODE_ENV=production
