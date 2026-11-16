@@ -15,7 +15,8 @@
     "db:backup": "tsx src/server/backupCli.ts",
     "test:e2e": "playwright test",
     "db:check-backup": "tsx src/server/backupCheckCli.ts",
-    "check:integrations": "tsx src/server/integrationsCheckCli.ts"
+    "check:integrations": "tsx src/server/integrationsCheckCli.ts",
+    "setup:kavenegar": "tsx src/server/kavenegarTemplatesCli.ts"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.3.0",
