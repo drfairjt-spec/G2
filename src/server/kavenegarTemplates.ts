@@ -39,6 +39,7 @@ const HINTS: Record<number, string> = {
   403: 'API key rejected',
   407: 'template API not enabled for this account: create the template in the panel instead (texts in docs/SMS_SETUP.md)',
   418: 'not enough credit',
+  426: 'template API needs Kavenegar advanced service: create the template in the panel instead (texts in docs/SMS_SETUP.md)',
   602: 'name already used',
   710: 'invalid token in text',
 };
