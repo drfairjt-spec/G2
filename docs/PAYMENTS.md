@@ -20,3 +20,11 @@ VIP is granted **only by the server**, after Zarinpal verifies the payment. The 
 Without a merchant id, development uses the **sandbox** gateway (no real money), and production shows "VIP coming soon". `ZARINPAL_SANDBOX=true` forces the sandbox on a staging server.
 
 Tests: `src/server/payments.test.ts` (gateway stubbed).
+
+## Check the connection
+
+```bash
+npm run check:integrations
+```
+
+Free: validates the Kavenegar key (shows credit) and the Zarinpal merchant id and callback domain (creates one unpaid request). Add `-- --send 09xxxxxxxxx` to send one real login SMS through the OTP template.

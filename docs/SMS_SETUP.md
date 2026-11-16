@@ -54,3 +54,11 @@
 | تلاش اشتباه | ۵ بار، سپس کد باطل می‌شود |
 | نشست (session) | کوکی httpOnly، به مدت ۳۰ روز، `Secure` در production |
 | ذخیره‌سازی | کدها و توکن‌ها فقط به صورت هش ذخیره می‌شوند |
+
+## Check the connection
+
+```bash
+npm run check:integrations
+```
+
+Free: validates the Kavenegar key (shows credit) and the Zarinpal merchant id and callback domain (creates one unpaid request). Add `-- --send 09xxxxxxxxx` to send one real login SMS through the OTP template.
