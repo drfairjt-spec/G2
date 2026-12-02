@@ -1,0 +1,19 @@
+{
+  "name": "legendin-mobile",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Android and iOS shells for the Legendin web app (Capacitor, loads the live site).",
+  "scripts": {
+    "sync": "cap sync",
+    "android:apk": "cap sync android && cd android && gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/ios": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.0.0"
+  }
+}

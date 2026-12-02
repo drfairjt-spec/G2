@@ -1,0 +1,12 @@
+{
+  "appId": "ir.legendin.app",
+  "appName": "لجندین",
+  "webDir": "www",
+  "server": {
+    "url": "https://g2-five-neon.vercel.app",
+    "cleartext": false,
+    "errorPath": "offline.html"
+  },
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" }
+}
