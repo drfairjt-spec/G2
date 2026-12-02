@@ -30,3 +30,21 @@ test('seeding twice with force works and keeps Finance and CRM in step', async (
   const course = db.prepare(`SELECT enrolled_json FROM training_courses WHERE id = 'course-1'`).get() as any;
   assert.deepEqual(JSON.parse(course.enrolled_json), ['a1', 'a2'], 'demo courses have students, so they can be completed');
 });
+
+test('a seed cut off after the guest row is repaired; a seeded database is left alone', async () => {
+  const { db } = await import('./db');
+  const { seedDatabase } = await import('./seed');
+  const users = () => (db.prepare('SELECT COUNT(*) AS n FROM users').get() as any).n;
+  seedDatabase(true);
+  const full = users();
+  db.exec(`DELETE FROM crm_campaigns; DELETE FROM crm_loyalty_ledger; DELETE FROM crm_interactions; DELETE FROM crm_customer_profiles;
+    DELETE FROM leave_requests; DELETE FROM comments; DELETE FROM posts; DELETE FROM reviews; DELETE FROM portfolio_items;
+    DELETE FROM discounted_slots; DELETE FROM transactions; DELETE FROM hiring_offers; DELETE FROM job_applications;
+    DELETE FROM training_courses; DELETE FROM message_replies; DELETE FROM colleague_messages; DELETE FROM client_requests;
+    DELETE FROM services; DELETE FROM sessions; DELETE FROM users WHERE id <> 'guest';`);
+  assert.equal(users(), 1);
+  seedDatabase();
+  assert.equal(users(), full, 'interrupted seed is completed');
+  seedDatabase();
+  assert.equal(users(), full, 'seeded database is not touched');
+});

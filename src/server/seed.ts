@@ -18,17 +18,29 @@ function demoTimestamp(label: string | undefined): string {
 
 export function seedDatabase(force = false) {
   const userCount = (db.prepare('SELECT count(*) as c FROM users').get() as { c: number }).c;
-  if (userCount > 0 && !force) {
+  // Only the guest row means an earlier seed was cut off halfway (before the
+  // seed ran in one transaction): treat it as empty.
+  const interrupted = userCount === 1
+    && (db.prepare('SELECT id FROM users LIMIT 1').get() as { id: string } | undefined)?.id === 'guest';
+  if (userCount > 0 && !force && !interrupted) {
     console.log('Database already has data. Skipping seed.');
     return;
   }
 
   console.log('Seeding SQLite database...');
+  // One transaction: all or nothing. On a remote database (Turso) a seed that
+  // is cut off would otherwise leave a half-filled database that later starts
+  // take for seeded.
+  db.transaction(() => seedRows(force || userCount > 0))();
+  console.log('Successfully seeded database!');
+}
 
-  if (force || userCount > 0) {
+function seedRows(clearFirst: boolean) {
+
+  if (clearFirst) {
     // Children before parents (transactions and discounted slots reference
     // bookings), all or nothing.
-    db.transaction(() => db.exec(`
+    db.exec(`
       DELETE FROM crm_campaigns;
       DELETE FROM crm_loyalty_ledger;
       DELETE FROM crm_interactions;
@@ -49,7 +61,7 @@ export function seedDatabase(force = false) {
       DELETE FROM services;
       DELETE FROM sessions;
       DELETE FROM users;
-    `))();
+    `);
   }
 
   const insertUser = db.prepare(`
@@ -185,8 +197,6 @@ export function seedDatabase(force = false) {
   for (const { id } of db.prepare("SELECT id FROM client_requests WHERE status = 'accepted'").all() as { id: string }[]) {
     syncBookingIncome(id);
   }
-
-  console.log('Successfully seeded database!');
 }
 
 /** A demo message between salons m2 and m1, and two training courses for salon m1. */
