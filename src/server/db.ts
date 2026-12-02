@@ -21,20 +21,19 @@ const db: Database.Database = useLibsql
   ? new (Libsql as any)(DB_PATH, TURSO_URL ? { syncUrl: TURSO_URL, authToken: process.env.TURSO_AUTH_TOKEN } : {})
   : new Database(DB_PATH);
 if (useLibsql) {
-  // Named parameters: better-sqlite3 takes { name } for "@name"; libSQL over
-  // the network (Turso) needs the prefix in the key, or every value binds as
-  // NULL. Add the prefix the SQL uses (remote only: a local libSQL file wants
-  // the bare names, like better-sqlite3).
+  // Named parameters ("@name" bound from { name }) do not bind over the
+  // network (Turso: every value arrived as NULL). Rewrite them to positional
+  // "?" and pass the values in order; local libSQL files take that too.
   const prepare = db.prepare.bind(db);
-  if (TURSO_URL) (db as any).prepare = (sql: string) => {
-    const stmt: any = prepare(sql);
-    const names = new Map<string, string>();
-    for (const m of sql.matchAll(/[@:$]([A-Za-z_]\w*)/g)) names.set(m[1], m[0]);
-    if (!names.size) return stmt;
+  (db as any).prepare = (sql: string) => {
+    const order: string[] = [];
+    const positional = sql.replace(/[@:$]([A-Za-z_]\w*)/g, (_m, name: string) => { order.push(name); return '?'; });
+    const stmt: any = prepare(order.length ? positional : sql);
+    if (!order.length) return stmt;
     const fix = (args: any[]) => {
       const [first] = args;
       if (args.length !== 1 || !first || typeof first !== 'object' || Array.isArray(first) || Buffer.isBuffer(first)) return args;
-      return [Object.fromEntries(Object.entries(first).map(([k, v]) => [names.get(k) ?? k, v]))];
+      return order.map(name => first[name]);
     };
     for (const fn of ['run', 'get', 'all', 'iterate']) {
       const orig = stmt[fn]?.bind(stmt);
