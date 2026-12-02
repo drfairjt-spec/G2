@@ -21,6 +21,27 @@ const db: Database.Database = useLibsql
   ? new (Libsql as any)(DB_PATH, TURSO_URL ? { syncUrl: TURSO_URL, authToken: process.env.TURSO_AUTH_TOKEN } : {})
   : new Database(DB_PATH);
 if (useLibsql) {
+  // Named parameters: better-sqlite3 takes { name } for "@name"; libSQL over
+  // the network (Turso) needs the prefix in the key, or every value binds as
+  // NULL. Add the prefix the SQL uses (remote only: a local libSQL file wants
+  // the bare names, like better-sqlite3).
+  const prepare = db.prepare.bind(db);
+  if (TURSO_URL) (db as any).prepare = (sql: string) => {
+    const stmt: any = prepare(sql);
+    const names = new Map<string, string>();
+    for (const m of sql.matchAll(/[@:$]([A-Za-z_]\w*)/g)) names.set(m[1], m[0]);
+    if (!names.size) return stmt;
+    const fix = (args: any[]) => {
+      const [first] = args;
+      if (args.length !== 1 || !first || typeof first !== 'object' || Array.isArray(first) || Buffer.isBuffer(first)) return args;
+      return [Object.fromEntries(Object.entries(first).map(([k, v]) => [names.get(k) ?? k, v]))];
+    };
+    for (const fn of ['run', 'get', 'all', 'iterate']) {
+      const orig = stmt[fn]?.bind(stmt);
+      if (orig) stmt[fn] = (...args: any[]) => orig(...fix(args));
+    }
+    return stmt;
+  };
   // libSQL's transaction() cannot nest; better-sqlite3 nests with savepoints
   // and the services rely on that (e.g. a hire inside a larger write).
   let depth = 0;
