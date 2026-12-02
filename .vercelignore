@@ -1,0 +1,11 @@
+.env*
+!.env.example
+data/
+uploads/
+build/
+dist/
+node_modules/
+graphify-out/
+test-results/
+playwright-report/
+.claude/

@@ -184,3 +184,19 @@ test('dev mode is always off in production', () => {
     process.env.NODE_ENV = prev;
   }
 });
+
+test('DEMO_MODE=true turns dev mode on in production, only without a provider', () => {
+  const prev = { env: process.env.NODE_ENV, demo: process.env.DEMO_MODE };
+  process.env.NODE_ENV = 'production';
+  process.env.DEMO_MODE = 'true';
+  try {
+    sms.setSmsProvider({ name: 'log-only', send: async () => {} });
+    assert.equal(auth.isOtpDevMode(), true);
+    sms.setSmsProvider({ name: 'kavenegar', send: async () => {} });
+    assert.equal(auth.isOtpDevMode(), false);
+  } finally {
+    process.env.NODE_ENV = prev.env;
+    if (prev.demo === undefined) delete process.env.DEMO_MODE; else process.env.DEMO_MODE = prev.demo;
+    sms.setSmsProvider(null);
+  }
+});

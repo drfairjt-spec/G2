@@ -37,9 +37,13 @@ export const SESSION_TTL_MS = 30 * 24 * 60 * 60_000;
 // AUTH_SECRET to keep pending codes valid across restarts.
 const OTP_SECRET = process.env.AUTH_SECRET || randomBytes(32).toString('hex');
 
-/** True while no real SMS provider is connected (and never in production). */
+/**
+ * True while no real SMS provider is connected. Never in production, except a
+ * public demo server that sets DEMO_MODE=true (fixed code, throwaway data).
+ */
 export function isOtpDevMode(): boolean {
-  return process.env.NODE_ENV !== 'production' && getSmsProvider().name === 'log-only';
+  const allowed = process.env.NODE_ENV !== 'production' || process.env.DEMO_MODE === 'true';
+  return allowed && getSmsProvider().name === 'log-only';
 }
 
 export function devOtpCode(): string {
