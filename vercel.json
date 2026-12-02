@@ -21,7 +21,7 @@
       "destination": "/api/index"
     },
     {
-      "source": "/:path*",
+      "source": "/((?!assets/).*)",
       "destination": "/index.html"
     }
   ]

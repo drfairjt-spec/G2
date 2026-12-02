@@ -35,3 +35,17 @@ liara deploy --app legendin
   (P0-3) or use Liara disk backups.
 - Drop `SEED_DEMO_DATA` once real salons are onboarded.
 - Custom domain: add it in the panel, then set `APP_URL` to it.
+
+## Before real users (checklist)
+
+- Do NOT set `DEMO_MODE` or `TURSO_*` here (those are for the Vercel demo).
+  Without `DEMO_MODE` the fixed code 12345 is refused in production.
+- SMS: `SMS_PROVIDER=kavenegar`, `SMS_API_KEY`, `KAVENEGAR_OTP_TEMPLATE`,
+  `KAVENEGAR_REMINDER_TEMPLATE` (approved templates), then
+  `npm run check:integrations -- --send <your phone>`.
+- Payments: `ZARINPAL_MERCHANT_ID` and `APP_URL` (the real domain).
+- `AUTH_SECRET`: long random string, set once and keep it.
+- Backups: point `BACKUP_DIR` at a second disk and rehearse a restore
+  (docs/RESTORE.md).
+- Checked 2026-12-03: `npm run build` + `npm start` with these settings serves
+  the site, seeds an empty DB, refuses the demo code, writes the nightly backup.

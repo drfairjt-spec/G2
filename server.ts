@@ -865,6 +865,9 @@ async function startServer() {
     // build/server.cjs sits beside dist/, so this works from any working directory.
     const distPath = typeof __dirname !== 'undefined' ? path.join(__dirname, '..', 'dist') : path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
+    // A missing hashed asset (old tab after a deploy) must 404, not get the
+    // HTML page, which the browser would then fail to run as a script.
+    app.get('/assets/*', (_req, res) => res.status(404).end());
     app.get('*', (_req, res) => res.sendFile(path.join(distPath, 'index.html')));
   }
 
