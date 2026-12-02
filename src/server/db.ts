@@ -17,8 +17,13 @@ fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 // DB_DRIVER=libsql runs libSQL on a local file (tests of the driver swap).
 const TURSO_URL = process.env.TURSO_DATABASE_URL;
 const useLibsql = Boolean(TURSO_URL) || process.env.DB_DRIVER === 'libsql';
+// Each process gets its own replica file: a process that died while setting
+// one up leaves a file libSQL refuses to reopen ("metadata file does not exist").
+const REPLICA_PATH = TURSO_URL
+  ? DB_PATH.replace(/(\.db)?$/, `-replica-${process.pid}-${Date.now().toString(36)}.db`)
+  : DB_PATH;
 const db: Database.Database = useLibsql
-  ? new (Libsql as any)(DB_PATH, TURSO_URL ? { syncUrl: TURSO_URL, authToken: process.env.TURSO_AUTH_TOKEN } : {})
+  ? new (Libsql as any)(REPLICA_PATH, TURSO_URL ? { syncUrl: TURSO_URL, authToken: process.env.TURSO_AUTH_TOKEN } : {})
   : new Database(DB_PATH);
 if (useLibsql) {
   // Named parameters ("@name" bound from { name }) do not bind over the
@@ -60,13 +65,35 @@ if (useLibsql) {
     }
   };
 }
-if (TURSO_URL) (db as any).sync();
+if (TURSO_URL) syncWithRetry();
 else db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
-/** Pulls other instances' writes into the local replica (no-op without Turso). */
+/** First sync: Turso's free plan answers 429 when many instances start at once. */
+function syncWithRetry() {
+  for (let attempt = 1; ; attempt++) {
+    try { (db as any).sync(); return; } catch (err) {
+      if (attempt >= 6) throw err;
+      console.warn(`[db] sync failed (attempt ${attempt}), retrying:`, (err as Error).message);
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250 * 2 ** attempt);
+    }
+  }
+}
+
+let lastSync = 0;
+/**
+ * Pulls other instances' writes into the local replica (no-op without Turso).
+ * At most once a second per instance, and a failed sync only means slightly
+ * stale reads (writes always go to the primary), so it never fails a request.
+ */
 export function syncFromPrimary() {
-  if (TURSO_URL) (db as any).sync();
+  if (!TURSO_URL || Date.now() - lastSync < 1000) return;
+  try {
+    (db as any).sync();
+    lastSync = Date.now();
+  } catch (err) {
+    console.warn('[db] sync failed, serving the local replica:', (err as Error).message);
+  }
 }
 
 // Read and execute schema. The production bundle (build/server.cjs) has
