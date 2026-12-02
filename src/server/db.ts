@@ -1,6 +1,6 @@
 import './env';
 import Database from 'better-sqlite3';
-import Libsql from 'libsql';
+import { createRequire } from 'module';
 import fs from 'fs';
 import path from 'path';
 
@@ -22,8 +22,13 @@ const useLibsql = Boolean(TURSO_URL) || process.env.DB_DRIVER === 'libsql';
 const REPLICA_PATH = TURSO_URL
   ? DB_PATH.replace(/(\.db)?$/, `-replica-${process.pid}-${Date.now().toString(36)}.db`)
   : DB_PATH;
+// libSQL is loaded only when used, so a plain-SQLite server (Liara) never
+// depends on its native binary. require() exists in the CJS bundle; the ESM
+// dev server (tsx) builds one.
+const loadLibsql = (): any =>
+  (typeof require !== 'undefined' ? require : createRequire(import.meta.url))('libsql');
 const db: Database.Database = useLibsql
-  ? new (Libsql as any)(REPLICA_PATH, TURSO_URL ? { syncUrl: TURSO_URL, authToken: process.env.TURSO_AUTH_TOKEN } : {})
+  ? new (loadLibsql())(REPLICA_PATH, TURSO_URL ? { syncUrl: TURSO_URL, authToken: process.env.TURSO_AUTH_TOKEN } : {})
   : new Database(DB_PATH);
 if (useLibsql) {
   // Named parameters ("@name" bound from { name }) do not bind over the
