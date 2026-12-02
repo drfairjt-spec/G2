@@ -1,7 +1,6 @@
 import './src/server/env'; // must stay first: loads .env before any module reads process.env
 import express from "express";
 import path from "path";
-import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import multer from 'multer';
 import { randomUUID } from 'crypto';
@@ -806,6 +805,10 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
   res.status(500).json({ error: 'خطای داخلی سرور' });
 });
 
+// On Vercel the app runs as a serverless function (api/index.js): Vercel's CDN
+// serves dist/, and there is no long-lived process for listen() or schedulers.
+const onVercel = Boolean(process.env.VERCEL);
+
 async function startServer() {
   // Demo accounts (fake 0912… numbers, sample bookings) only go into an empty
   // database in development, or in production when SEED_DEMO_DATA=true is set
@@ -819,7 +822,10 @@ async function startServer() {
     }
   }
 
-  if (process.env.NODE_ENV !== "production") {
+  if (onVercel) {
+    // Static files and the SPA fallback are routed by vercel.json.
+  } else if (process.env.NODE_ENV !== "production") {
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({ server: { middlewareMode: true }, appType: "spa" });
     app.use(vite.middlewares);
   } else {
@@ -837,6 +843,8 @@ async function startServer() {
   }
 
   // Nightly SQLite copy with retention (production only; dev data is reseedable).
+  if (onVercel) return;
+
   if (process.env.NODE_ENV === "production") {
     scheduleNightlyBackup();
     scheduleReminders();
@@ -850,3 +858,5 @@ async function startServer() {
 }
 
 startServer();
+
+export default app;
