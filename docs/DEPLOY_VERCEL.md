@@ -8,8 +8,12 @@ need an Iranian server stay off:
   and shows it on the login page. Anyone can log in as any number.
 - Reminders and backups: not scheduled (no long-lived process).
 
-Data lives in `/tmp` and resets on every cold start; the demo data is seeded
-again each time. Uploads are lost the same way.
+Data: Vercel runs several instances, each with its own `/tmp`, so a local
+SQLite file would split logins and bookings between them. With
+`TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` (Vercel Storage -> Turso) the
+`DB_PATH` file becomes an embedded replica of one shared libSQL database:
+writes go to Turso, every `/api` call syncs first, and uploads are stored in
+the database (max 4 MB). The demo data is seeded once, into the empty database.
 
 How it runs: `npm run build` makes `dist/` (served by Vercel's CDN) and
 `build/server.cjs`; `api/index.js` exposes the Express app; `vercel.json`

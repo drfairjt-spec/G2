@@ -5,7 +5,7 @@ import { GoogleGenAI } from "@google/genai";
 import multer from 'multer';
 import { randomUUID } from 'crypto';
 import fs from 'fs';
-import { db } from './src/server/db';
+import { db, syncFromPrimary } from './src/server/db';
 import { seedDatabase } from './src/server/seed';
 import { scheduleNightlyBackup } from './src/server/backup';
 import { scheduleReminders } from './src/server/reminders';
@@ -53,6 +53,11 @@ const PORT = Number(process.env.PORT) || 3000;
 // server is exposed directly.
 app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS ?? 1));
 
+// Turso (Vercel): pull other instances' writes before handling an API call.
+app.use('/api', (_req, _res, next) => {
+  try { syncFromPrimary(); next(); } catch (err) { next(err); }
+});
+
 // Profiles may still carry base64 images (data URLs), hence the larger limit.
 app.use(express.json({ limit: '10mb' }));
 
@@ -79,7 +84,15 @@ const MIME_EXT: Record<string, string> = {
   'application/pdf': '.pdf',
 };
 
-const storage = multer.diskStorage({
+// On Vercel (shared Turso database) files go into the database too: each
+// serverless instance has its own /tmp, so a file written there would be
+// missing on the next request. Vercel also caps request bodies at 4.5 MB.
+const UPLOADS_IN_DB = Boolean(process.env.TURSO_DATABASE_URL);
+if (UPLOADS_IN_DB) {
+  db.exec('CREATE TABLE IF NOT EXISTS uploads (name TEXT PRIMARY KEY, mime TEXT NOT NULL, data BLOB NOT NULL, created_at INTEGER NOT NULL)');
+}
+
+const storage = UPLOADS_IN_DB ? multer.memoryStorage() : multer.diskStorage({
   destination: (req: any, _file: any, cb: any) => {
     const category = UPLOAD_CATEGORIES.includes(req.params.category) ? req.params.category : 'misc';
     const dir = path.join(UPLOAD_ROOT, category);
@@ -93,19 +106,39 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage,
-  limits: { fileSize: 8 * 1024 * 1024 },
+  limits: { fileSize: (UPLOADS_IN_DB ? 4 : 8) * 1024 * 1024 },
   fileFilter: (_req: any, file: any, cb: any) => cb(null, file.mimetype in MIME_EXT),
 });
+
+const UPLOAD_CSP = "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'";
 
 app.post('/api/upload/:category', requireActor, upload.single('file'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'فایلی ارسال نشده یا نوع آن مجاز نیست' });
   const category = UPLOAD_CATEGORIES.includes(req.params.category) ? req.params.category : 'misc';
+  if (UPLOADS_IN_DB) {
+    const filename = `${randomUUID()}${MIME_EXT[req.file.mimetype]}`;
+    db.prepare('INSERT INTO uploads (name, mime, data, created_at) VALUES (?, ?, ?, ?)')
+      .run(`${category}/${filename}`, req.file.mimetype, req.file.buffer, Date.now());
+    return res.json({ url: `/uploads/${category}/${filename}` });
+  }
   res.json({ url: `/uploads/${category}/${req.file.filename}` });
 });
 
-app.use('/uploads', express.static(UPLOAD_ROOT, {
-  setHeaders: res => res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'"),
-}));
+if (UPLOADS_IN_DB) {
+  app.get('/uploads/:category/:file', (req, res) => {
+    syncFromPrimary();
+    const row = db.prepare('SELECT mime, data FROM uploads WHERE name = ?').get(`${req.params.category}/${req.params.file}`) as any;
+    if (!row) return res.status(404).end();
+    res.setHeader('Content-Type', row.mime);
+    res.setHeader('Content-Security-Policy', UPLOAD_CSP);
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.end(Buffer.from(row.data));
+  });
+} else {
+  app.use('/uploads', express.static(UPLOAD_ROOT, {
+    setHeaders: res => res.setHeader('Content-Security-Policy', UPLOAD_CSP),
+  }));
+}
 
 // ---------------------------------------------------------------------------
 // Validation helpers

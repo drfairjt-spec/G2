@@ -1,5 +1,6 @@
 import './env';
 import Database from 'better-sqlite3';
+import Libsql from 'libsql';
 import fs from 'fs';
 import path from 'path';
 
@@ -9,10 +10,44 @@ const DB_PATH: string = process.env.DB_PATH || path.join(process.cwd(), 'data', 
 // Ensure the database directory exists
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 
-// Initialize database
-const db = new Database(DB_PATH);
-db.pragma('journal_mode = WAL');
+// Initialize database. With TURSO_DATABASE_URL (Vercel: every serverless
+// instance needs the same data) the file at DB_PATH is an embedded replica of a
+// hosted libSQL database: writes go to the primary, reads stay local after a
+// sync. Without it, a plain local SQLite file (better-sqlite3).
+// DB_DRIVER=libsql runs libSQL on a local file (tests of the driver swap).
+const TURSO_URL = process.env.TURSO_DATABASE_URL;
+const useLibsql = Boolean(TURSO_URL) || process.env.DB_DRIVER === 'libsql';
+const db: Database.Database = useLibsql
+  ? new (Libsql as any)(DB_PATH, TURSO_URL ? { syncUrl: TURSO_URL, authToken: process.env.TURSO_AUTH_TOKEN } : {})
+  : new Database(DB_PATH);
+if (useLibsql) {
+  // libSQL's transaction() cannot nest; better-sqlite3 nests with savepoints
+  // and the services rely on that (e.g. a hire inside a larger write).
+  let depth = 0;
+  (db as any).transaction = (fn: (...a: any[]) => any) => (...args: any[]) => {
+    const sp = `sp_${depth}`;
+    db.exec(depth === 0 ? 'BEGIN' : `SAVEPOINT ${sp}`);
+    depth++;
+    try {
+      const result = fn(...args);
+      depth--;
+      db.exec(depth === 0 ? 'COMMIT' : `RELEASE ${sp}`);
+      return result;
+    } catch (err) {
+      depth--;
+      db.exec(depth === 0 ? 'ROLLBACK' : `ROLLBACK TO ${sp}; RELEASE ${sp}`);
+      throw err;
+    }
+  };
+}
+if (TURSO_URL) (db as any).sync();
+else db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
+
+/** Pulls other instances' writes into the local replica (no-op without Turso). */
+export function syncFromPrimary() {
+  if (TURSO_URL) (db as any).sync();
+}
 
 // Read and execute schema. The production bundle (build/server.cjs) has
 // schema.sql copied next to it by `npm run build`; in development (tsx, ESM,
