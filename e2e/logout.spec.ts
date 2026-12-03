@@ -25,3 +25,24 @@ test("signing out removes the account's bookings and ledger from browser storage
   expect(stored.requests).not.toContain(me.id);
   expect(stored.ledger).not.toContain(me.id);
 });
+
+/** A session that ended elsewhere (expired, or signed out on another device) must not flash the old dashboard. */
+test("an ended session never shows the cached account's screens on load", async ({ page, context }) => {
+  const me = await signInByApi(page);
+  await page.goto('/#/feed');
+  await expect(page.getByRole('button', { name: `حساب کاربری ${me.name}` }).first()).toBeVisible();
+
+  await context.clearCookies(); // the server no longer knows this browser
+  // Hold /api/auth/me so the window before its answer is wide enough to observe.
+  let release!: () => void;
+  const held = new Promise<void>(r => { release = r; });
+  await page.route('**/api/auth/me', async route => { await held; await route.continue(); });
+  await page.reload();
+
+  await expect(page.getByRole('status').filter({ hasText: 'در حال بارگذاری' }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: `حساب کاربری ${me.name}` })).toHaveCount(0);
+  release();
+  await expect(page.getByRole('button', { name: 'ورود / عضویت' }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: `حساب کاربری ${me.name}` })).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('legendin_logged_in_user_id'))).toBeNull();
+});
