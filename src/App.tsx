@@ -57,6 +57,9 @@ function clearPrivateCache() {
   }
 }
 
+/** How long a cached account waits for /api/auth/me before showing the cached view. */
+const SESSION_CHECK_TIMEOUT_MS = 4000;
+
 function safeLoadArray<T>(key: string, fallback: T[]): T[] {
   try {
     const saved = localStorage.getItem(key);
@@ -461,10 +464,14 @@ export default function App() {
     setCurrentUser(null);
   };
 
-  // The cached user id only lets the UI render immediately; the session
-  // cookie is the real identity, so confirm it with the server on load.
+  // The session cookie is the real identity. With a cached account, hold the
+  // signed-in screens until the server confirms it, so an ended session never
+  // flashes the previous person's dashboard. A slow or offline server falls
+  // back to the cached view after a short wait.
+  const [sessionChecked, setSessionChecked] = useState(() => currentUser === null);
   useEffect(() => {
     let cancelled = false;
+    const fallback = window.setTimeout(() => setSessionChecked(true), SESSION_CHECK_TIMEOUT_MS);
     apiFetch("/api/auth/me")
       .then(async res => {
         if (cancelled) return;
@@ -478,9 +485,15 @@ export default function App() {
         setCurrentUser(user);
         setProfileUser(prev => (prev.id === user.id ? user : prev));
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => {
+        if (cancelled) return;
+        window.clearTimeout(fallback);
+        setSessionChecked(true);
+      });
     return () => {
       cancelled = true;
+      window.clearTimeout(fallback);
     };
   }, []);
 
@@ -527,6 +540,14 @@ export default function App() {
       .forEach(k => localStorage.removeItem(`legendin_${k}`));
     window.location.reload();
   };
+
+  if (!sessionChecked) {
+    return (
+      <div className="min-h-screen bg-[#F7F5F0] flex items-center justify-center" dir="rtl" role="status" aria-live="polite">
+        <span className="text-slate-500 text-sm">در حال بارگذاری…</span>
+      </div>
+    );
+  }
 
   // 1. HEADER & GUEST REDIRECTS FOR GUEST USER STATE - RENDER RESPONSIVE INTERFACE DIRECTLY
   return (
