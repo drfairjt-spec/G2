@@ -13,6 +13,8 @@ import type { Server } from 'http';
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'legendin-auth-'));
 process.env.DB_PATH = path.join(dir, 'test.db');
+// Pin the fallback provider so a developer's .env (e.g. SMS_PROVIDER=kavenegar) can't leak in.
+process.env.SMS_PROVIDER = 'log-only';
 
 let server: Server;
 let base = '';
