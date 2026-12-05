@@ -1,8 +1,9 @@
 # Legendin mobile apps (Android + iOS)
 
-Capacitor shells that open the live site `https://g2-five-neon.vercel.app`
+Capacitor shells that open the live site `https://legendin.ir`
 (`capacitor.config.json` → `server.url`). Web changes go live in the apps with
-every Vercel deploy; rebuild the apps only for icon, name or native changes.
+every deploy to the legendin.ir server; rebuild the apps only for icon, name,
+URL or native changes. (Before v2.0.0 they opened the Vercel demo.)
 `www/offline.html` shows when the site cannot be reached.
 
 ## Android (Windows, local)
