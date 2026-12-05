@@ -41,6 +41,9 @@
   --color-success: #059669;
   --color-warning: #d97706;
   --color-danger: #dc2626;
+  /* v2: deep berry for the hero gradient and drawer header, gold for VIP. */
+  --color-berry-deep: #4a0d2b;
+  --color-gold: #fbbf24;
 
   /* Motion: short ease-out by default (things arrive fast and settle).
      Nothing loops for decoration; only skeletons, spinners and the AI
@@ -125,5 +128,12 @@
   }
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom);
+  }
+  /* v2 hero: radial berry gradient (Figma "gradient/hero"). */
+  .bg-hero {
+    background: radial-gradient(120% 90% at 85% 0%, #ec4899 0%, var(--color-primary) 38%, var(--color-berry-deep) 100%);
+  }
+  .bg-vip {
+    background: linear-gradient(135deg, #fde68a, #f59e0b);
   }
 }

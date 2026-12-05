@@ -8,13 +8,16 @@ import { apiFetch, enqueue, safeSetItem, useServerSync, serverAction, SERVER_CHA
 import { 
   X, Sparkles, Award, MessageSquare, Search, Inbox, UserCircle, 
   Briefcase, Star, Settings, RefreshCw, Bell, LogOut, MapPin, Check, LogIn,
-  AlertTriangle, Percent, DollarSign, HeartHandshake
+  AlertTriangle, Percent, DollarSign, HeartHandshake,
+  Menu,
 } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useAssistantAvailable } from "./utils/useAssistantAvailable";
 import { toPersianDigits, formatToman } from "./utils/shamsi";
 import { calculateEmployeeBalance } from "./utils/employeeBalance";
 import { FeedbackHost, toast, confirmDialog } from "./components/ui/feedback";
 import { VipCheckoutButton } from "./components/ui/VipCheckoutButton";
-import { DesktopNav, BottomNav, defaultTabFor, type TabId } from "./components/AppNav";
+import { DesktopNav, BottomNav, SideMenu, defaultTabFor, type TabId } from "./components/AppNav";
 import { AccountMenu } from "./components/AccountMenu";
 
 // Screens load on first use so the first paint ships only the shell and the salon list.
@@ -87,6 +90,9 @@ export default function App() {
 
   // Guest & Auth Modal State
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const assistantAvailable = useAssistantAvailable();
+  const reduceMotion = useReducedMotion();
   const [authActionWarning, setAuthActionWarning] = useState<string | null>(null);
 
   const guestUser: User = {
@@ -556,10 +562,21 @@ export default function App() {
       {/* ========================================================= */}
       {/* RESPONSIVE HEADER (Unified Desktop & Mobile Header) */}
       {/* ========================================================= */}
-      <header className="sticky top-0 z-40 bg-white border-b border-slate-200 px-4 py-3.5 shadow-xs">
+      <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/70 px-4 py-3 shadow-xs">
         <div className="max-w-7xl mx-auto lg:px-2 flex items-center justify-between gap-4">
           
-          {/* Right section: Branding & Logo */}
+          {/* Right section: menu button + branding */}
+          <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="باز کردن منو"
+            aria-haspopup="dialog"
+            aria-expanded={menuOpen}
+            className={`w-11 h-11 rounded-2xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 flex items-center justify-center cursor-pointer ${isGuest ? "" : "lg:hidden"}`}
+          >
+            <Menu className="w-5 h-5" />
+          </button>
           <div 
             onClick={() => {
               if (isGuest) {
@@ -587,6 +604,7 @@ export default function App() {
                     : "رزرو آنلاین نوبت در بهترین سالن‌های زیبایی"}
               </p>
             </div>
+          </div>
           </div>
 
           {/* Left section: Logged-in User Profile / Guest login & Log out */}
@@ -636,8 +654,21 @@ export default function App() {
           ownProfileActive={profileUser.id === effectiveUser.id}
           inboxCount={pendingCount}
           onNavigate={navigateTo}
+          assistantAvailable={assistantAvailable}
         />
       )}
+
+      <SideMenu
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        user={isGuest || !currentUser ? null : currentUser}
+        activeTab={activeTab}
+        inboxCount={pendingCount}
+        assistantAvailable={assistantAvailable}
+        onNavigate={navigateTo}
+        onLogin={() => { setAuthActionWarning(null); setIsAuthModalOpen(true); }}
+        onLogout={handleLogout}
+      />
 
       {/* ========================================================= */}
       {/* MAIN LAYOUT WRAPPER */}
@@ -775,7 +806,8 @@ export default function App() {
               </div>
             )}
 
-            {/* AI assistant: a text link, not another solid button competing with search */}
+            {/* AI assistant: a text link, shown only while the assistant can answer */}
+            {assistantAvailable && (
             <section className="space-y-1.5 pb-5 border-b border-slate-200">
               <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
                 <Sparkles className="w-4 h-4 text-primary" aria-hidden />
@@ -794,6 +826,7 @@ export default function App() {
                 شروع گفتگو ←
               </button>
             </section>
+            )}
 
             <section className="space-y-3">
               <h2 className="text-sm font-bold text-slate-900">لجندین در یک نگاه</h2>
@@ -816,6 +849,15 @@ export default function App() {
           {/* MAIN TAB CONTENT AREA */}
           <section className={`min-w-0 space-y-6 ${showSidebar ? "lg:col-span-3" : ""}`}>
             <Suspense fallback={<ScreenSkeleton />}>
+            <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={activeTab}
+              initial={reduceMotion ? false : { opacity: 0, x: -12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={reduceMotion ? undefined : { opacity: 0, x: 12 }}
+              transition={{ duration: reduceMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-6"
+            >
             {activeTab === "feed" && (
               currentUser?.role === "artist" ? (
                 <ArtistHomeFeed
@@ -1078,6 +1120,8 @@ export default function App() {
                 </div>
               )
             )}
+            </motion.div>
+            </AnimatePresence>
             </Suspense>
           </section>
 
@@ -1091,6 +1135,7 @@ export default function App() {
           ownProfileActive={profileUser.id === effectiveUser.id}
           inboxCount={pendingCount}
           onNavigate={navigateTo}
+          assistantAvailable={assistantAvailable}
         />
       )}
 

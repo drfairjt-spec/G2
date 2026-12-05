@@ -1,9 +1,11 @@
-import React, { useState, useMemo } from "react";
-import { User, Service } from "../types";
-import { Search, MapPin, Star, Sparkles, Clock, ChevronLeft, Filter, Users, Briefcase, Award } from "lucide-react";
+import React, { useState, useMemo, useRef } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { User } from "../types";
+import { Search, MapPin, Star, ChevronLeft, LayoutGrid, Palette, Scissors, Brush, Hand, Droplets, Eye } from "lucide-react";
 import { seedServices } from "../data";
 import { toPersianDigits } from "../utils/shamsi";
 import { EmptyState } from "./ui/primitives";
+import { Hero3D } from "./Hero3D";
 
 interface SalonDiscoveryViewProps {
   currentUser: User;
@@ -11,14 +13,15 @@ interface SalonDiscoveryViewProps {
   onSelectSalon: (salonManager: User, highlightedArtistId?: string, highlightedServiceCategory?: string) => void;
 }
 
-const CATEGORIES = [
-  "همه خدمات",
-  "رنگ و لایت مو",
-  "استایل و کوتاهی",
-  "میکاپ و گریم",
-  "خدمات ناخن",
-  "پوست و فیشیال",
-  "مژه و ابرو"
+// v2: each category gets an icon tile (Figma "دسته‌بندی‌ها").
+const CATEGORIES: { label: string; icon: React.ComponentType<{ className?: string }>; tint: string }[] = [
+  { label: "همه خدمات", icon: LayoutGrid, tint: "from-slate-700 to-slate-900" },
+  { label: "رنگ و لایت مو", icon: Palette, tint: "from-pink-400 to-primary" },
+  { label: "استایل و کوتاهی", icon: Scissors, tint: "from-amber-300 to-amber-600" },
+  { label: "میکاپ و گریم", icon: Brush, tint: "from-fuchsia-400 to-purple-700" },
+  { label: "خدمات ناخن", icon: Hand, tint: "from-rose-300 to-rose-600" },
+  { label: "پوست و فیشیال", icon: Droplets, tint: "from-emerald-400 to-emerald-700" },
+  { label: "مژه و ابرو", icon: Eye, tint: "from-sky-400 to-indigo-600" },
 ];
 
 export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
@@ -30,6 +33,8 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
   const [selectedCategory, setSelectedCategory] = useState("همه خدمات");
   const [city, setCity] = useState("");
   const [sort, setSort] = useState<"rating" | "team" | "name">("rating");
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
 
   // Get all salon managers
   const salons = useMemo(() => {
@@ -113,42 +118,35 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
 
   return (
     <div className="w-full space-y-5">
-      {/* Compact hero: one line of value, then search */}
-      <section className="pt-2 space-y-4">
-        <div className="space-y-1">
-          <h1 className="text-xl font-bold text-slate-900">سالن و آرتیست زیبایی پیدا کنید و آنلاین نوبت بگیرید</h1>
-          <p className="text-sm text-slate-500">نمونه‌کار ببینید، خدمت را انتخاب کنید و زمان آزاد را رزرو کنید.</p>
-        </div>
-        <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden />
-          <input
-            type="search"
-            aria-label="جستجوی سالن، آرتیست یا خدمت"
-            placeholder="نام سالن، آرتیست یا خدمت (مثلاً بالیاژ)"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-12 rounded-xl border border-slate-300 bg-white pr-10 pl-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
-          />
-        </div>
-      </section>
+      <Hero3D
+        salons={[...salons].sort((a, b) => (b.rating || 0) - (a.rating || 0))}
+        artistCount={artists.length}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onSubmitSearch={() => resultsRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" })}
+        onSelectSalon={(s) => onSelectSalon(s)}
+      />
 
       {/* Filters */}
       <section className="space-y-3" aria-label="فیلترها">
-        <div role="group" aria-label="دسته خدمات" className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
-          {CATEGORIES.map((cat) => {
-            const active = selectedCategory === cat;
+        <h2 className="text-lg font-black text-slate-900 pt-2">دسته‌بندی‌ها</h2>
+        <div role="group" aria-label="دسته خدمات" className="flex items-start gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 pb-1 sm:mx-0 sm:px-0">
+          {CATEGORIES.map(({ label, icon: Icon, tint }) => {
+            const active = selectedCategory === label;
             return (
-              <button
-                key={cat}
+              <motion.button
+                key={label}
                 type="button"
                 aria-pressed={active}
-                onClick={() => setSelectedCategory(cat)}
-                className={`shrink-0 h-10 px-4 rounded-full text-sm whitespace-nowrap cursor-pointer border transition-colors ${
-                  active ? "bg-primary text-white border-primary font-bold" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
-                }`}
+                onClick={() => setSelectedCategory(label)}
+                whileTap={reduce ? undefined : { scale: 0.94 }}
+                className="shrink-0 w-20 flex flex-col items-center gap-2 cursor-pointer"
               >
-                {cat}
-              </button>
+                <span className={`relative w-16 h-16 rounded-[1.4rem] bg-linear-to-br ${tint} text-white flex items-center justify-center shadow-[0_10px_24px_rgba(190,24,93,.18)] transition-transform ${active ? "ring-4 ring-primary/25 scale-105" : ""}`}>
+                  <Icon className="w-6 h-6" />
+                </span>
+                <span className={`text-caption text-center leading-tight ${active ? "font-black text-primary" : "font-semibold text-slate-700"}`}>{label}</span>
+              </motion.button>
             );
           })}
         </div>
@@ -176,6 +174,9 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
         </div>
       </section>
 
+      <div ref={resultsRef} className="scroll-mt-24 flex items-baseline justify-between pt-1">
+        <h2 className="text-lg font-black text-slate-900">سالن‌های برتر</h2>
+      </div>
       {shownSalons.length === 0 ? (
         <div className="bg-white border border-slate-200 rounded-2xl">
           <EmptyState
@@ -193,13 +194,20 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
             const categories = Array.from(new Set(salonArtists.flatMap(a => a.skills?.map(s => s.category) || []))).slice(0, 3);
             const name = salon.salonName || salon.name;
             return (
-              <li key={salon.id}>
-                <button
+              <motion.li
+                key={salon.id}
+                initial={reduce ? false : { opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1], delay: reduce ? 0 : Math.min(index, 3) * 0.05 }}
+              >
+                <motion.button
                   type="button"
                   onClick={() => onSelectSalon(salon)}
-                  className="group w-full text-right bg-white rounded-2xl border border-slate-200 hover:border-primary/40 hover:shadow-md transition-all overflow-hidden cursor-pointer"
+                  whileHover={reduce ? undefined : { y: -4 }}
+                  className="group w-full text-right bg-white rounded-3xl border border-slate-200/70 shadow-[0_1px_0_#e2e8f0,0_14px_30px_rgba(15,23,42,.06)] hover:shadow-[0_20px_40px_rgba(15,23,42,.12)] transition-shadow overflow-hidden cursor-pointer"
                 >
-                  <div className="relative h-36 sm:h-40 bg-slate-100">
+                  <div className="relative h-44 sm:h-48 bg-slate-100 overflow-hidden">
                     {/* The first covers are above the fold (LCP): load them eagerly. */}
                     <img
                       loading={index < 2 ? "eager" : "lazy"}
@@ -207,8 +215,13 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
                       decoding="async"
                       src={salon.coverImage}
                       alt=""
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                     />
+                    {salon.rating ? (
+                      <span className="absolute top-3 left-3 flex items-center gap-1 rounded-full bg-slate-900/55 backdrop-blur-sm text-white text-caption font-bold px-2.5 py-1">
+                        <Star className="w-3 h-3 fill-gold stroke-gold" aria-hidden />{toPersianDigits(salon.rating)}
+                      </span>
+                    ) : null}
                     {salon.openForHiring && (currentUser.role === "artist" || currentUser.role === "manager") && (
                       <span className="absolute top-3 right-3 bg-emerald-600 text-white text-caption font-bold px-2.5 py-1 rounded-full">در حال جذب نیرو</span>
                     )}
@@ -234,7 +247,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
                     {categories.length > 0 && (
                       <div className="flex flex-wrap gap-1.5">
                         {categories.map(cat => (
-                          <span key={cat} className="bg-slate-100 text-slate-700 text-xs px-2 py-1 rounded-lg">{cat}</span>
+                          <span key={cat} className="bg-primary-soft text-primary-hover text-xs font-bold px-2.5 py-1 rounded-full">{cat}</span>
                         ))}
                       </div>
                     )}
@@ -257,8 +270,8 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
                       </span>
                     </div>
                   </div>
-                </button>
-              </li>
+                </motion.button>
+              </motion.li>
             );
           })}
         </ul>

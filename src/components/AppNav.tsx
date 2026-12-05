@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Inbox, Users, Wallet, HeartHandshake, Store, MessagesSquare, Briefcase, Award,
-  Percent, Sparkles, UserCircle, MoreHorizontal, CalendarCheck, Home, X,
+  Percent, Sparkles, UserCircle, MoreHorizontal, CalendarCheck, Home, X, LogIn, LogOut, Crown,
 } from "lucide-react";
 import { toPersianDigits } from "../utils/shamsi";
 
@@ -90,10 +91,14 @@ interface AppNavProps {
   ownProfileActive: boolean;
   inboxCount: number;
   onNavigate: (tab: TabId) => void;
+  /** False hides the AI assistant entry (Gemini unreachable or not configured). */
+  assistantAvailable?: boolean;
 }
 
-function useNav(role: Role) {
-  return NAV[role] ?? NAV.client;
+function useNav(role: Role, assistantAvailable = true) {
+  const nav = NAV[role] ?? NAV.client;
+  if (assistantAvailable) return nav;
+  return { primary: nav.primary, more: nav.more.filter(i => i.id !== "assistant") };
 }
 
 function isActive(item: NavItem, activeTab: TabId, ownProfileActive: boolean) {
@@ -110,8 +115,8 @@ function CountBadge({ n, className = "" }: { n: number; className?: string }) {
 }
 
 /** Desktop tab row (lg and up). */
-export function DesktopNav({ role, activeTab, ownProfileActive, inboxCount, onNavigate }: AppNavProps) {
-  const { primary, more } = useNav(role);
+export function DesktopNav({ role, activeTab, ownProfileActive, inboxCount, onNavigate, assistantAvailable }: AppNavProps) {
+  const { primary, more } = useNav(role, assistantAvailable);
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const moreActive = more.some(i => isActive(i, activeTab, ownProfileActive));
@@ -175,9 +180,10 @@ export function DesktopNav({ role, activeTab, ownProfileActive, inboxCount, onNa
 }
 
 /** Phone bottom bar (below lg): four items plus a "more" sheet. */
-export function BottomNav({ role, activeTab, ownProfileActive, inboxCount, onNavigate }: AppNavProps) {
-  const { primary, more } = useNav(role);
+export function BottomNav({ role, activeTab, ownProfileActive, inboxCount, onNavigate, assistantAvailable }: AppNavProps) {
+  const { primary, more } = useNav(role, assistantAvailable);
   const [open, setOpen] = useState(false);
+  const reduce = useReducedMotion();
   const moreActive = more.some(i => isActive(i, activeTab, ownProfileActive));
 
   useEffect(() => {
@@ -187,10 +193,19 @@ export function BottomNav({ role, activeTab, ownProfileActive, inboxCount, onNav
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
+  // v2: floating dark bar; the active item gets a pink pill that slides between tabs.
   const cell = (active: boolean) =>
-    `relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 min-h-14 rounded-xl transition-colors ${
-      active ? "text-primary" : "text-slate-500 active:bg-slate-100"
+    `relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 min-h-14 rounded-2xl transition-colors ${
+      active ? "text-white" : "text-slate-400 active:bg-white/10"
     }`;
+  const pill = (
+    <motion.span
+      layoutId="bottom-nav-active"
+      transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
+      className="absolute inset-x-1 inset-y-1 rounded-2xl bg-primary/90 -z-10"
+      aria-hidden
+    />
+  );
 
   return (
     <>
@@ -200,7 +215,7 @@ export function BottomNav({ role, activeTab, ownProfileActive, inboxCount, onNav
             role="menu"
             aria-label="بخش‌های بیشتر"
             onClick={e => e.stopPropagation()}
-            className="absolute bottom-0 inset-x-0 bg-white rounded-t-2xl shadow-xl p-3 pb-24 animate-toast-in"
+            className="absolute bottom-0 inset-x-0 bg-white rounded-t-3xl shadow-xl p-3 pb-28 animate-toast-in"
           >
             <div className="flex items-center justify-between px-2 pb-2">
               <span className="text-sm font-bold text-slate-800">بخش‌های بیشتر</span>
@@ -228,12 +243,13 @@ export function BottomNav({ role, activeTab, ownProfileActive, inboxCount, onNav
           </div>
         </div>
       )}
-      <nav aria-label="بخش‌های اصلی" className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-safe">
-        <div className="flex items-stretch gap-1 px-2 py-1">
+      <nav aria-label="بخش‌های اصلی" className="lg:hidden fixed bottom-3 inset-x-3 z-50 rounded-3xl bg-slate-900/95 backdrop-blur-md shadow-[0_20px_40px_rgba(15,23,42,.3)] pb-safe">
+        <div className="relative isolate flex items-stretch gap-1 px-1.5 py-1.5">
           {primary.map(item => {
             const active = isActive(item, activeTab, ownProfileActive);
             return (
               <button key={item.id} type="button" onClick={() => onNavigate(item.id)} aria-current={active ? "page" : undefined} className={cell(active)}>
+                {active && pill}
                 <span className="relative">
                   <item.icon className="w-5.5 h-5.5" />
                   {item.badge && <CountBadge n={inboxCount} className="absolute -top-1.5 -left-2.5" />}
@@ -243,6 +259,7 @@ export function BottomNav({ role, activeTab, ownProfileActive, inboxCount, onNav
             );
           })}
           <button type="button" onClick={() => setOpen(o => !o)} aria-haspopup="menu" aria-expanded={open} className={cell(moreActive || open)}>
+            {moreActive && !open && pill}
             <MoreHorizontal className="w-5.5 h-5.5" />
             <span className={`text-caption leading-tight ${moreActive ? "font-bold" : "font-medium"}`}>بیشتر</span>
           </button>
@@ -250,4 +267,146 @@ export function BottomNav({ role, activeTab, ownProfileActive, inboxCount, onNav
       </nav>
     </>
   );
+}
+
+interface SideMenuProps {
+  open: boolean;
+  onClose: () => void;
+  /** Null for a guest. */
+  user: { name: string; avatar?: string; role: string; salonName?: string; title?: string } | null;
+  activeTab: TabId;
+  inboxCount: number;
+  assistantAvailable: boolean;
+  onNavigate: (tab: TabId) => void;
+  onLogin: () => void;
+  onLogout: () => void;
+}
+
+const GUEST_LINKS: NavItem[] = [
+  { id: "feed", label: "کشف سالن‌ها", icon: Store },
+  { id: "discount", label: "نوبت‌های تخفیف‌دار", icon: Percent },
+  { id: "community", label: "انجمن زیبایی", icon: MessagesSquare },
+  { id: "leaderboard", label: "برترین آرتیست‌ها", icon: Award },
+  { id: "hiring", label: "فرصت‌های شغلی", icon: Briefcase },
+];
+
+const ROLE_LABEL: Record<string, string> = { manager: "مدیر سالن", artist: "آرتیست", "service-staff": "پرسنل خدمات", client: "مشتری" };
+
+/**
+ * v2 slide-out menu (Figma "Mobile · slide menu"): slides in from the right,
+ * lists every section for the role (or the public sections for a guest),
+ * and closes on scrim tap, Escape or navigation.
+ */
+export function SideMenu({ open, onClose, user, activeTab, inboxCount, assistantAvailable, onNavigate, onLogin, onLogout }: SideMenuProps) {
+  const reduce = useReducedMotion();
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    panelRef.current?.querySelector<HTMLElement>("button")?.focus();
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+  }, [open, onClose]);
+
+  const nav = user ? navItemsFor(user.role as Role, assistantAvailable) : GUEST_LINKS;
+  const go = (id: TabId) => { onClose(); onNavigate(id); };
+  const spring = reduce ? { duration: 0 } : { type: "spring" as const, stiffness: 380, damping: 34 };
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-[60]" dir="rtl">
+          <motion.div
+            className="absolute inset-0 bg-slate-900/55"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            transition={{ duration: reduce ? 0 : 0.2 }}
+            onClick={onClose}
+          />
+          <motion.div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="منوی اصلی"
+            initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }}
+            transition={spring}
+            className="absolute top-0 right-0 bottom-0 w-[86%] max-w-80 bg-white rounded-l-[1.75rem] shadow-[-30px_0_60px_rgba(15,23,42,.35)] flex flex-col overflow-y-auto"
+          >
+            <div className="flex items-center justify-between px-5 pt-5">
+              <span className="text-base font-black text-slate-900">لجندین</span>
+              <button type="button" onClick={onClose} aria-label="بستن منو" className="w-10 h-10 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100 cursor-pointer">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="px-4 pt-3">
+              {user ? (
+                <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-linear-to-br from-primary to-berry-deep text-white">
+                  {user.avatar
+                    ? <img src={user.avatar} alt="" className="w-12 h-12 rounded-2xl object-cover border-2 border-white/40" />
+                    : <span className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center font-black">{user.name.slice(0, 1)}</span>}
+                  <div className="min-w-0">
+                    <div className="font-black truncate">{user.name}</div>
+                    <div className="text-caption text-white/80 truncate">{ROLE_LABEL[user.role] || ""}{user.salonName ? ` · ${user.salonName}` : ""}</div>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-4 rounded-2xl bg-linear-to-br from-primary to-berry-deep text-white space-y-3">
+                  <div className="font-black">به لجندین خوش آمدید</div>
+                  <p className="text-caption text-white/85">برای رزرو و پیگیری نوبت وارد شوید.</p>
+                  <button type="button" onClick={() => { onClose(); onLogin(); }} className="w-full h-11 rounded-xl bg-white text-primary-hover text-sm font-black flex items-center justify-center gap-2 cursor-pointer">
+                    <LogIn className="w-4 h-4" />ورود به حساب
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <nav aria-label="بخش‌ها" className="px-3 pt-4 space-y-1">
+              {nav.map((item, i) => {
+                const active = activeTab === item.id;
+                return (
+                  <motion.button
+                    key={item.id}
+                    type="button"
+                    onClick={() => go(item.id)}
+                    aria-current={active ? "page" : undefined}
+                    initial={reduce ? false : { opacity: 0, x: 24 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: reduce ? 0 : 0.05 + i * 0.04, duration: 0.25 }}
+                    className={`w-full flex items-center gap-3 h-12 px-3 rounded-2xl text-sm text-right cursor-pointer ${active ? "bg-primary-soft text-primary-hover font-black" : "text-slate-700 font-semibold hover:bg-slate-50"}`}
+                  >
+                    <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${active ? "bg-primary text-white" : "bg-slate-100 text-slate-500"}`}>
+                      <item.icon className="w-4.5 h-4.5" />
+                    </span>
+                    {item.label}
+                    {item.badge && inboxCount > 0 && <CountBadge n={inboxCount} className="mr-auto" />}
+                  </motion.button>
+                );
+              })}
+            </nav>
+
+            <div className="mt-auto p-4 space-y-3">
+              <div className="rounded-2xl p-4 bg-vip text-amber-950">
+                <div className="flex items-center gap-2 font-black"><Crown className="w-4 h-4" />لجندین VIP</div>
+                <p className="text-caption mt-1">نوبت‌های ویژه و تخفیف اختصاصی برای اعضای VIP.</p>
+              </div>
+              {user && (
+                <button type="button" onClick={() => { onClose(); onLogout(); }} className="w-full h-11 rounded-xl border border-slate-200 text-slate-600 text-sm font-bold flex items-center justify-center gap-2 hover:bg-slate-50 cursor-pointer">
+                  <LogOut className="w-4 h-4" />خروج از حساب کاربری
+                </button>
+              )}
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/** Every section for a role, primary first. */
+function navItemsFor(role: Role, assistantAvailable: boolean): NavItem[] {
+  const nav = NAV[role] ?? NAV.client;
+  return [...nav.primary, ...nav.more].filter(i => assistantAvailable || i.id !== "assistant");
 }
