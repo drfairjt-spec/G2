@@ -64,7 +64,7 @@ After=network.target
 User=$APP_USER
 WorkingDirectory=$APP_DIR
 EnvironmentFile=$APP_DIR/.env
-Environment=NODE_ENV=production PORT=$PORT TZ=Asia/Tehran
+Environment=NODE_ENV=production HOST=127.0.0.1 PORT=$PORT TZ=Asia/Tehran
 ExecStart=$(command -v node) build/server.cjs
 Restart=always
 RestartSec=3

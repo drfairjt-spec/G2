@@ -45,7 +45,12 @@ function getGeminiClient(): GoogleGenAI {
 
 
 const app = express();
+app.disable('x-powered-by');
 const PORT = Number(process.env.PORT) || 3000;
+// Behind nginx on the same machine, set HOST=127.0.0.1 so the app port is not
+// reachable from outside: a direct caller could otherwise send its own
+// X-Forwarded-For (trusted below) and dodge the per-IP OTP limit.
+const HOST = process.env.HOST || '0.0.0.0';
 
 // Behind a reverse proxy (Cloud Run, nginx) req.ip must come from
 // X-Forwarded-For, otherwise every visitor shares the proxy's IP and the
@@ -864,11 +869,22 @@ async function startServer() {
   } else {
     // build/server.cjs sits beside dist/, so this works from any working directory.
     const distPath = typeof __dirname !== 'undefined' ? path.join(__dirname, '..', 'dist') : path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
+    // Files under assets/ carry a content hash in their name, so browsers may
+    // keep them for a year. Everything else (index.html, icons) is revalidated
+    // on each visit so a deploy shows up at once.
+    const assetsDir = path.join(distPath, 'assets') + path.sep;
+    app.use(express.static(distPath, {
+      setHeaders: (res, file) => {
+        res.setHeader('Cache-Control', file.startsWith(assetsDir) ? 'public, max-age=31536000, immutable' : 'no-cache');
+      },
+    }));
     // A missing hashed asset (old tab after a deploy) must 404, not get the
     // HTML page, which the browser would then fail to run as a script.
     app.get('/assets/*', (_req, res) => res.status(404).end());
-    app.get('*', (_req, res) => res.sendFile(path.join(distPath, 'index.html')));
+    app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'no-cache');
+      res.sendFile(path.join(distPath, 'index.html'));
+    });
   }
 
   const sms = getSmsProvider();
@@ -886,8 +902,8 @@ async function startServer() {
     scheduleReminders();
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on http://0.0.0.0:${PORT}`);
+  app.listen(PORT, HOST, () => {
+    console.log(`Server running on http://${HOST}:${PORT}`);
     console.log(`Upload root: ${UPLOAD_ROOT}`);
     console.log(`Database: ${process.env.DB_PATH || path.join(process.cwd(), 'data', 'legendin.db')}`);
   });
