@@ -3,7 +3,7 @@
   "appName": "لجندین",
   "webDir": "www",
   "server": {
-    "url": "https://g2-five-neon.vercel.app",
+    "url": "https://legendin.ir",
     "cleartext": false,
     "errorPath": "offline.html"
   },
