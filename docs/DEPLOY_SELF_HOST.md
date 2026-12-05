@@ -20,6 +20,8 @@ sudo DOMAIN=example.com bash deploy/setup-server.sh
 The script installs Node 22, nginx and build tools, creates `.env` (random
 `AUTH_SECRET`, data under `/var/lib/legendin`), builds, and starts the
 `legendin` systemd service behind nginx on port 80 (443 with a domain).
+The app itself listens on `127.0.0.1:3000` only, so it is reachable just
+through nginx; do not forward port 3000 on the router.
 
 ## Router / firewall
 
