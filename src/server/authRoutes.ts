@@ -19,13 +19,8 @@ export const authRouter = express.Router();
 
 const CITIES = ['تهران', 'اصفهان', 'شیراز', 'مشهد', 'تبریز', 'کرج', 'رشت', 'اهواز', 'قم', 'کرمان'];
 const ARTIST_CATEGORIES = ['رنگ مو', 'ناخن', 'میکاپ', 'پوست', 'مژه'];
-const AVATARS = [
-  'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=150&auto=format&fit=crop',
-  'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=150&auto=format&fit=crop',
-  'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=150&auto=format&fit=crop',
-  'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&auto=format&fit=crop',
-  'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?q=80&w=150&auto=format&fit=crop',
-];
+/** New accounts start with the Legendin logo until the user picks a photo. */
+export const DEFAULT_AVATAR = '/default-avatar.svg';
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
@@ -47,7 +42,7 @@ function buildNewUser(phone: string, input: any) {
     role,
     phone,
     city,
-    avatar: AVATARS[Math.floor(Math.random() * AVATARS.length)],
+    avatar: DEFAULT_AVATAR,
     coverImage: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?q=80&w=800&auto=format&fit=crop',
     portfolio: [],
     reviews: [],

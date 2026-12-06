@@ -17,7 +17,7 @@ const USER_COLUMN_FIELDS = new Set([
   'salonDescription', 'contract',
 ]);
 
-const DEFAULT_AVATAR = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=150&auto=format&fit=crop';
+const DEFAULT_AVATAR = '/default-avatar.svg';
 
 export function safeJson<T>(raw: unknown, fallback: T): T {
   if (typeof raw !== 'string' || raw === '') return fallback;

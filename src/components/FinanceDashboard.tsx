@@ -562,7 +562,7 @@ export default function FinanceDashboard({
                       {/* Staff Name */}
                       <td className="py-3.5 flex items-center gap-2.5">
                         <img loading="lazy" decoding="async" 
-                          src={staffUser?.avatar || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150"} 
+                          src={staffUser?.avatar || "/default-avatar.svg"} 
                           alt={item.staffName}
                           className="w-8 h-8 rounded-full border border-slate-100 object-cover"
                         />
