@@ -58,7 +58,11 @@ echo "== systemd service"
 cat > /etc/systemd/system/legendin.service <<EOF
 [Unit]
 Description=Legendin web app
-After=network.target
+# Home server with daily power cuts: start once the network is really up after
+# boot, and never stop retrying (the default gives up after 5 fast failures).
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
 
 [Service]
 User=$APP_USER
@@ -75,6 +79,32 @@ EOF
 systemctl daemon-reload
 systemctl enable legendin
 systemctl restart legendin
+
+echo "== watchdog (restarts a hung app or nginx; see deploy/legendin-watchdog.sh)"
+install -m 755 "$APP_DIR/deploy/legendin-watchdog.sh" /usr/local/bin/legendin-watchdog
+cat > /etc/systemd/system/legendin-watchdog.service <<EOF
+[Unit]
+Description=Legendin health check
+After=legendin.service nginx.service
+
+[Service]
+Type=oneshot
+Environment=PORT=$PORT
+ExecStart=/usr/local/bin/legendin-watchdog
+EOF
+cat > /etc/systemd/system/legendin-watchdog.timer <<EOF
+[Unit]
+Description=Legendin health check every minute
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1min
+
+[Install]
+WantedBy=timers.target
+EOF
+systemctl daemon-reload
+systemctl enable --now legendin-watchdog.timer
 
 echo "== nginx"
 cat > /etc/nginx/sites-available/legendin <<EOF
