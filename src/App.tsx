@@ -588,12 +588,8 @@ export default function App() {
             className="flex items-center gap-3 cursor-pointer hover:opacity-90 active:scale-[0.98] transition-all"
             title="بازگشت به صفحه اصلی"
           >
-            {/* Brand mark: same glyph as public/favicon.svg */}
-            <svg viewBox="0 0 64 64" className="w-10 h-10 shrink-0" aria-hidden="true">
-              <rect width="64" height="64" rx="16" fill="var(--color-primary)" />
-              <path d="M22 16v26a6 6 0 0 0 6 6h16" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-              <circle cx="42" cy="22" r="5" fill="#fde68a" />
-            </svg>
+            {/* Brand mark: Legendin logo (public/logo-mark.png, source in brand/) */}
+            <img src="/logo-mark.png" alt="" aria-hidden="true" className="h-10 w-auto shrink-0" />
             <div>
               <span className="block text-lg leading-tight font-black text-slate-900 tracking-tight">لجندین</span>
               <p className="text-caption text-slate-500 font-medium hidden sm:block mt-0.5">

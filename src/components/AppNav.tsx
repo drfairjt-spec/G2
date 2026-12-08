@@ -335,7 +335,7 @@ export function SideMenu({ open, onClose, user, activeTab, inboxCount, assistant
             className="absolute top-0 right-0 bottom-0 w-[86%] max-w-80 bg-white rounded-l-[1.75rem] shadow-[-30px_0_60px_rgba(15,23,42,.35)] flex flex-col overflow-y-auto"
           >
             <div className="flex items-center justify-between px-5 pt-5">
-              <span className="text-base font-black text-slate-900">لجندین</span>
+              <span className="flex items-center gap-2 text-base font-black text-slate-900"><img src="/logo-mark.png" alt="" aria-hidden="true" className="h-8 w-auto" />لجندین</span>
               <button type="button" onClick={onClose} aria-label="بستن منو" className="w-10 h-10 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
