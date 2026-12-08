@@ -116,7 +116,7 @@ coursesRouter.post('/api/training-courses/:id/complete', requireActor, (req, res
         uploadedCertificates: [...certs, {
           id: `cert-${course.id}-${userId}`,
           title,
-          documentUrl: 'https://images.unsplash.com/photo-1589330694653-ded6df03f754?auto=format&fit=crop&w=800&q=80',
+          documentUrl: '/images/stock/photo-1589330694653-ded6df03f754.jpg',
           status: 'approved',
           uploadedAt: today,
           issuerSignature: signature,

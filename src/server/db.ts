@@ -3,6 +3,7 @@ import Database from 'better-sqlite3';
 import { createRequire } from 'module';
 import fs from 'fs';
 import path from 'path';
+import { localizeStockImages } from '../stockImages';
 
 // Define DB_PATH
 const DB_PATH: string = process.env.DB_PATH || path.join(process.cwd(), 'data', 'legendin.db');
@@ -148,6 +149,29 @@ try {
 // in SQLite), which made them impossible to update or delete. Repair them.
 for (const table of ['transactions', 'client_requests', 'hiring_offers', 'discounted_slots', 'posts']) {
   db.exec(`UPDATE ${table} SET id = lower(hex(randomblob(16))) WHERE id IS NULL`);
+}
+
+// Demo pictures used to come from images.unsplash.com (blocked in Iran without
+// a VPN). Point every stored link at the copy we now serve ourselves. Runs on
+// each start but only touches rows that still hold an Unsplash link.
+localizeStoredStockImages();
+
+function localizeStoredStockImages() {
+  const tables = db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`).all() as { name: string }[];
+  let changed = 0;
+  for (const { name: table } of tables) {
+    const cols = (db.prepare(`PRAGMA table_info(${table})`).all() as { name: string; type: string }[])
+      .filter(c => /TEXT/i.test(c.type));
+    for (const { name: col } of cols) {
+      const rows = db.prepare(`SELECT rowid AS rid, ${col} AS v FROM ${table} WHERE ${col} LIKE '%images.unsplash.com%'`).all() as { rid: number; v: string }[];
+      const update = db.prepare(`UPDATE ${table} SET ${col} = ? WHERE rowid = ?`);
+      for (const r of rows) {
+        update.run(localizeStockImages(r.v), r.rid);
+        changed++;
+      }
+    }
+  }
+  if (changed) console.log(`[db] moved ${changed} stored image link(s) from Unsplash to local copies`);
 }
 
 // Export database instance

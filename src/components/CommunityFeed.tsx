@@ -16,10 +16,10 @@ interface CommunityFeedProps {
 }
 
 const PRESET_POST_IMAGES = [
-  "https://images.unsplash.com/photo-1562322140-8baeececf3df?q=80&w=600&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1632345031435-8797b2d58045?q=80&w=600&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=600&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?q=80&w=600&auto=format&fit=crop"
+  "/images/stock/photo-1562322140-8baeececf3df.jpg",
+  "/images/stock/photo-1604654894611-6973b376cbde.jpg",
+  "/images/stock/photo-1522337360788-8b13dee7a37e.jpg",
+  "/images/stock/photo-1600607687920-4e2a09cf159d.jpg"
 ];
 
 const TAG_TRANSLATIONS: Record<string, string> = {

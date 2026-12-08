@@ -290,10 +290,10 @@ export default function StaffManagement({
 
     // Create a random profile avatar
     const randomAvatars = [
-      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=150&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=150&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=150&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&auto=format&fit=crop"
+      "/images/stock/photo-1534528741775-53994a69daeb.jpg",
+      "/images/stock/photo-1544005313-94ddf0286df2.jpg",
+      "/images/stock/photo-1506794778202-cad84cf45f1d.jpg",
+      "/images/stock/photo-1494790108377-be9c29b29330.jpg"
     ];
     const avatar = randomAvatars[Math.floor(Math.random() * randomAvatars.length)];
 
