@@ -13,31 +13,31 @@ import { toast, confirmDialog } from "./ui/feedback";
 import { VipCheckoutButton } from "./ui/VipCheckoutButton";
 
 const PRESET_POST_IMAGES = [
-  "https://images.unsplash.com/photo-1562322140-8baeececf3df?q=80&w=600&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1632345031435-8797b2d58045?q=80&w=600&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=600&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?q=80&w=600&auto=format&fit=crop"
+  "/images/stock/photo-1562322140-8baeececf3df.jpg",
+  "/images/stock/photo-1604654894611-6973b376cbde.jpg",
+  "/images/stock/photo-1522337360788-8b13dee7a37e.jpg",
+  "/images/stock/photo-1600607687920-4e2a09cf159d.jpg"
 ];
 
 const PRESET_AVATARS = [
   "/default-avatar.svg",
-  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=200&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=200&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=200&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=200&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=200&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1621574539437-4b7cb63120b8?q=80&w=200&auto=format&fit=crop"
+  "/images/stock/photo-1534528741775-53994a69daeb.jpg",
+  "/images/stock/photo-1544005313-94ddf0286df2.jpg",
+  "/images/stock/photo-1506794778202-cad84cf45f1d.jpg",
+  "/images/stock/photo-1580489944761-15a19d654956.jpg",
+  "/images/stock/photo-1494790108377-be9c29b29330.jpg",
+  "/images/stock/photo-1438761681033-6461ffad8d80.jpg",
+  "/images/stock/photo-1507003211169-0a1dd7228f2d.jpg",
+  "/images/stock/photo-1595476108010-b4d1f102b1b1.jpg"
 ];
 
 const PRESET_COVERS = [
-  "https://images.unsplash.com/photo-1562322140-8baeececf3df?q=80&w=1000&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?q=80&w=1000&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=1000&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1632345031435-8797b2d58045?q=80&w=1000&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=1000&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?q=80&w=1000&auto=format&fit=crop"
+  "/images/stock/photo-1562322140-8baeececf3df.jpg",
+  "/images/stock/photo-1600607687920-4e2a09cf159d.jpg",
+  "/images/stock/photo-1522337360788-8b13dee7a37e.jpg",
+  "/images/stock/photo-1604654894611-6973b376cbde.jpg",
+  "/images/stock/photo-1560066984-138dadb4c035.jpg",
+  "/images/stock/photo-1607604276583-eef5d076aa5f.jpg"
 ];
 
 const TAG_TRANSLATIONS: Record<string, string> = {
@@ -300,7 +300,7 @@ export default function UserProfile({
     e.preventDefault();
     if (!newPortfolioTitle.trim()) return;
 
-    const defaultImg = newPortfolioImg || "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=400&auto=format&fit=crop";
+    const defaultImg = newPortfolioImg || "/images/stock/photo-1522337360788-8b13dee7a37e.jpg";
     const newItem: PortfolioItem = {
       id: "port-" + Math.random().toString(36).substr(2, 9),
       imageUrl: defaultImg,
@@ -567,7 +567,7 @@ export default function UserProfile({
       <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
         <div className="h-44 bg-slate-100 relative">
           <img loading="lazy" decoding="async"
-            src={profileUser.coverImage || "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=1200&auto=format&fit=crop"}
+            src={profileUser.coverImage || "/images/stock/photo-1522337360788-8b13dee7a37e.jpg"}
             alt="Cover"
             className="w-full h-full object-cover opacity-85"
           />
@@ -1942,7 +1942,7 @@ export default function UserProfile({
                   <div className="flex flex-col gap-2">
                     <div className="w-full h-24 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 relative">
                       <img loading="lazy" decoding="async"
-                        src={editCover || "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=1200&auto=format&fit=crop"}
+                        src={editCover || "/images/stock/photo-1522337360788-8b13dee7a37e.jpg"}
                         alt="Cover Preview"
                         className="w-full h-full object-cover"
                       />

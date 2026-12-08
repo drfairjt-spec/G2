@@ -609,7 +609,7 @@ app.put('/api/discounted-slots/:id', (req, res) => {
 // ---------------------------------------------------------------------------
 // Posts + comments
 // ---------------------------------------------------------------------------
-const DEFAULT_AVATAR = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=150&auto=format&fit=crop';
+const DEFAULT_AVATAR = '/images/stock/photo-1535713875002-d1d0cf377fde.jpg';
 
 app.get('/api/posts', (_req, res) => {
   const users = db.prepare('SELECT id, name, avatar, role FROM users').all() as any[];
@@ -873,9 +873,13 @@ async function startServer() {
     // keep them for a year. Everything else (index.html, icons) is revalidated
     // on each visit so a deploy shows up at once.
     const assetsDir = path.join(distPath, 'assets') + path.sep;
+    // Bundled demo pictures never change under the same name: cache for 30 days.
+    const stockDir = path.join(distPath, 'images', 'stock') + path.sep;
     app.use(express.static(distPath, {
       setHeaders: (res, file) => {
-        res.setHeader('Cache-Control', file.startsWith(assetsDir) ? 'public, max-age=31536000, immutable' : 'no-cache');
+        res.setHeader('Cache-Control', file.startsWith(assetsDir)
+          ? 'public, max-age=31536000, immutable'
+          : file.startsWith(stockDir) ? 'public, max-age=2592000' : 'no-cache');
       },
     }));
     // A missing hashed asset (old tab after a deploy) must 404, not get the

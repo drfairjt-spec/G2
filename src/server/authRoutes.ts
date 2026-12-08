@@ -43,7 +43,7 @@ function buildNewUser(phone: string, input: any) {
     phone,
     city,
     avatar: DEFAULT_AVATAR,
-    coverImage: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?q=80&w=800&auto=format&fit=crop',
+    coverImage: '/images/stock/photo-1600607687920-4e2a09cf159d.jpg',
     portfolio: [],
     reviews: [],
     acceptingRequests: true,

@@ -39,8 +39,8 @@ export const seedUsers: User[] = [
     role: "manager",
     phone: "09000000000",
     email: "admin@legendin.example",
-    avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=150&auto=format&fit=crop",
-    coverImage: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?q=80&w=800&auto=format&fit=crop",
+    avatar: "/images/stock/photo-1472099645785-5658abf4ff4e.jpg",
+    coverImage: "/images/stock/photo-1600607687920-4e2a09cf159d.jpg",
     title: "مدیر ارشد و طراح سیستم لجندین",
     city: "تهران",
     bio: "مدیر ارشد پلتفرم لجندین. دسترسی کامل به ابزارها، قابلیت بازنشانی و مانیتورینگ جامع داده‌ها.",
@@ -57,8 +57,8 @@ export const seedUsers: User[] = [
     role: "manager",
     phone: "09121111111",
     email: "maryam@legend.com",
-    avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=150&auto=format&fit=crop",
-    coverImage: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?q=80&w=800&auto=format&fit=crop",
+    avatar: "/images/stock/photo-1573496359142-b8d87734a5a2.jpg",
+    coverImage: "/images/stock/photo-1600607687920-4e2a09cf159d.jpg",
     title: "مدیر ارشد و موسس خانه زیبایی لجند",
     city: "تهران",
     bio: "با بیش از ۱۵ سال سابقه مدیریت سالن‌های لوکس در الهیه و جردن. تمرکز ما در خانه زیبایی لجند، ارائه بالاترین سطح خدمات با استفاده از مجرب‌ترین آرتیست‌های ایران است.",
@@ -97,12 +97,12 @@ export const seedUsers: User[] = [
       { day: "جمعه", hours: "تعطیل (فقط با هماهنگی VIP)" }
     ],
     reviews: [
-      { id: "srev1", reviewerName: "فرشته کریمی", reviewerAvatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=100&auto=format&fit=crop", rating: 5, comment: "محیط بسیار شیک، آرام و کادر فوق‌العاده حرفه‌ای. پذیرایی عالی بود.", date: "1405/04/01" },
-      { id: "srev2", reviewerName: "مهسا دادور", reviewerAvatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=100&auto=format&fit=crop", rating: 5, comment: "نظم در نوبت‌دهی و بهداشت سالن بی‌نظیر است.", date: "1405/04/10" }
+      { id: "srev1", reviewerName: "فرشته کریمی", reviewerAvatar: "/images/stock/photo-1544005313-94ddf0286df2.jpg", rating: 5, comment: "محیط بسیار شیک، آرام و کادر فوق‌العاده حرفه‌ای. پذیرایی عالی بود.", date: "1405/04/01" },
+      { id: "srev2", reviewerName: "مهسا دادور", reviewerAvatar: "/images/stock/photo-1517841905240-472988babdf9.jpg", rating: 5, comment: "نظم در نوبت‌دهی و بهداشت سالن بی‌نظیر است.", date: "1405/04/10" }
     ],
     portfolio: [
-      { id: "sp1", imageUrl: "https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=600&auto=format&fit=crop", title: "سالن اصلی VIP", description: "فضای استراحت و پذیرایی اختصاصی" },
-      { id: "sp2", imageUrl: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=600&auto=format&fit=crop", title: "لاین تخصصی رنگ مو", description: "تهویه مطبوع مدرن و صندلی‌های ارگونومیک" }
+      { id: "sp1", imageUrl: "/images/stock/photo-1560066984-138dadb4c035.jpg", title: "سالن اصلی VIP", description: "فضای استراحت و پذیرایی اختصاصی" },
+      { id: "sp2", imageUrl: "/images/stock/photo-1522337360788-8b13dee7a37e.jpg", title: "لاین تخصصی رنگ مو", description: "تهویه مطبوع مدرن و صندلی‌های ارگونومیک" }
     ]
   },
   {
@@ -111,8 +111,8 @@ export const seedUsers: User[] = [
     role: "manager",
     phone: "09122222222",
     email: "sara@royal.com",
-    avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=150&auto=format&fit=crop",
-    coverImage: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=800&auto=format&fit=crop",
+    avatar: "/images/stock/photo-1580489944761-15a19d654956.jpg",
+    coverImage: "/images/stock/photo-1522335789203-aabd1fc54bc9.jpg",
     title: "مدیریت سالن مجلل رویال پالاس",
     city: "شیراز",
     bio: "ماموریت ما پیوند هنر، علم زیبایی و آرامش مراجعین گران‌قدر است. همیشه آماده همکاری با استعدادهای درجه یک کشور هستیم.",
@@ -141,10 +141,10 @@ export const seedUsers: User[] = [
       { day: "جمعه", hours: "۱۱:۰۰ الی ۱۶:۰۰" }
     ],
     reviews: [
-      { id: "srev3", reviewerName: "پریسا نجفی", reviewerAvatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=100&auto=format&fit=crop", rating: 5, comment: "بهترین عمارت عروس در شیراز. کادر پذیرش بسیار خوش‌برخورد بودند.", date: "1405/03/28" }
+      { id: "srev3", reviewerName: "پریسا نجفی", reviewerAvatar: "/images/stock/photo-1534528741775-53994a69daeb.jpg", rating: 5, comment: "بهترین عمارت عروس در شیراز. کادر پذیرش بسیار خوش‌برخورد بودند.", date: "1405/03/28" }
     ],
     portfolio: [
-      { id: "sp3", imageUrl: "https://images.unsplash.com/photo-1632345031435-8797b2d58045?q=80&w=600&auto=format&fit=crop", title: "عمارت عروس", description: "اتاق میکاپ خصوصی عروس با نورپردازی طبیعی" }
+      { id: "sp3", imageUrl: "/images/stock/photo-1600607687920-4e2a09cf159d.jpg", title: "عمارت عروس", description: "اتاق میکاپ خصوصی عروس با نورپردازی طبیعی" }
     ]
   },
   {
@@ -153,8 +153,8 @@ export const seedUsers: User[] = [
     role: "manager",
     phone: "09123333333",
     email: "roxana@glow.com",
-    avatar: "https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?q=80&w=150&auto=format&fit=crop",
-    coverImage: "https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=800&auto=format&fit=crop",
+    avatar: "/images/stock/photo-1567532939604-b6b5b0db2604.jpg",
+    coverImage: "/images/stock/photo-1560066984-138dadb4c035.jpg",
     title: "موسس هلدینگ زیبایی و اسپا گلو-ناین",
     city: "اصفهان",
     bio: "مدیر جوان و خلاق که معتقد است محیط کار پویا و صمیمی، کلید خلق شاهکارهای متمایز آرایشی است. دنبال ناخن‌کار و مژه‌کار حرفه‌ای جهت پیوستن به لاین جدید شعبه اصفهان هستیم.",
@@ -177,8 +177,8 @@ export const seedUsers: User[] = [
     role: "manager",
     phone: "09124444444",
     email: "kamran@gentle.com",
-    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=150&auto=format&fit=crop",
-    coverImage: "https://images.unsplash.com/photo-1621605815971-fbc98d665033?q=80&w=800&auto=format&fit=crop",
+    avatar: "/images/stock/photo-1507003211169-0a1dd7228f2d.jpg",
+    coverImage: "/images/stock/photo-1621605815971-fbc98d665033.jpg",
     title: "موسس و مدیر باربرشاپ و کلینیک آقایان جنتلمن",
     city: "تهران",
     bio: "طراح سبک‌های نوین موی آقایان و مدیر برتر سالن‌های زنجیره‌ای لوکس گریم و فیشیال تخصصی داماد.",
@@ -213,8 +213,8 @@ export const seedUsers: User[] = [
     role: "manager",
     phone: "09125555555",
     email: "shiva@afshar.com",
-    avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=150&auto=format&fit=crop",
-    coverImage: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=800&auto=format&fit=crop",
+    avatar: "/images/stock/photo-1544005313-94ddf0286df2.jpg",
+    coverImage: "/images/stock/photo-1522337360788-8b13dee7a37e.jpg",
     title: "مدیر آتلیه تخصصی رنگ موی شیک‌لند",
     city: "مشهد",
     bio: "متعهد به ترویج استانداردهای مدرن سلامت ساقه مو. در آتلیه شیک‌لند روی تکنیک‌های نوین تمرکز داریم.",
@@ -238,8 +238,8 @@ export const seedUsers: User[] = [
     role: "artist",
     phone: "09126666666",
     email: "serena@gmail.com",
-    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=150&auto=format&fit=crop",
-    coverImage: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?q=80&w=800&auto=format&fit=crop",
+    avatar: "/images/stock/photo-1534528741775-53994a69daeb.jpg",
+    coverImage: "/images/stock/photo-1487412720507-e7ab37603c6f.jpg",
     title: "مستر دایرکتور لاین رنگ و لایت فانتزی و آمبره",
     city: "تهران",
     bio: "دارای مدرک پلاتینیوم لورآل فرانسه. متخصص تکنیک‌های فوق مدرن هیرتاچ، آمبره معکوس و تراپی‌های احیای ساقه موهای آسیب‌دیده با ۸ سال تجربه مستمر.",
@@ -254,15 +254,15 @@ export const seedUsers: User[] = [
     ],
     rating: 4.95,
     reviews: [
-      { id: "rev1", reviewerName: "بهاره کیانی", reviewerAvatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=100&auto=format&fit=crop", rating: 5, comment: "بهترین و دقیق‌ترین کار رنگ مو در کل تهران! بدون هیچ آسیبی موهامو بلوند روشن کردن.", date: "1405/03/12" },
-      { id: "rev2", reviewerName: "نسیم رفیعی", reviewerAvatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=100&auto=format&fit=crop", rating: 5, comment: "بسیار بااخلاق و حرفه‌ای. کاملا به درخواست مشتری گوش میدن و فوق‌العاده با وسواس کار میکنن.", date: "1405/04/02" }
+      { id: "rev1", reviewerName: "بهاره کیانی", reviewerAvatar: "/images/stock/photo-1517841905240-472988babdf9.jpg", rating: 5, comment: "بهترین و دقیق‌ترین کار رنگ مو در کل تهران! بدون هیچ آسیبی موهامو بلوند روشن کردن.", date: "1405/03/12" },
+      { id: "rev2", reviewerName: "نسیم رفیعی", reviewerAvatar: "/images/stock/photo-1494790108377-be9c29b29330.jpg", rating: 5, comment: "بسیار بااخلاق و حرفه‌ای. کاملا به درخواست مشتری گوش میدن و فوق‌العاده با وسواس کار میکنن.", date: "1405/04/02" }
     ],
     portfolio: [
-      { id: "p1_1", imageUrl: "https://images.unsplash.com/photo-1562322140-8baeececf3df?q=80&w=400&auto=format&fit=crop", title: "بالیاژ روسی کاراملی صدفی", description: "رنگساژ خنثی بر روی پایه ۹ دکلره بدون آسیب" },
-      { id: "p1_2", imageUrl: "https://images.unsplash.com/photo-1620331311520-246422fd82f9?q=80&w=400&auto=format&fit=crop", title: "آمبره بلوند استخوانی متالیک", description: "ترکیب سایه‌های نقره‌ای و بژ روی ساقه ضخیم" },
-      { id: "p1_3", imageUrl: "https://images.unsplash.com/photo-1519699047748-de8e457a634e?q=80&w=400&auto=format&fit=crop", title: "کوپ فانتزی شگ لیر", description: "استایل حجم‌دار شگ با تکنیک روتین پوینت‌کات" },
-      { id: "p1_4", imageUrl: "https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?q=80&w=400&auto=format&fit=crop", title: "سامبره عسلی تیره گرم", description: "ایده‌آل برای خانم‌های با تناژ پوست گندمی" },
-      { id: "p1_5", imageUrl: "https://images.unsplash.com/photo-1605497746444-1ae0245a1980?q=80&w=400&auto=format&fit=crop", title: "احیای مو به روش پلکس تراپی اولاپلکس", description: "درمان فیبرهای کراتینی آسیب دیده در اثر اتوکشی مکرر" }
+      { id: "p1_1", imageUrl: "/images/stock/photo-1562322140-8baeececf3df.jpg", title: "بالیاژ روسی کاراملی صدفی", description: "رنگساژ خنثی بر روی پایه ۹ دکلره بدون آسیب" },
+      { id: "p1_2", imageUrl: "/images/stock/photo-1620331311520-246422fd82f9.jpg", title: "آمبره بلوند استخوانی متالیک", description: "ترکیب سایه‌های نقره‌ای و بژ روی ساقه ضخیم" },
+      { id: "p1_3", imageUrl: "/images/stock/photo-1519699047748-de8e457a634e.jpg", title: "کوپ فانتزی شگ لیر", description: "استایل حجم‌دار شگ با تکنیک روتین پوینت‌کات" },
+      { id: "p1_4", imageUrl: "/images/stock/photo-1595476108010-b4d1f102b1b1.jpg", title: "سامبره عسلی تیره گرم", description: "ایده‌آل برای خانم‌های با تناژ پوست گندمی" },
+      { id: "p1_5", imageUrl: "/images/stock/photo-1562322140-8baeececf3df.jpg", title: "احیای مو به روش پلکس تراپی اولاپلکس", description: "درمان فیبرهای کراتینی آسیب دیده در اثر اتوکشی مکرر" }
     ],
     acceptingRequests: true,
     openForHiring: true,
@@ -271,14 +271,14 @@ export const seedUsers: User[] = [
       {
         id: "cert-1",
         title: "مدرک پلاتینیوم L'Oréal Professionnel پاریس",
-        documentUrl: "https://images.unsplash.com/photo-1589330694653-ded6df03f754?q=80&w=600&auto=format&fit=crop",
+        documentUrl: "/images/stock/photo-1589330694653-ded6df03f754.jpg",
         status: "pending",
         uploadedAt: "1405/04/01"
       },
       {
         id: "cert-2",
         title: "گواهی‌نامه تکنیک AirTouch از آکادمی ولادیمیر سارباش",
-        documentUrl: "https://images.unsplash.com/photo-1606326608606-aa0b62935f2b?q=80&w=600&auto=format&fit=crop",
+        documentUrl: "/images/stock/photo-1606326608606-aa0b62935f2b.jpg",
         status: "approved",
         uploadedAt: "1405/03/25"
       }
@@ -290,8 +290,8 @@ export const seedUsers: User[] = [
     role: "artist",
     phone: "09127777777",
     email: "yasaman@gmail.com",
-    avatar: "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?q=80&w=150&auto=format&fit=crop",
-    coverImage: "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?q=80&w=800&auto=format&fit=crop",
+    avatar: "/images/stock/photo-1508214751196-bcfd4ca60f91.jpg",
+    coverImage: "/images/stock/photo-1512496015851-a90fb38ba796.jpg",
     title: "میکاپ‌آرتیست تخصصی عروس و کانتورینگ سینمایی",
     city: "تهران",
     bio: "فارغ‌التحصیل آکادمی بین‌المللی گریم سامر خوزامی در بیروت. متخصص گریم هالیوودی و نچرال عروس، قرینه‌سازی تخصصی اعضای چهره و کانتورینگ متناسب با فرم صورت.",
@@ -305,12 +305,12 @@ export const seedUsers: User[] = [
     ],
     rating: 4.88,
     reviews: [
-      { id: "rev3", reviewerName: "شیوا علیزاده", reviewerAvatar: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=100&auto=format&fit=crop", rating: 5, comment: "آرایش شب عروسی من رو انجام دادن. خیلی نچرال و بادوام بود، تا آخر شب اصلا تکون نخورد.", date: "1405/02/20" }
+      { id: "rev3", reviewerName: "شیوا علیزاده", reviewerAvatar: "/images/stock/photo-1524504388940-b1c1722653e1.jpg", rating: 5, comment: "آرایش شب عروسی من رو انجام دادن. خیلی نچرال و بادوام بود، تا آخر شب اصلا تکون نخورد.", date: "1405/02/20" }
     ],
     portfolio: [
-      { id: "p2_1", imageUrl: "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?q=80&w=400&auto=format&fit=crop", title: "میکاپ مات نود با مژه دست‌ساز", description: "کانتورینگ فرم صورت بیضی با تکنیک سایه‌روشن پودری" },
-      { id: "p2_2", imageUrl: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=400&auto=format&fit=crop", title: "گریم عروس با تناژ هلویی شاین", description: "هایلایت استخوان گونه و تصحیح زاویه فک" },
-      { id: "p2_3", imageUrl: "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?q=80&w=400&auto=format&fit=crop", title: "اسموكى كلاسیک برنز", description: "خط چشم ضدآب گربه‌ای و آرایش لب نچرال" }
+      { id: "p2_1", imageUrl: "/images/stock/photo-1488426862026-3ee34a7d66df.jpg", title: "میکاپ مات نود با مژه دست‌ساز", description: "کانتورینگ فرم صورت بیضی با تکنیک سایه‌روشن پودری" },
+      { id: "p2_2", imageUrl: "/images/stock/photo-1522337360788-8b13dee7a37e.jpg", title: "گریم عروس با تناژ هلویی شاین", description: "هایلایت استخوان گونه و تصحیح زاویه فک" },
+      { id: "p2_3", imageUrl: "/images/stock/photo-1512496015851-a90fb38ba796.jpg", title: "اسموكى كلاسیک برنز", description: "خط چشم ضدآب گربه‌ای و آرایش لب نچرال" }
     ],
     acceptingRequests: true,
     openForHiring: false
@@ -321,8 +321,8 @@ export const seedUsers: User[] = [
     role: "artist",
     phone: "09128888888",
     email: "ghazal@gmail.com",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&auto=format&fit=crop",
-    coverImage: "https://images.unsplash.com/photo-1501719183311-dfb37f9991d8?q=80&w=800&auto=format&fit=crop",
+    avatar: "/images/stock/photo-1494790108377-be9c29b29330.jpg",
+    coverImage: "/images/stock/photo-1560066984-138dadb4c035.jpg",
     title: "مستر دیزاینر و مدرس بین‌المللی ناخن",
     city: "اصفهان",
     bio: "دارنده رتبه اول مسابقات دیزاین ناخن استانبول ۲۰۲۴. متخصص کاشت ناخن ژل، تکنیک پیشرفته پلی‌ژل و دیزاین‌های مینیاتوری مینی‌مال با قلم مو.",
@@ -336,12 +336,12 @@ export const seedUsers: User[] = [
     ],
     rating: 4.98,
     reviews: [
-      { id: "rev4", reviewerName: "رویا معتمدی", reviewerAvatar: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?q=80&w=100&auto=format&fit=crop", rating: 5, comment: "هنرمند واقعی! طرحی که با قلم روی ناخنم کشید از عکسش هم قشنگ‌تر شد. ماندگاری کارهای ژل‌شون حرف نداره.", date: "1405/03/29" }
+      { id: "rev4", reviewerName: "رویا معتمدی", reviewerAvatar: "/images/stock/photo-1531746020798-e6953c6e8e04.jpg", rating: 5, comment: "هنرمند واقعی! طرحی که با قلم روی ناخنم کشید از عکسش هم قشنگ‌تر شد. ماندگاری کارهای ژل‌شون حرف نداره.", date: "1405/03/29" }
     ],
     portfolio: [
-      { id: "p3_1", imageUrl: "https://images.unsplash.com/photo-1604654894610-df490651e56c?q=80&w=400&auto=format&fit=crop", title: "کاشت ساید روسی با لاک‌ژل مغناطیسی", description: "اصلاح فرم صدف ناخن با پلی‌ژل بدون سوهان‌کشی خشن" },
-      { id: "p3_2", imageUrl: "https://images.unsplash.com/photo-1632345031435-8797b2d58045?q=80&w=400&auto=format&fit=crop", title: "مینیاتور ظریف شکوفه‌های گیلاس با قلم", description: "طراحی ژورنالی دست‌ساز بر روی کاشت شفاف لمینت" },
-      { id: "p3_3", imageUrl: "https://images.unsplash.com/photo-1604654894611-6973b376cbde?q=80&w=400&auto=format&fit=crop", title: "کاشت فرنچ کلاسیک با بیبی بومر", description: "محوشدگی ملایم صورتی و شیری بسیار طبیعی و شیک" }
+      { id: "p3_1", imageUrl: "/images/stock/photo-1604654894611-6973b376cbde.jpg", title: "کاشت ساید روسی با لاک‌ژل مغناطیسی", description: "اصلاح فرم صدف ناخن با پلی‌ژل بدون سوهان‌کشی خشن" },
+      { id: "p3_2", imageUrl: "/images/stock/photo-1604654894611-6973b376cbde.jpg", title: "مینیاتور ظریف شکوفه‌های گیلاس با قلم", description: "طراحی ژورنالی دست‌ساز بر روی کاشت شفاف لمینت" },
+      { id: "p3_3", imageUrl: "/images/stock/photo-1604654894611-6973b376cbde.jpg", title: "کاشت فرنچ کلاسیک با بیبی بومر", description: "محوشدگی ملایم صورتی و شیری بسیار طبیعی و شیک" }
     ],
     acceptingRequests: true,
     openForHiring: true,
@@ -350,7 +350,7 @@ export const seedUsers: User[] = [
       {
         id: "cert-3",
         title: "مدال طلای فستیوال ناخن NailMaster استانبول ۲۰۲۴",
-        documentUrl: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=600&auto=format&fit=crop",
+        documentUrl: "/images/stock/photo-1541339907198-e08756dedf3f.jpg",
         status: "pending",
         uploadedAt: "1405/04/03"
       }
@@ -362,8 +362,8 @@ export const seedUsers: User[] = [
     role: "artist",
     phone: "09129999999",
     email: "elham@gmail.com",
-    avatar: "https://images.unsplash.com/photo-1554151228-14d9def656e4?q=80&w=150&auto=format&fit=crop",
-    coverImage: "https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?q=80&w=800&auto=format&fit=crop",
+    avatar: "/images/stock/photo-1554151228-14d9def656e4.jpg",
+    coverImage: "/images/stock/photo-1616394584738-fc6e612e71b9.jpg",
     title: "تراپیست و کارشناس ارشد پاکسازی و فیشیال پوست",
     city: "شیراز",
     bio: "متخصص فیشیال تخصصی با دستگاه‌های هیدرودرمی، جوانسازی میکرونیدلینگ و اسیدتراپی اصولی برای رفع لک و جوش. دانش آموخته مراقبت‌های پوستی از جهاد دانشگاهی علوم پزشکی.",
@@ -377,8 +377,8 @@ export const seedUsers: User[] = [
     rating: 4.75,
     reviews: [],
     portfolio: [
-      { id: "p4_1", imageUrl: "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?q=80&w=400&auto=format&fit=crop", title: "پاکسازی عمیق منافذ با درمااف", description: "خروج کمدون‌ها و تغذیه با سرم ویتامین سی خالص" },
-      { id: "p4_2", imageUrl: "https://images.unsplash.com/photo-1519699047748-de8e457a634e?q=80&w=400&auto=format&fit=crop", title: "پیلینگ شیمیایی ملایم رفع جای جوش", description: "روشن‌سازی پوست بعد از یک جلسه اسیدتراپی آلفاهیدروکسی اسید" }
+      { id: "p4_1", imageUrl: "/images/stock/photo-1512290923902-8a9f81dc236c.jpg", title: "پاکسازی عمیق منافذ با درمااف", description: "خروج کمدون‌ها و تغذیه با سرم ویتامین سی خالص" },
+      { id: "p4_2", imageUrl: "/images/stock/photo-1519699047748-de8e457a634e.jpg", title: "پیلینگ شیمیایی ملایم رفع جای جوش", description: "روشن‌سازی پوست بعد از یک جلسه اسیدتراپی آلفاهیدروکسی اسید" }
     ],
     acceptingRequests: true,
     openForHiring: true
@@ -389,8 +389,8 @@ export const seedUsers: User[] = [
     role: "artist",
     phone: "09120000001",
     email: "arsham@gmail.com",
-    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=150&auto=format&fit=crop",
-    coverImage: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=800&auto=format&fit=crop",
+    avatar: "/images/stock/photo-1500648767791-00dcc994a43e.jpg",
+    coverImage: "/images/stock/photo-1503951914875-452162b0f3f1.jpg",
     title: "استایلیست ارشد و کات‌کار خلاق موی ژورنالی",
     city: "تهران",
     bio: "دارای مدرک پیکس کات از آکادمی ساسون لندن. ابداع‌کننده روش‌های کوتاهی ارگونومیک جهت فرم‌دهی ماندگار به موهای لخت و فر بدون نیاز به سشوار روزانه.",
@@ -403,10 +403,10 @@ export const seedUsers: User[] = [
     ],
     rating: 4.91,
     reviews: [
-      { id: "rev5", reviewerName: "روشنک پناهی", reviewerAvatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=100&auto=format&fit=crop", rating: 5, comment: "واقعا کار قیچی آرشام تکه! بعد شستشو موهام خودش خوش‌حالت می‌ایسته و اصلا احتیاجی به اتو و سشوار نیست.", date: "1405/04/11" }
+      { id: "rev5", reviewerName: "روشنک پناهی", reviewerAvatar: "/images/stock/photo-1544005313-94ddf0286df2.jpg", rating: 5, comment: "واقعا کار قیچی آرشام تکه! بعد شستشو موهام خودش خوش‌حالت می‌ایسته و اصلا احتیاجی به اتو و سشوار نیست.", date: "1405/04/11" }
     ],
     portfolio: [
-      { id: "p5_1", imageUrl: "https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?q=80&w=400&auto=format&fit=crop", title: "کوتاهی پیکسی نامتقارن", description: "تکنیک آندرکات روی موی پرپشت تیره" }
+      { id: "p5_1", imageUrl: "/images/stock/photo-1595476108010-b4d1f102b1b1.jpg", title: "کوتاهی پیکسی نامتقارن", description: "تکنیک آندرکات روی موی پرپشت تیره" }
     ],
     acceptingRequests: false,
     openForHiring: true
@@ -417,8 +417,8 @@ export const seedUsers: User[] = [
     role: "artist",
     phone: "09120000002",
     email: "rana@gmail.com",
-    avatar: "https://images.unsplash.com/photo-1594744803329-e58b31de215f?q=80&w=150&auto=format&fit=crop",
-    coverImage: "https://images.unsplash.com/photo-1582233479366-6d38bc390a08?q=80&w=800&auto=format&fit=crop",
+    avatar: "/images/stock/photo-1580489944761-15a19d654956.jpg",
+    coverImage: "/images/stock/photo-1582233479366-6d38bc390a08.jpg",
     title: "متخصص میکروبلیدینگ مگاوالیوم و طراحی ابرو",
     city: "مشهد",
     bio: "دارای رتبه مستر گرند آکادمی فی اروپا (Phibrows). اجرای متدهای نچرال نانوبروز و شیدینگ لب با پیگمنت‌های کاملا گیاهی و بدون تغییر رنگ.",
@@ -443,7 +443,7 @@ export const seedUsers: User[] = [
     name: "الناز افشار",
     role: "client",
     phone: "09120000003",
-    avatar: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?q=80&w=150&auto=format&fit=crop",
+    avatar: "/images/stock/photo-1531746020798-e6953c6e8e04.jpg",
     title: "بلاگر تخصصی سبک زندگی و مد",
     city: "تهران",
     bio: "علاقه‌مند به متدهای روز میکاپ نچرال و طرح‌های مینی‌مال ناخن. مراجع همیشگی سالن‌های لوکس جردن."
@@ -453,7 +453,7 @@ export const seedUsers: User[] = [
     name: "نیلوفر خسروی",
     role: "client",
     phone: "09120000004",
-    avatar: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=150&auto=format&fit=crop",
+    avatar: "/images/stock/photo-1524504388940-b1c1722653e1.jpg",
     title: "طراح گرافیک ارشد",
     city: "اصفهان",
     bio: "عاشق کارهای هنری مینیاتوری هستم و همیشه دنبال ناخن‌کارهای خلاق با قلم‌مو می‌گردم."
@@ -463,7 +463,7 @@ export const seedUsers: User[] = [
     name: "مهسا کریمی",
     role: "client",
     phone: "09120000005",
-    avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=150&auto=format&fit=crop",
+    avatar: "/images/stock/photo-1517841905240-472988babdf9.jpg",
     title: "مترجم زبان فرانسوی",
     city: "شیراز",
     bio: "به سلامت و ارگانیک بودن مواد آرایشی، به‌خصوص رنگ مو اهمیت زیادی میدم."
@@ -473,7 +473,7 @@ export const seedUsers: User[] = [
     name: "پرستو صالحی",
     role: "client",
     phone: "09120000006",
-    avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=150&auto=format&fit=crop",
+    avatar: "/images/stock/photo-1544005313-94ddf0286df2.jpg",
     title: "مدیر فروش برند پوشاک",
     city: "تهران",
     bio: "به خاطر جلسات مکرر نیاز به استایل و کوپ مرتب هفتگی دارم."
@@ -486,9 +486,9 @@ export const seedPosts: Post[] = [
     authorId: "a1",
     authorName: "سرنا ونس (موسوی)",
     authorRole: "artist",
-    authorAvatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=150&auto=format&fit=crop",
+    authorAvatar: "/images/stock/photo-1534528741775-53994a69daeb.jpg",
     content: "امروز میخوام یک تکنیک کلیدی برای حفظ شادابی موها بعد از دکلره‌های سنگین معرفی کنم. اولاپلکس شماره ۳ واقعا معجزه میکنه، به شرطی که هفته‌ای ۲ بار به مدت ۲۰ دقیقه روی موی نمدار بمونه. نمونه زیر کار جدید بالیاژ کاراملی من در خانه زیبایی لجند هست، چطور شده؟ 😍👇",
-    image: "https://images.unsplash.com/photo-1562322140-8baeececf3df?q=80&w=600&auto=format&fit=crop",
+    image: "/images/stock/photo-1562322140-8baeececf3df.jpg",
     tag: "تجربه",
     createdAt: "امروز، ۱۲:۳۰",
     likesCount: 34,
@@ -499,7 +499,7 @@ export const seedPosts: Post[] = [
         authorId: "m1",
         authorName: "مریم رادمنش",
         authorRole: "manager",
-        authorAvatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=150&auto=format&fit=crop",
+        authorAvatar: "/images/stock/photo-1573496359142-b8d87734a5a2.jpg",
         content: "رنگساژش واقعا خیره‌کننده‌ست سرنا جان! افتخار می‌کنیم که شما سرپرست لاین رنگ لجند هستی. پرستیژ کار عالیه.",
         createdAt: "امروز، ۱۲:۴۵",
         likesCount: 12,
@@ -510,7 +510,7 @@ export const seedPosts: Post[] = [
         authorId: "c1",
         authorName: "الناز افشار",
         authorRole: "client",
-        authorAvatar: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?q=80&w=150&auto=format&fit=crop",
+        authorAvatar: "/images/stock/photo-1531746020798-e6953c6e8e04.jpg",
         content: "وای من حتما باید برای هفته آینده باهاتون نوبت فیکس کنم! موهام شدیدا کدر شده.",
         createdAt: "امروز، ۱۳:۱۰",
         likesCount: 3,
@@ -523,9 +523,9 @@ export const seedPosts: Post[] = [
     authorId: "m1",
     authorName: "مریم رادمنش",
     authorRole: "manager",
-    authorAvatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=150&auto=format&fit=crop",
+    authorAvatar: "/images/stock/photo-1573496359142-b8d87734a5a2.jpg",
     content: "مژده به هنرمندان عرصه زیبایی! شعبه جدید خانه زیبایی لجند در زعفرانیه تهران به زودی افتتاح خواهد شد. ما به دنبال استخدام صمیمی‌ترین و حرفه‌ای‌ترین متخصصین در لاین‌های کاشت مژه مگاوالیوم، کانتورینگ صورت و طراحی ناخن هستیم. حقوق ثابت فوق‌العاده + پورسانت بی‌نظیر و مزایای رفاهی. اگر آماده‌اید جایگاه شغلی خود را دگرگون کنید، پروفایل خود را برای ما ارسال کنید یا زیر همین پست کامنت بگذارید. 🤝✨",
-    image: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?q=80&w=600&auto=format&fit=crop",
+    image: "/images/stock/photo-1600607687920-4e2a09cf159d.jpg",
     tag: "استخدام",
     createdAt: "دیروز، ۱۰:۱۵",
     likesCount: 52,
@@ -536,7 +536,7 @@ export const seedPosts: Post[] = [
         authorId: "a3",
         authorName: "غزل نیکو",
         authorRole: "artist",
-        authorAvatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&auto=format&fit=crop",
+        authorAvatar: "/images/stock/photo-1494790108377-be9c29b29330.jpg",
         content: "مریم خانم عزیز، رزومه و آلبوم کارهای کاشت ژل خودم رو ارسال کردم. خیلی خوشحال میشم در مجموعه وزین شما همکاری داشته باشم.",
         createdAt: "دیروز، ۱۱:۰۰",
         likesCount: 8,
@@ -547,7 +547,7 @@ export const seedPosts: Post[] = [
         authorId: "a6",
         authorName: "رعنا کیمیایی",
         authorRole: "artist",
-        authorAvatar: "https://images.unsplash.com/photo-1594744803329-e58b31de215f?q=80&w=150&auto=format&fit=crop",
+        authorAvatar: "/images/stock/photo-1580489944761-15a19d654956.jpg",
         content: "شرایط بسیار ایده آلیه. من هم درخواست ثبت کردم برای لاین مژه و فیبروز ابرو.",
         createdAt: "دیروز، ۱۱:۳۰",
         likesCount: 4,
@@ -560,9 +560,9 @@ export const seedPosts: Post[] = [
     authorId: "a3",
     authorName: "غزل نیکو",
     authorRole: "artist",
-    authorAvatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&auto=format&fit=crop",
+    authorAvatar: "/images/stock/photo-1494790108377-be9c29b29330.jpg",
     content: "طراحی ظریف با دست روی کاشت قالب لمینت، کاری که دیروز روی ناخن‌های مشتری عزیزم نیلوفر جان انجام دادم. استفاده از طرح‌های مینیمال گل‌های بهاری این روزها ترند خیلی محبوبی شده. نظرتون چیه؟ هنر دست هم ارزش متمایزی داره 🌸💅",
-    image: "https://images.unsplash.com/photo-1632345031435-8797b2d58045?q=80&w=600&auto=format&fit=crop",
+    image: "/images/stock/photo-1604654894611-6973b376cbde.jpg",
     tag: "ترند",
     createdAt: "۲ روز پیش",
     likesCount: 41,
@@ -573,7 +573,7 @@ export const seedPosts: Post[] = [
         authorId: "c2",
         authorName: "نیلوفر خسروی",
         authorRole: "client",
-        authorAvatar: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=150&auto=format&fit=crop",
+        authorAvatar: "/images/stock/photo-1524504388940-b1c1722653e1.jpg",
         content: "واقعا شاهکار کردی غزل جان! هرکی ناخن‌هامو میبینه اسم طراحشو میپرسه. خسته نباشی مهربونم ❤️",
         createdAt: "۲ روز پیش",
         likesCount: 5,
@@ -586,7 +586,7 @@ export const seedPosts: Post[] = [
     authorId: "m3",
     authorName: "رکسانا بهرامی",
     authorRole: "manager",
-    authorAvatar: "https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?q=80&w=150&auto=format&fit=crop",
+    authorAvatar: "/images/stock/photo-1567532939604-b6b5b0db2604.jpg",
     content: "امروز در مجموعه گلو-ناین میزبان یک پنل تخصصی گفتگو در رابطه با 'روانشناسی تعامل با مراجعین در صنعت زیبایی' بودیم. معتقدم مهارت فنی نیمی از راه است، اما نیمه دیگر، توانایی ما در درک حس خوب و آرامش بخشیدن به فردی است که روی صندلی ما می‌نشیند. مراجعین فقط برای تغییر ظاهر نمی‌آیند، آن‌ها برای تجربه حس ارزشمندی می‌آیند. تفکر شما چیست؟",
     tag: "آموزش",
     createdAt: "۳ روز پیش",
@@ -598,7 +598,7 @@ export const seedPosts: Post[] = [
         authorId: "a2",
         authorName: "یاسمن طاهری",
         authorRole: "artist",
-        authorAvatar: "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?q=80&w=150&auto=format&fit=crop",
+        authorAvatar: "/images/stock/photo-1508214751196-bcfd4ca60f91.jpg",
         content: "صد درصد موافقم! خیلی اوقات مراجعین خسته از کار روزانه به سالن میان و یک رفتار گرم و محترمانه از طرف آرتیست می‌تونه حال کل روزشون رو خوب کنه.",
         createdAt: "۳ روز پیش",
         likesCount: 7,
@@ -611,7 +611,7 @@ export const seedPosts: Post[] = [
     authorId: "c1",
     authorName: "الناز افشار",
     authorRole: "client",
-    authorAvatar: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?q=80&w=150&auto=format&fit=crop",
+    authorAvatar: "/images/stock/photo-1531746020798-e6953c6e8e04.jpg",
     content: "امروز می‌خواستم یک تجربه صمیمانه رو باهاتون به اشتراک بذارم. برای اولین بار رفتم پیش یاسمن طاهری عزیز برای گریم ملایم برای عکاسی. برخورد فوق‌العاده صمیمانه، استفاده از متریال باکیفیت و بدون بو و کانتورینگ بسیار عالی از نکات مثبتشون بود. به نظرم یک آرتیست نمونه اونه که روی خواست مشتری پافشاری نکنه و مشورت بده. قطعاً پیشنهادشون می‌کنم! 🌟",
     tag: "تجربه",
     createdAt: "۴ روز پیش",
@@ -623,7 +623,7 @@ export const seedPosts: Post[] = [
         authorId: "a2",
         authorName: "یاسمن طاهری",
         authorRole: "artist",
-        authorAvatar: "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?q=80&w=150&auto=format&fit=crop",
+        authorAvatar: "/images/stock/photo-1508214751196-bcfd4ca60f91.jpg",
         content: "ممنون از لطف و محبت شما الناز عزیزم! میزبانی از شما باعث افتخار بزرگ من بود. 🥰❤️",
         createdAt: "۴ روز پیش",
         likesCount: 2,
@@ -636,9 +636,9 @@ export const seedPosts: Post[] = [
     authorId: "a5",
     authorName: "آرشام ناصری",
     authorRole: "artist",
-    authorAvatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=150&auto=format&fit=crop",
+    authorAvatar: "/images/stock/photo-1500648767791-00dcc994a43e.jpg",
     content: "کوتاهی پیکسی ژورنالی خلاق با زوایای تند، مناسب برای کسانی که دوست دارند استایل‌های جسورانه داشته باشند و فرم استخوان فک به خوبی نمایان بشه. استفاده از واکس موی ارگانیک برای فینیش نهایی. نظر شما در مورد کارهای پیکسی مدرن چیه؟ 💇‍♂️🔥",
-    image: "https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?q=80&w=600&auto=format&fit=crop",
+    image: "/images/stock/photo-1595476108010-b4d1f102b1b1.jpg",
     tag: "ترند",
     createdAt: "۵ روز پیش",
     likesCount: 26,
@@ -650,7 +650,7 @@ export const seedPosts: Post[] = [
     authorId: "m4",
     authorName: "کامران کیانی",
     authorRole: "manager",
-    authorAvatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=150&auto=format&fit=crop",
+    authorAvatar: "/images/stock/photo-1507003211169-0a1dd7228f2d.jpg",
     content: "در مجموعه تخصصی داماد جنتلمن، ما به دنبال ایجاد یک استاندارد جدید در خدمات مردانه هستیم. گریم داماد دیگر یک روتین ساده نیست، بلکه یک هنر تلفیقی برای همخوانی در عکاسی ۴K است. همکارانی که در لاین فیشیال و زاویه‌سازی ریش تخصص دارند، رزومه‌اشان را ارسال کنند. آماده ارتقای کیفیت تیم خود هستیم.",
     tag: "استخدام",
     createdAt: "۶ روز پیش",
@@ -663,7 +663,7 @@ export const seedPosts: Post[] = [
     authorId: "a4",
     authorName: "الهام حسینی",
     authorRole: "artist",
-    authorAvatar: "https://images.unsplash.com/photo-1554151228-14d9def656e4?q=80&w=150&auto=format&fit=crop",
+    authorAvatar: "/images/stock/photo-1554151228-14d9def656e4.jpg",
     content: "چرا فیشیال پوست باید به طور منظم هر ۲۸ روز یکبار تکرار بشه؟ چرخه بازسازی سلول‌های اپیدرم پوست انسان به طور متوسط ۲۸ روز طول می‌کشه. با برداشتن سلول‌های مرده در انتهای این چرخه، به سلول‌های جوان اجازه تنفس و بازسازی می‌دیم. پس فیشیال فقط یک کار لوکس نیست، بلکه علم سلامت پوست هست. 🧖‍♀️✨",
     tag: "آموزش",
     createdAt: "۱ هفته پیش",

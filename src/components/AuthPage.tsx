@@ -50,28 +50,28 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
       name: "مریم رادمنش",
       role: "مدیر سالن",
       phone: "09121111111",
-      avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=80&auto=format&fit=crop",
+      avatar: "/images/stock/photo-1573496359142-b8d87734a5a2.jpg",
       desc: "مدیریت خانه زیبایی لجند"
     },
     {
       name: "سرنا ونس (موسوی)",
       role: "آرتیست زیبایی",
       phone: "09126666666",
-      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=80&auto=format&fit=crop",
+      avatar: "/images/stock/photo-1534528741775-53994a69daeb.jpg",
       desc: "مستر رنگ و لایت فانتزی"
     },
     {
       name: "غزل نیکو",
       role: "آرتیست ناخن",
       phone: "09128888888",
-      avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=80&auto=format&fit=crop",
+      avatar: "/images/stock/photo-1494790108377-be9c29b29330.jpg",
       desc: "مدرس ناخن و کاشت مینیاتوری"
     },
     {
       name: "الناز افشار",
       role: "مشتری",
       phone: "09120000003",
-      avatar: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?q=80&w=80&auto=format&fit=crop",
+      avatar: "/images/stock/photo-1531746020798-e6953c6e8e04.jpg",
       desc: "بلاگر مد و سبک زندگی"
     }
   ];
