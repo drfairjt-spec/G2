@@ -588,8 +588,8 @@ export default function App() {
             className="flex items-center gap-3 cursor-pointer hover:opacity-90 active:scale-[0.98] transition-all"
             title="بازگشت به صفحه اصلی"
           >
-            {/* Brand mark: Legendin logo (public/logo-mark.png, source in brand/) */}
-            <img src="/logo-mark.png" alt="" aria-hidden="true" className="h-10 w-auto shrink-0" />
+            {/* Brand mark: Legendin logo (public/logo.jpg, source brand/logo-source.jpg) */}
+            <img src="/logo.jpg" alt="Legendin" className="h-12 w-12 shrink-0 rounded-xl object-contain bg-white" />
             <div>
               <span className="block text-lg leading-tight font-black text-slate-900 tracking-tight">لجندین</span>
               <p className="text-caption text-slate-500 font-medium hidden sm:block mt-0.5">
