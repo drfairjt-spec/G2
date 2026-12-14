@@ -351,7 +351,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                     <textarea
                       value={newPostText}
                       onChange={(e) => setNewPostText(e.target.value)}
-                      placeholder={`${currentUser.name} عزیز، یک نمونه کار، فرصت شغلی یا تجربه جدید به اشتراک بگذارید...`}
+                      placeholder={composerActive || newPostText ? `${currentUser.name} عزیز، یک نمونه کار، فرصت شغلی یا تجربه جدید به اشتراک بگذارید...` : "یک پست جدید بنویسید…"}
                       onFocus={() => setComposerActive(true)}
                       aria-label="متن پست جدید"
                       rows={composerActive || newPostText ? 3 : 1}

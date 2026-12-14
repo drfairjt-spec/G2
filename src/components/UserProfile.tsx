@@ -1276,11 +1276,11 @@ export default function UserProfile({
                         profileUser.certifications.map((cert, idx) => (
                           <li 
                             key={idx} 
-                            className="bg-slate-50/75 border border-slate-200 rounded-xl p-3 flex items-center justify-between text-xs text-slate-700"
+                            className="min-w-0 bg-slate-50/75 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2 text-xs text-slate-700"
                           >
-                            <span className="flex items-center gap-1.5 font-bold text-slate-800">
+                            <span className="min-w-0 flex items-center gap-1.5 font-bold text-slate-800">
                               <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
-                              <span className="truncate">{cert}</span>
+                              <span className="min-w-0 [overflow-wrap:anywhere]">{cert}</span>
                             </span>
                             {canEditProfile && (
                               <button
