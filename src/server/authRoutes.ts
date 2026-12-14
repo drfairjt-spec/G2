@@ -12,6 +12,7 @@ import {
   requestOtp,
   resolveActor,
   setSessionCookie,
+  testLoginTarget,
 } from './auth';
 import { loadUser, saveUser } from './mappers';
 import { SERVICE_CATALOG } from '../serviceCatalog';
@@ -96,6 +97,12 @@ function sendAuthError(res: express.Response, err: unknown) {
 }
 
 authRouter.post('/api/auth/request-otp', (req, res, next) => {
+  // Test-login shortcut (TEST_LOGIN only): skip sending a code; the client then
+  // calls verify-otp straight away.
+  const testId = testLoginTarget(req.body?.phone);
+  if (testId) {
+    return res.json({ phone: String(req.body?.phone).trim(), isRegistered: true, resendInSeconds: 0, testLogin: true });
+  }
   requestOtp(req.body?.phone, clientIp(req))
     .then(result => res.json(result))
     .catch(err => {
@@ -109,6 +116,14 @@ authRouter.post('/api/auth/request-otp', (req, res, next) => {
 
 authRouter.post('/api/auth/verify-otp', (req, res) => {
   try {
+    // Test-login shortcut (TEST_LOGIN only): no code is checked.
+    const testId = testLoginTarget(req.body?.phone);
+    if (testId) {
+      const token = createSession(testId);
+      setSessionCookie(res, token);
+      return res.json({ user: loadUser(testId), isNew: false });
+    }
+
     const { phone, consume } = checkOtp(req.body?.phone, req.body?.code);
     const existing = db.prepare('SELECT id FROM users WHERE phone = ?').get(phone) as { id: string } | undefined;
 
