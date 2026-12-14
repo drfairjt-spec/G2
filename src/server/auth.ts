@@ -51,6 +51,34 @@ export function devOtpCode(): string {
 }
 
 /**
+ * Test-login shortcuts: with TEST_LOGIN=true, typing 111 / 112 / 113 logs
+ * straight into a manager / artist / client account with no SMS code. Off by
+ * default and NEVER safe on a public server (anyone who types 111 enters a
+ * manager account), so it must be switched on explicitly for a test box.
+ */
+const TEST_LOGIN_ROLES: Record<string, { role: string; preferredId: string }> = {
+  '111': { role: 'manager', preferredId: 'm1' },
+  '112': { role: 'artist', preferredId: 'a1' },
+  '113': { role: 'client', preferredId: 'c1' },
+};
+
+export function isTestLoginEnabled(): boolean {
+  return process.env.TEST_LOGIN === 'true';
+}
+
+/** The user id a test-login shortcut maps to, or null if it is off or not a shortcut. */
+export function testLoginTarget(rawPhone: unknown): string | null {
+  if (!isTestLoginEnabled()) return null;
+  const key = typeof rawPhone === 'string' ? toEnglishDigits(rawPhone).trim() : '';
+  const entry = TEST_LOGIN_ROLES[key];
+  if (!entry) return null;
+  const preferred = db.prepare('SELECT id FROM users WHERE id = ? AND role = ?').get(entry.preferredId, entry.role) as { id: string } | undefined;
+  if (preferred) return preferred.id;
+  const any = db.prepare('SELECT id FROM users WHERE role = ? ORDER BY rowid LIMIT 1').get(entry.role) as { id: string } | undefined;
+  return any?.id ?? null;
+}
+
+/**
  * Normalises Iranian mobile numbers to "09xxxxxxxxx".
  * Accepts Persian/Arabic digits, spaces, dashes and +98 / 0098 / 98 prefixes.
  * Returns null for anything that is not a valid mobile number.

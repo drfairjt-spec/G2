@@ -112,6 +112,7 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
     resendInSeconds: number;
     devMode?: boolean;
     devCode?: string;
+    testLogin?: boolean;
   }
 
   const sendCode = async (phone: string, mode: "login" | "register") => {
@@ -123,6 +124,11 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
         method: "POST",
         body: JSON.stringify({ phone })
       });
+      if (r.testLogin) {
+        // Test-login shortcut (111/112/113): log in straight away, no code.
+        await verifyCode(r.phone, "00000", false);
+        return;
+      }
       if (mode === "login" && !r.isRegistered) {
         // New number: move to registration with the phone pre-filled.
         setActiveTab("register");

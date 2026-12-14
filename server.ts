@@ -11,7 +11,7 @@ import { syncServiceCatalog } from './src/server/serviceCatalogSync';
 import { scheduleNightlyBackup } from './src/server/backup';
 import { scheduleReminders } from './src/server/reminders';
 import { loadAllUsers, loadUser, saveUser, safeJson, mapClientRequestRow, mapTransactionRow } from './src/server/mappers';
-import { resolveActor, requireActor, Actor, isOtpDevMode, devOtpCode } from './src/server/auth';
+import { resolveActor, requireActor, Actor, isOtpDevMode, devOtpCode, isTestLoginEnabled } from './src/server/auth';
 import { authRouter } from './src/server/authRoutes';
 import { getSmsProvider } from './src/server/sms';
 import { crmRouter, getCrmSnapshot } from './src/server/crmRoutes';
@@ -905,6 +905,9 @@ async function startServer() {
     console.warn(`[auth] OTP dev mode: no SMS provider connected. Login codes are printed below and the fixed code ${devOtpCode()} is accepted. Never run like this in production.`);
   } else if (sms.name === 'log-only') {
     console.error('[auth] WARNING: NODE_ENV=production but no SMS provider is configured. Users cannot receive login codes. See docs/SMS_SETUP.md.');
+  }
+  if (isTestLoginEnabled()) {
+    console.warn('[auth] WARNING: TEST_LOGIN is on. Phones 111/112/113 log into a manager/artist/client account with NO code. Never leave this on for a public server.');
   }
 
   // Nightly SQLite copy with retention (production only; dev data is reseedable).
