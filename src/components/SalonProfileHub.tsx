@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { User } from "../types";
+import { toPersianDigits } from "../utils/shamsi";
 import { 
   MapPin, Star, Clock, Phone, Mail, Globe, Instagram, Send, 
   Sparkles, Users, Award, Scissors, ChevronLeft, CheckCircle2, 
@@ -43,7 +44,7 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
 
           {/* Hiring Banner Requirement 5 */}
           {showHiring && salonManager.openForHiring && (
-            <div className="absolute top-5 right-5 z-10 flex items-center gap-2 bg-emerald-500 text-white px-4 py-2 rounded-2xl text-xs font-bold shadow-xl border border-emerald-300/40">
+            <div className="absolute top-5 right-5 z-10 flex items-center gap-2 bg-emerald-700 text-white px-4 py-2 rounded-2xl text-xs font-bold shadow-xl border border-emerald-300/40">
               <span className="w-2.5 h-2.5 rounded-full bg-white" />
               <span>در حال جذب نیرو</span>
             </div>
@@ -99,7 +100,7 @@ export const SalonProfileHub: React.FC<SalonProfileHubProps> = ({
               {salonManager.contactAllowed !== false && salonManager.phone && (
                 <div className="flex items-center gap-2.5">
                   <Phone className="w-4 h-4 text-primary shrink-0" />
-                  <bdi dir="ltr">{salonManager.phone}</bdi>
+                  <bdi dir="ltr">{toPersianDigits(salonManager.phone ?? "")}</bdi>
                 </div>
               )}
               {salonManager.socialLinks?.instagram && (

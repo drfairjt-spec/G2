@@ -94,7 +94,7 @@ const SEGMENT_STYLE: Record<Segment, string> = {
   promising: "bg-primary-soft text-primary-hover border-primary/25",
   at_risk: "bg-red-50 text-red-700 border-red-200",
   hibernating: "bg-slate-100 text-slate-600 border-slate-200",
-  lost: "bg-zinc-100 text-zinc-500 border-zinc-200",
+  lost: "bg-zinc-100 text-zinc-600 border-zinc-200",
   prospect: "bg-violet-50 text-violet-700 border-violet-200",
 };
 
@@ -458,12 +458,12 @@ function CustomerDrawer({ clientId, onClose, onChanged }: { clientId: string; on
   return (
     <DialogShell onClose={onClose} label="پرونده مشتری" className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-sm flex justify-start">
       <div
-        className="bg-[#F7F5F0] w-full max-w-xl h-full overflow-y-auto shadow-2xl animate-fade-in"
+        className="bg-canvas w-full max-w-xl h-full overflow-y-auto shadow-2xl animate-fade-in"
         dir="rtl"
         onClick={e => e.stopPropagation()}
       >
         <div className="sticky top-0 z-10 bg-white border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
-          <h3 className="text-sm font-black text-slate-900">پرونده ۳۶۰ درجه مشتری</h3>
+          <h2 className="text-sm font-black text-slate-900">پرونده ۳۶۰ درجه مشتری</h2>
           <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer" aria-label="بستن">
             <X className="w-4 h-4" />
           </button>
@@ -625,7 +625,7 @@ function CustomerDrawer({ clientId, onClose, onChanged }: { clientId: string; on
                       </div>
                       {i.type !== "campaign" && (
                         <button onClick={() => run(() => apiJson(`/api/crm/interactions/${i.id}`, { method: "DELETE" }))}
-                          className="text-slate-300 hover:text-red-500 cursor-pointer" aria-label="حذف">
+                          className="text-slate-500 hover:text-red-600 cursor-pointer" aria-label="حذف">
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       )}
@@ -647,7 +647,7 @@ function CustomerDrawer({ clientId, onClose, onChanged }: { clientId: string; on
               </div>
               <div className="flex gap-2">
                 <button onClick={() => adjustPoints(1)} disabled={saving} className="flex-1 bg-emerald-600 text-white text-xs font-bold py-2 rounded-xl cursor-pointer disabled:opacity-60">افزودن امتیاز</button>
-                <button onClick={() => adjustPoints(-1)} disabled={saving} className="flex-1 bg-amber-500 text-white text-xs font-bold py-2 rounded-xl cursor-pointer disabled:opacity-60">استفاده از امتیاز</button>
+                <button onClick={() => adjustPoints(-1)} disabled={saving} className="flex-1 bg-amber-700 text-white text-xs font-bold py-2 rounded-xl cursor-pointer disabled:opacity-60">استفاده از امتیاز</button>
               </div>
               {detail.loyaltyLedger.length > 0 && (
                 <ul className="text-xs font-bold text-slate-500 space-y-1">
@@ -747,7 +747,7 @@ function CampaignModal({ segments, counts, onClose, onSent }: { segments: Segmen
     <DialogShell onClose={onClose} label="جزئیات مشتری" className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl p-5 space-y-4 animate-fade-in" dir="rtl" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-black text-slate-900 flex items-center gap-1.5"><Megaphone className="w-4 h-4 text-primary" /> کمپین هدفمند بر اساس بخش مشتری</h3>
+          <h2 className="text-sm font-black text-slate-900 flex items-center gap-1.5"><Megaphone className="w-4 h-4 text-primary" /> کمپین هدفمند بر اساس بخش مشتری</h2>
           <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer" aria-label="بستن"><X className="w-4 h-4" /></button>
         </div>
 

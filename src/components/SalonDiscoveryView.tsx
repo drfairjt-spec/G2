@@ -205,7 +205,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
                   type="button"
                   onClick={() => onSelectSalon(salon)}
                   whileHover={reduce ? undefined : { y: -4 }}
-                  className="group w-full text-right bg-white rounded-3xl border border-slate-200/70 shadow-[0_1px_0_#e2e8f0,0_14px_30px_rgba(15,23,42,.06)] hover:shadow-[0_20px_40px_rgba(15,23,42,.12)] transition-shadow overflow-hidden cursor-pointer"
+                  className="group w-full text-right bg-white rounded-3xl border border-slate-200/70 shadow-md hover:shadow-[0_20px_40px_rgba(15,23,42,.12)] transition-shadow overflow-hidden cursor-pointer"
                 >
                   <div className="relative h-44 sm:h-48 bg-slate-100 overflow-hidden">
                     {/* The first covers are above the fold (LCP): load them eagerly. */}

@@ -78,6 +78,8 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
   const [msgBody, setMsgBody] = useState("");
 
   const [newPostText, setNewPostText] = useState("");
+  // Progressive disclosure: the composer is one line until the user starts a post.
+  const [composerActive, setComposerActive] = useState(false);
   const [selectedTag, setSelectedTag] = useState("تجربه");
   const [postImageUrl, setPostImageUrl] = useState("");
   const [showImageSelector, setShowImageSelector] = useState(false);
@@ -154,6 +156,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
 
     onUpdatePosts([newPost, ...posts]);
     setNewPostText("");
+    setComposerActive(false);
     setPostImageUrl("");
     setShowImageSelector(false);
     triggerToast("پست شما با موفقیت در خوراک همگانی منتشر شد! ✨");
@@ -292,7 +295,8 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
 
   return (
     <div className="space-y-6 text-right" dir="rtl">
-      
+      <h1 className="sr-only">انجمن تخصصی زیبایی</h1>
+
       {/* Toast Notification */}
       {showToast && (
         <div className="fixed bottom-6 left-6 right-6 md:left-auto md:w-96 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 animate-toast-in">
@@ -347,11 +351,14 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                     <textarea
                       value={newPostText}
                       onChange={(e) => setNewPostText(e.target.value)}
-                      placeholder={`${currentUser.name} عزیز، یک نمونه کار، فرصت شغلی یا تجربه جدید به اشتراک بگذارید...`}
-                      rows={3}
+                      placeholder={composerActive || newPostText ? `${currentUser.name} عزیز، یک نمونه کار، فرصت شغلی یا تجربه جدید به اشتراک بگذارید...` : "یک پست جدید بنویسید…"}
+                      onFocus={() => setComposerActive(true)}
+                      aria-label="متن پست جدید"
+                      rows={composerActive || newPostText ? 3 : 1}
                       className="w-full text-xs sm:text-sm text-slate-800 placeholder-slate-400 bg-slate-50 border border-slate-200/80 rounded-xl p-3 sm:p-3.5 focus:outline-none focus:border-primary/40 focus:bg-white transition-all resize-none break-words"
                     />
 
+                    {(composerActive || newPostText || postImageUrl) && (<>
                     {/* Attached Image Preview */}
                     {postImageUrl && (
                       <div className="relative rounded-xl overflow-hidden border border-slate-200 aspect-[2/1] max-h-48 group">
@@ -439,6 +446,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                         </div>
                       </div>
                     )}
+                    </>)}
                   </form>
                 </div>
               </div>
@@ -468,7 +476,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
-                            <h4 
+                            <h2 
                               onClick={() => {
                                 const author = allUsers.find(u => u.id === post.authorId);
                                 if (author && onSelectUser) onSelectUser(author);
@@ -476,7 +484,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                               className="text-xs sm:text-sm font-bold text-slate-900 cursor-pointer hover:text-primary transition-colors truncate max-w-full"
                             >
                               {post.authorName}
-                            </h4>
+                            </h2>
                             <span className={`text-caption sm:text-caption px-1.5 py-0.5 rounded-full font-bold border shrink-0 ${badge.color}`}>
                               {badge.label}
                             </span>
@@ -645,7 +653,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                 <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
                   <Award className="w-5 h-5 text-primary shrink-0" />
                   <div>
-                    <h3 className="text-xs font-bold text-slate-900">صدرنشینان هفته لجندین</h3>
+                    <h2 className="text-xs font-bold text-slate-900">صدرنشینان هفته لجندین</h2>
                     <p className="text-caption text-slate-400 font-bold">آرتیست‌های برتر تایید شده جامعه</p>
                   </div>
                 </div>
@@ -680,14 +688,14 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
 
                           {/* Name and Specialty */}
                           <div className="min-w-0">
-                            <h4 
+                            <h3 
                               onClick={() => {
                                 if (onSelectUser) onSelectUser(artist);
                               }}
                               className="text-xs font-bold text-slate-800 hover:text-primary cursor-pointer truncate transition-colors"
                             >
                               {artist.name}
-                            </h4>
+                            </h3>
                             <p className="text-caption text-slate-400 truncate font-bold mt-0.5">{artist.title}</p>
                           </div>
                         </div>
@@ -724,10 +732,10 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
 
             {/* A small elegant card for the community rules / values */}
             <div className="bg-gradient-to-br from-primary/5 to-slate-50 border border-primary/15 rounded-2xl p-4 shadow-3xs space-y-2.5">
-              <h4 className="text-xs font-bold text-primary-hover flex items-center gap-1.5">
+              <h3 className="text-xs font-bold text-primary-hover flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 تایید کیفیت و ممیزی هنرمندان
-              </h4>
+              </h3>
               <p className="text-caption text-slate-500 leading-relaxed font-semibold">
                 تمامی اعضای تالار صدرنشینان لجندین، پیشتر سابقه ممیزی کارهای فیزیکی، مهارت‌ها و نظرات مراجعین واقعی خود را تکمیل نموده‌اند.
               </p>
@@ -740,10 +748,10 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
       {subTab === "salons" && (
         <div className="space-y-6">
           <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-2">
-            <h3 className="text-sm font-extrabold text-slate-950 flex items-center gap-2">
+            <h2 className="text-sm font-extrabold text-slate-950 flex items-center gap-2">
               <Compass className="w-4 h-4 text-primary" />
               تالار سالن‌های مجلل عضو لجندین (Legendin Elite Salons)
-            </h3>
+            </h2>
             <p className="text-xs text-slate-500">
               با برترین عمارت‌های زیبایی، سالن‌های فوق‌تخصصی و سالن‌های زنجیره‌ای لوکس کشور آشنا شوید و آگهی‌های شغلی فعال آن‌ها را رصد کنید.
             </p>
@@ -778,7 +786,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                     />
 
                     <div className="pt-5 min-w-0">
-                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 break-words">{manager.salonName}</h4>
+                      <h3 className="text-xs sm:text-sm font-bold text-slate-900 break-words">{manager.salonName}</h3>
                       <p className="text-caption sm:text-xs text-slate-400 font-bold mt-0.5 flex flex-wrap items-center gap-1 break-words">
                         <Users className="w-3.5 h-3.5 text-primary shrink-0" />
                         <span>با مدیریت: {manager.name} ({manager.title})</span>
@@ -841,10 +849,10 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
       {subTab === "skills" && (
         <div className="space-y-6">
           <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-2">
-            <h3 className="text-sm font-extrabold text-slate-950 flex items-center gap-2">
+            <h2 className="text-sm font-extrabold text-slate-950 flex items-center gap-2">
               <Scissors className="w-4 h-4 text-primary" />
               اطلس تخصص‌های زیبایی (Beauty Skill Atlas)
-            </h3>
+            </h2>
             <p className="text-xs text-slate-500">
               یک تخصص فنی را انتخاب کرده و برترین آرتیست‌های تایید شده که دارای مدال‌ها و مهارت‌های معتبر در آن لاین کاری هستند را فوراً ارزیابی نمایید.
             </p>
@@ -876,7 +884,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                       {toPersianDigits(count)} نفر
                     </span>
                   </div>
-                  <h4 className="text-xs font-bold">{cat.title}</h4>
+                  <h3 className="text-xs font-bold">{cat.title}</h3>
                   <p className={`text-caption leading-tight mt-1 line-clamp-1 ${isSelected ? "text-white/80" : "text-slate-400"}`}>
                     {cat.desc}
                   </p>
@@ -911,7 +919,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
                     <div className="flex-1 space-y-1.5 min-w-0 w-full">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                         <div className="min-w-0">
-                          <h4 className="text-xs sm:text-sm font-bold text-slate-900 break-words">{artist.name}</h4>
+                          <h3 className="text-xs sm:text-sm font-bold text-slate-900 break-words">{artist.name}</h3>
                           <p className="text-xs text-primary font-bold break-words">{artist.title}</p>
                         </div>
                         <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1">
@@ -965,7 +973,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
             <div className="bg-gradient-to-l from-primary to-primary-hover p-4 text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Mail className="w-5 h-5" />
-                <h3 className="text-sm font-black">ارسال پیام مستقیم بین‌سالنی (مکاتبه همکار)</h3>
+                <h2 className="text-sm font-black">ارسال پیام مستقیم بین‌سالنی (مکاتبه همکار)</h2>
               </div>
               <button
                 onClick={() => setActiveMessageRecipient(null)}

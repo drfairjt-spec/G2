@@ -58,7 +58,7 @@ export default function DiscountServices({
   return (
     <div className="space-y-6 text-right" dir="rtl">
       {/* Tab Header Banner */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-primary-hover via-[#2D3321] to-slate-950 border border-slate-800 rounded-3xl p-6 md:p-8 text-white shadow-xl">
+      <div className="relative overflow-hidden bg-gradient-to-br from-primary-hover via-berry-deep to-slate-950 border border-slate-800 rounded-3xl p-6 md:p-8 text-white shadow-xl">
         <div className="absolute top-0 right-0 w-80 h-80 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#f9a8d4]/15 rounded-full blur-3xl pointer-events-none" />
 
@@ -94,7 +94,7 @@ export default function DiscountServices({
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-black text-slate-900">نوبت‌های تخفیف‌دار فعال</h3>
+            <h2 className="text-sm font-black text-slate-900">نوبت‌های تخفیف‌دار فعال</h2>
             <p className="text-xs text-slate-400 font-bold">برای رزرو فوری، یکی از نوبت‌های زیر را انتخاب کنید</p>
           </div>
           <span className="text-xs bg-slate-100 text-slate-600 px-3 py-1.5 rounded-full font-bold">
@@ -107,7 +107,7 @@ export default function DiscountServices({
             <div className="w-14 h-14 bg-slate-50 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-100/60">
               <Sparkles className="w-6 h-6 text-slate-300" />
             </div>
-            <h4 className="text-xs font-bold text-slate-700">در حال حاضر نوبت تخفیف‌داری فعال نیست</h4>
+            <h3 className="text-xs font-bold text-slate-700">در حال حاضر نوبت تخفیف‌داری فعال نیست</h3>
             <p className="text-xs text-slate-400 font-bold max-w-sm mx-auto mt-2 leading-relaxed">
               با لغو نوبت توسط کاربران دیگر، نوبت‌های خالی شده بلافاصله با تخفیف‌های لحظه آخری در این قسمت قرار خواهند گرفت. باز هم سر بزنید!
             </p>
@@ -141,9 +141,9 @@ export default function DiscountServices({
                     
                     <div className="space-y-1.5 min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <h4 className="text-sm font-bold text-slate-800">
+                        <h3 className="text-sm font-bold text-slate-800">
                           {slot.artistName}
-                        </h4>
+                        </h3>
                       </div>
                       <div className="flex items-center gap-1.5 text-xs text-slate-600">
                         <Store className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden />
@@ -215,7 +215,7 @@ export default function DiscountServices({
       <div className="bg-slate-50 border border-slate-200/60 rounded-2xl p-5 space-y-3">
         <div className="flex items-center gap-2 text-slate-800">
           <ShieldAlert className="w-5 h-5 text-primary" />
-          <h4 className="text-xs font-bold">قوانین و ضمانت کیفیت نوبت‌های تخفیف‌دار</h4>
+          <h3 className="text-xs font-bold">قوانین و ضمانت کیفیت نوبت‌های تخفیف‌دار</h3>
         </div>
         <ul className="list-disc list-inside text-xs md:text-xs text-slate-500 space-y-2 leading-relaxed font-bold pr-1">
           <li>تمامی نوبت‌های تخفیف‌دار از لحاظ کیفیت مواد اولیه، مهارت آرتیست و مدت زمان خدمت، کاملاً هم‌سطح نوبت‌های عادی و استاندارد سالن خواهند بود.</li>

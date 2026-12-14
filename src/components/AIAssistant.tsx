@@ -180,9 +180,9 @@ export default function AIAssistant({ currentUser, allUsers, clientRequests, tra
                 برخط • هوش مصنوعی
               </span>
             </div>
-            <h2 className="text-sm font-black tracking-wide mt-0.5">
+            <h1 className="text-sm font-black tracking-wide mt-0.5">
               {isManager ? "دستیار تحلیلی و مدیریتی لجندین" : "مشاور هوشمند زیبایی و استایل"}
-            </h2>
+            </h1>
           </div>
         </div>
 

@@ -549,7 +549,7 @@ export default function App() {
 
   if (!sessionChecked) {
     return (
-      <div className="min-h-screen bg-[#F7F5F0] flex items-center justify-center" dir="rtl" role="status" aria-live="polite">
+      <div className="min-h-dvh bg-canvas flex items-center justify-center" dir="rtl" role="status" aria-live="polite">
         <span className="text-slate-500 text-sm">در حال بارگذاری…</span>
       </div>
     );
@@ -557,7 +557,7 @@ export default function App() {
 
   // 1. HEADER & GUEST REDIRECTS FOR GUEST USER STATE - RENDER RESPONSIVE INTERFACE DIRECTLY
   return (
-    <div className="min-h-screen bg-[#F7F5F0] flex flex-col font-sans selection:bg-primary/25 text-slate-800 antialiased text-right" dir="rtl">
+    <div className="min-h-dvh bg-transparent flex flex-col font-sans selection:bg-primary/25 text-slate-800 antialiased text-right" dir="rtl">
       
       {/* ========================================================= */}
       {/* RESPONSIVE HEADER (Unified Desktop & Mobile Header) */}
@@ -611,7 +611,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleResetData}
-                className="h-10 px-2.5 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 border border-dashed border-slate-300 transition-colors cursor-pointer flex items-center gap-1.5"
+                className="h-10 px-2.5 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 border border-slate-200 bg-white/70 shadow-2xs transition-colors cursor-pointer flex items-center gap-1.5"
                 aria-label="بازنشانی داده‌های نمونه (فقط در محیط توسعه)"
                 title="بازنشانی داده‌های نمونه (فقط در محیط توسعه)"
               >
@@ -952,7 +952,7 @@ export default function App() {
 
             {activeTab === "assistant" && (
               currentUser?.role === "client" && !currentUser?.isVip ? (
-                <div className="bg-gradient-to-br from-slate-900 via-slate-950 to-[#0f172a] border border-amber-500/30 rounded-3xl p-10 text-center max-w-xl mx-auto my-8 space-y-6 shadow-xl animate-fade-in text-white">
+                <div className="bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 border border-amber-500/30 rounded-3xl p-10 text-center max-w-xl mx-auto my-8 space-y-6 shadow-xl animate-fade-in text-white">
                   <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-400 text-slate-950 flex items-center justify-center mx-auto shadow-lg">
                     <Sparkles className="w-8 h-8" />
                   </div>

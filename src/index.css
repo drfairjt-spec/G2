@@ -33,17 +33,50 @@
   --color-primary: #be185d;
   --color-primary-hover: #9d174d;
   --color-primary-soft: #fce7f3;
-  --color-canvas: #f7f5f0;
+  --color-canvas: #fbf8f6;
   --color-surface: #ffffff;
-  --color-line: #e2e8f0;
-  --color-ink: #0f172a;
-  --color-muted: #64748b;
-  --color-success: #059669;
-  --color-warning: #d97706;
-  --color-danger: #dc2626;
+  --color-line: #e7dfe3;
+  --color-ink: #1d171c;
+  --color-muted: #62535b;
+  --color-success: #047857;
+  --color-warning: #b45309;
+  --color-danger: #b91c1c;
   /* v2: deep berry for the hero gradient and drawer header, gold for VIP. */
   --color-berry-deep: #4a0d2b;
   --color-gold: #fbbf24;
+  /* v3 "soft luxury": lavender accent next to the berry primary. */
+  --color-accent: #7c3aed;
+  --color-accent-soft: #f3efff;
+
+  /* v3: the components use Tailwind's slate greys everywhere. Re-tune that
+     scale to warm mauve neutrals that sit with the berry brand, and make the
+     text steps pass WCAG AA: slate-400 is 5.1:1 on the canvas (was 2.4:1),
+     slate-500 6.8:1. 300 and below stay light: they are borders, fills and
+     the light text on dark cards. */
+  --color-slate-50: #faf7f8;
+  --color-slate-100: #f3edf0;
+  --color-slate-200: #e7dfe3;
+  --color-slate-300: #cdc1c7;
+  --color-slate-400: #75666e;
+  --color-slate-500: #62535b;
+  --color-slate-600: #4e4249;
+  --color-slate-700: #3d333a;
+  --color-slate-800: #2a2228;
+  --color-slate-900: #1d171c;
+  --color-slate-950: #120e11;
+  /* Status colours as text and as fills behind white text: one step darker,
+     so both pass 4.5:1 (emerald-600 was 3.7:1, amber-600 3.2:1). */
+  --color-emerald-600: #047857;
+  --color-amber-600: #b45309;
+  --color-red-600: #b91c1c;
+
+  /* Soft, rose-tinted, layered elevation instead of grey drop shadows. */
+  --shadow-2xs: 0 1px 1px rgb(74 13 43 / 0.04);
+  --shadow-xs: 0 1px 2px rgb(74 13 43 / 0.05), 0 1px 1px rgb(74 13 43 / 0.03);
+  --shadow-sm: 0 1px 3px rgb(74 13 43 / 0.06), 0 4px 12px -4px rgb(74 13 43 / 0.06);
+  --shadow-md: 0 2px 6px rgb(74 13 43 / 0.06), 0 10px 24px -8px rgb(74 13 43 / 0.10);
+  --shadow-lg: 0 4px 10px rgb(74 13 43 / 0.06), 0 18px 40px -12px rgb(74 13 43 / 0.14);
+  --shadow-xl: 0 8px 16px rgb(74 13 43 / 0.07), 0 28px 56px -16px rgb(74 13 43 / 0.18);
 
   /* Motion: short ease-out by default (things arrive fast and settle).
      Nothing loops for decoration; only skeletons, spinners and the AI
@@ -63,7 +96,12 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    background: var(--color-canvas);
+    /* A faint blush glow at the top of every screen over the warm canvas. */
+    background:
+      radial-gradient(1200px 420px at 80% -120px, rgb(252 231 243 / 0.7), transparent 70%),
+      radial-gradient(900px 360px at 0% -160px, rgb(243 239 255 / 0.8), transparent 70%),
+      var(--color-canvas);
+    background-attachment: fixed;
     color: var(--color-ink);
     /* Safety net: no screen may scroll sideways on a phone. */
     overflow-x: clip;
@@ -131,7 +169,9 @@
   }
   /* v2 hero: radial berry gradient (Figma "gradient/hero"). */
   .bg-hero {
-    background: radial-gradient(120% 90% at 85% 0%, #ec4899 0%, var(--color-primary) 38%, var(--color-berry-deep) 100%);
+    background:
+      radial-gradient(60% 70% at 8% 100%, rgb(124 58 237 / 0.35), transparent 70%),
+      radial-gradient(120% 90% at 85% 0%, #ec4899 0%, var(--color-primary) 38%, var(--color-berry-deep) 100%);
   }
   .bg-vip {
     background: linear-gradient(135deg, #fde68a, #f59e0b);

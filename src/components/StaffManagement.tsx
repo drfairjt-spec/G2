@@ -484,7 +484,7 @@ export default function StaffManagement({
       <div role="tablist" aria-label="بخش‌های پرسنل" className="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200/60 overflow-x-auto no-scrollbar gap-1">
         <button
           onClick={() => setActiveTab("directory")}
-          className={`flex-1 shrink-0 whitespace-nowrap px-3 py-3 text-center text-xs font-bold transition-colors rounded-xl flex items-center justify-center gap-2 cursor-pointer ${
+          className={`flex-none sm:flex-1 whitespace-nowrap px-3 py-3 text-center text-xs font-bold transition-colors rounded-xl flex items-center justify-center gap-2 cursor-pointer ${
             activeTab === "directory"
               ? "bg-white text-slate-900 shadow-sm font-bold"
               : "text-slate-500 hover:text-slate-800"
@@ -495,7 +495,7 @@ export default function StaffManagement({
         </button>
         <button
           onClick={() => setActiveTab("auditing")}
-          className={`flex-1 shrink-0 whitespace-nowrap px-3 py-3 text-center text-xs font-bold transition-colors rounded-xl flex items-center justify-center gap-2 cursor-pointer relative ${
+          className={`flex-none sm:flex-1 whitespace-nowrap px-3 py-3 text-center text-xs font-bold transition-colors rounded-xl flex items-center justify-center gap-2 cursor-pointer relative ${
             activeTab === "auditing"
               ? "bg-white text-slate-900 shadow-sm font-bold"
               : "text-slate-500 hover:text-slate-800"
@@ -504,14 +504,14 @@ export default function StaffManagement({
           <Award className="w-4 h-4" />
           <span>مدارک</span>
           {pendingCertificatesCount > 0 && (
-            <span className="bg-amber-500 text-white text-caption font-bold px-1.5 py-0.5 rounded-md shrink-0">
+            <span className="bg-amber-700 text-white text-caption font-bold px-1.5 py-0.5 rounded-md shrink-0">
               {toPersianDigits(pendingCertificatesCount)} جدید
             </span>
           )}
         </button>
         <button
           onClick={() => setActiveTab("training")}
-          className={`flex-1 shrink-0 whitespace-nowrap px-3 py-3 text-center text-xs font-bold transition-colors rounded-xl flex items-center justify-center gap-2 cursor-pointer relative ${
+          className={`flex-none sm:flex-1 whitespace-nowrap px-3 py-3 text-center text-xs font-bold transition-colors rounded-xl flex items-center justify-center gap-2 cursor-pointer relative ${
             activeTab === "training"
               ? "bg-white text-slate-900 shadow-sm font-bold"
               : "text-slate-500 hover:text-slate-800"
@@ -532,10 +532,10 @@ export default function StaffManagement({
           {/* 2. Collapsible Form: Add New Artist/Staff */}
           {showAddForm && (
         <form onSubmit={handleAddStaff} className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4 animate-slide-down">
-          <h3 className="text-xs font-bold text-slate-800 flex items-center gap-1.5 border-b border-slate-100 pb-2.5">
+          <h2 className="text-xs font-bold text-slate-800 flex items-center gap-1.5 border-b border-slate-100 pb-2.5">
             <UserPlus className="text-primary w-4.5 h-4.5" />
             ثبت اطلاعات و قرارداد استخدام پرسنل جدید سالن
-          </h3>
+          </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-1.5">
@@ -627,10 +627,10 @@ export default function StaffManagement({
 
           {/* Setup Contract Details */}
           <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-4">
-            <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1">
+            <h3 className="text-xs font-bold text-slate-800 flex items-center gap-1">
               <FileText className="w-4 h-4 text-slate-500" />
               جزئیات قرارداد همکاری سالنی (قرارداد رسمی)
-            </h4>
+            </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
@@ -726,7 +726,7 @@ export default function StaffManagement({
         <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <ListFilter className="w-4.5 h-4.5 text-primary" />
-            <h4 className="text-xs font-bold text-slate-800">فیلتر و پایش همکاران سالن:</h4>
+            <h2 className="text-xs font-bold text-slate-800">فیلتر و پایش همکاران سالن:</h2>
           </div>
 
           <div className="flex flex-wrap gap-2.5">
@@ -790,7 +790,7 @@ export default function StaffManagement({
                         className="w-12 h-12 rounded-xl object-cover border border-slate-200 shadow-inner shrink-0"
                       />
                       <div className="space-y-1">
-                        <h4 className="text-xs font-bold text-slate-900">{staff.name}</h4>
+                        <h3 className="text-xs font-bold text-slate-900">{staff.name}</h3>
                         <span className="inline-block px-2.5 py-0.5 bg-primary/10 text-primary text-caption font-bold rounded-md">
                           {staff.role === "artist" ? "آرتیست متخصص" : "خدمات و پشتیبانی"}
                         </span>
@@ -833,10 +833,10 @@ export default function StaffManagement({
                     
                     {/* Live Performance / Monitoring Widgets */}
                     <div className="space-y-3">
-                      <h5 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                      <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
                         <TrendingUp className="w-3.5 h-3.5 text-slate-400" />
                         شاخص‌های عملکرد و مانیتورینگ زنده پرسنل
-                      </h5>
+                      </h4>
 
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                         
@@ -957,10 +957,10 @@ export default function StaffManagement({
           {/* Auditing Header / Quick Tips */}
           <div className="bg-slate-50 border border-slate-200/60 p-5 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="space-y-1">
-              <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <h2 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                 <Award className="w-5 h-5 text-amber-500" />
                 ممیزی مدارک رسمی و گواهی‌نامه‌های آموزشی همکاران سالن
-              </h4>
+              </h2>
               <p className="text-xs text-slate-500 leading-relaxed">
                 در این بخش می‌توانید مدارک ارسالی، دستاوردها و تخصص‌های معتبر آپلود شده توسط آرتیست‌ها را بررسی و تأیید نمایید. با تایید مدارک، نشان اعتبار به پروفایل عمومی آرتیست افزوده می‌شود.
               </p>
@@ -997,7 +997,7 @@ export default function StaffManagement({
                         />
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
-                            <h4 className="text-xs font-bold text-slate-900">{artist.name}</h4>
+                            <h3 className="text-xs font-bold text-slate-900">{artist.name}</h3>
                             {artist.isVerified ? (
                               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-primary-soft text-primary text-caption font-bold rounded-md border border-primary/25">
                                 <Check className="w-3 h-3 shrink-0" />
@@ -1029,10 +1029,10 @@ export default function StaffManagement({
 
                     {/* Certs List for this specific artist */}
                     <div className="space-y-3">
-                      <h5 className="text-xs font-bold text-slate-700 flex items-center gap-1">
+                      <h4 className="text-xs font-bold text-slate-700 flex items-center gap-1">
                         <FileText className="w-4 h-4 text-slate-400" />
                         مدارک، سرتیفیکیت‌ها و افتخارات ارسالی:
-                      </h5>
+                      </h4>
 
                       {certs.length === 0 ? (
                         <p className="text-xs text-slate-400 font-medium bg-slate-50/50 p-4 rounded-xl border border-dashed border-slate-200 text-center">
@@ -1123,10 +1123,10 @@ export default function StaffManagement({
           {/* Training Header & Actions */}
           <div className="bg-slate-50 border border-slate-200/60 p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-1">
-              <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <h2 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                 <BookOpen className="w-5 h-5 text-primary" />
                 سیستم ارتقای تخصص و آکادمی مهارت همکاران سالن {currentUser.salonName || "خانه زیبایی لجند"}
-              </h4>
+              </h2>
               <p className="text-xs text-slate-500 leading-relaxed">
                 مدیریت دوره‌های آموزشی فعال، تدریس سرفصل‌های تخصصی، برگزاری کلاس‌های آنلاین گوگل‌میت و صدور مکتوب گواهی‌نامه صلاحیت با تاییدیه و امضای رسمی مدیریت.
               </p>
@@ -1143,10 +1143,10 @@ export default function StaffManagement({
           {/* Form to define a new Subject/Course */}
           {showAddCourseForm && (
             <form onSubmit={handleCreateCourse} className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4 animate-slide-down">
-              <h3 className="text-xs font-bold text-slate-800 flex items-center gap-1.5 border-b border-slate-100 pb-2.5">
+              <h2 className="text-xs font-bold text-slate-800 flex items-center gap-1.5 border-b border-slate-100 pb-2.5">
                 <GraduationCap className="text-primary w-4.5 h-4.5" />
                 راه‌اندازی کارگاه یا دوره آموزشی تخصصی جدید
-              </h3>
+              </h2>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
@@ -1272,10 +1272,10 @@ export default function StaffManagement({
 
           {/* Active Courses and Complete Certification issuing Section */}
           <div className="space-y-4">
-            <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+            <h2 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
               <GraduationCap className="w-4 h-4 text-emerald-600" />
               لیست کلاس‌ها و وضعیت دوره‌های آموزشی سالن
-            </h4>
+            </h2>
 
             {courses.length === 0 ? (
               <div className="bg-white border border-slate-200/60 rounded-2xl p-12 text-center space-y-3">
@@ -1311,7 +1311,7 @@ export default function StaffManagement({
 
                         {/* Title & Desc */}
                         <div className="space-y-1">
-                          <h5 className="text-xs font-bold text-slate-900">{course.title}</h5>
+                          <h3 className="text-xs font-bold text-slate-900">{course.title}</h3>
                           <p className="text-xs text-slate-500 leading-relaxed font-medium">{course.description}</p>
                         </div>
 
@@ -1393,10 +1393,10 @@ export default function StaffManagement({
           {graduatingCourse && (
             <div className="bg-white border-2 border-slate-900 rounded-2xl p-5 shadow-lg space-y-4 animate-slide-down">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                <h2 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                   <PenTool className="text-emerald-600 w-5 h-5" />
                   بررسی نهایی، درج امضا و تایید رسمی گواهی‌نامه کارگاه آموزشی
-                </h3>
+                </h2>
                 <button
                   type="button"
                   onClick={() => setGraduatingCourse(null)}
@@ -1485,10 +1485,10 @@ export default function StaffManagement({
         <DialogShell onClose={() => setPaymentStaff(null)} label="پرداخت و تسویه" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-100 overflow-hidden text-right" dir="rtl">
             <div className="bg-gradient-to-l from-emerald-600 to-emerald-700 p-4 text-white flex items-center justify-between">
-              <h3 className="text-sm font-black flex items-center gap-2">
+              <h2 className="text-sm font-black flex items-center gap-2">
                 <DollarSign className="w-5 h-5" />
                 ثبت سند مالی و تسویه حساب با پرسنل
-              </h3>
+              </h2>
               <button
                 onClick={() => setPaymentStaff(null)}
                 className="text-white hover:text-white/80 font-bold text-xs cursor-pointer"
@@ -1552,10 +1552,10 @@ export default function StaffManagement({
         <DialogShell onClose={() => setLeaveStaff(null)} label="ثبت مرخصی" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-100 overflow-hidden text-right" dir="rtl">
             <div className="bg-gradient-to-l from-slate-700 to-slate-800 p-4 text-white flex items-center justify-between">
-              <h3 className="text-sm font-black flex items-center gap-2">
+              <h2 className="text-sm font-black flex items-center gap-2">
                 <Calendar className="w-5 h-5" />
                 ثبت مرخصی مستقیم برای پرسنل سالن
-              </h3>
+              </h2>
               <button
                 onClick={() => setLeaveStaff(null)}
                 className="text-white hover:text-white/80 font-bold text-xs cursor-pointer"
@@ -1629,10 +1629,10 @@ export default function StaffManagement({
         <DialogShell onClose={() => setServiceStaff(null)} label="خدمات پرسنل" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-100 overflow-hidden text-right" dir="rtl">
             <div className="bg-gradient-to-l from-primary to-primary-hover p-4 text-white flex items-center justify-between">
-              <h3 className="text-sm font-black flex items-center gap-2">
+              <h2 className="text-sm font-black flex items-center gap-2">
                 <Settings className="w-5 h-5 animate-spin-slow" />
                 تغییر لاین‌ها و لاین‌های خدماتی تخصیصی به پرسنل
-              </h3>
+              </h2>
               <button
                 onClick={() => setServiceStaff(null)}
                 className="text-white hover:text-white/80 font-bold text-xs cursor-pointer"

@@ -196,7 +196,7 @@ export function BottomNav({ role, activeTab, ownProfileActive, inboxCount, onNav
   // v2: floating dark bar; the active item gets a pink pill that slides between tabs.
   const cell = (active: boolean) =>
     `relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 min-h-14 rounded-2xl transition-colors ${
-      active ? "text-white" : "text-slate-400 active:bg-white/10"
+      active ? "text-white" : "text-slate-300 active:bg-white/10"
     }`;
   const pill = (
     <motion.span
@@ -243,7 +243,7 @@ export function BottomNav({ role, activeTab, ownProfileActive, inboxCount, onNav
           </div>
         </div>
       )}
-      <nav aria-label="بخش‌های اصلی" className="lg:hidden fixed bottom-3 inset-x-3 z-50 rounded-3xl bg-slate-900/95 backdrop-blur-md shadow-[0_20px_40px_rgba(15,23,42,.3)] pb-safe">
+      <nav aria-label="بخش‌های اصلی" className="lg:hidden fixed bottom-3 inset-x-3 z-50 rounded-3xl bg-slate-900/95 backdrop-blur-md shadow-[0_20px_40px_rgba(74,13,43,.3)] pb-safe">
         <div className="relative isolate flex items-stretch gap-1 px-1.5 py-1.5">
           {primary.map(item => {
             const active = isActive(item, activeTab, ownProfileActive);
@@ -332,7 +332,7 @@ export function SideMenu({ open, onClose, user, activeTab, inboxCount, assistant
             aria-label="منوی اصلی"
             initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }}
             transition={spring}
-            className="absolute top-0 right-0 bottom-0 w-[86%] max-w-80 bg-white rounded-l-[1.75rem] shadow-[-30px_0_60px_rgba(15,23,42,.35)] flex flex-col overflow-y-auto"
+            className="absolute top-0 right-0 bottom-0 w-[86%] max-w-80 bg-white rounded-l-[1.75rem] shadow-[-30px_0_60px_rgba(74,13,43,.35)] flex flex-col overflow-y-auto"
           >
             <div className="flex items-center justify-between px-5 pt-5">
               <span className="flex items-center gap-2 text-base font-black text-slate-900"><img src="/logo.jpg" alt="" aria-hidden="true" className="h-10 w-10 rounded-lg object-contain" />لجندین</span>

@@ -87,7 +87,7 @@ export default function Leaderboard({ allUsers = [], onSelectArtist, onChangeTab
         <div className="bg-white border border-primary-soft rounded-xl p-3 space-y-1.5 text-right">
           <div className="flex items-center gap-1.5 text-primary-hover">
             <CheckCircle className="w-3.5 h-3.5" />
-            <h4 className="text-xs font-bold">نشان طلایی «تأییدشده»</h4>
+            <h2 className="text-xs font-bold">نشان طلایی «تأییدشده»</h2>
           </div>
           <p className="text-caption text-slate-500 leading-relaxed">
             مخصوص هنرمندان ممیزی شده توسط لجند با سابقه کارنامه طلایی و بیش از ۷ سال فعالیت مستمر بدون ثبت شکایت کیفی.
@@ -97,7 +97,7 @@ export default function Leaderboard({ allUsers = [], onSelectArtist, onChangeTab
         <div className="bg-white border border-emerald-100 rounded-xl p-3 space-y-1.5 text-right">
           <div className="flex items-center gap-1.5 text-emerald-700">
             <Sparkles className="w-3.5 h-3.5" />
-            <h4 className="text-xs font-bold">نشان سبز «استعداد نوظهور»</h4>
+            <h2 className="text-xs font-bold">نشان سبز «استعداد نوظهور»</h2>
           </div>
           <p className="text-caption text-slate-500 leading-relaxed">
             اعطا شده به متخصصین خلاقی که رزومه‌ای عالی، کارهای نوآورانه و نمره قدرت پرونده بالاتر از ۸۰ درصد کسب کرده‌اند.
@@ -107,7 +107,7 @@ export default function Leaderboard({ allUsers = [], onSelectArtist, onChangeTab
         <div className="bg-white border border-amber-100 rounded-xl p-3 space-y-1.5 text-right">
           <div className="flex items-center gap-1.5 text-amber-700">
             <Target className="w-3.5 h-3.5" />
-            <h4 className="text-xs font-bold">نشان ستاره «برترین امتیاز»</h4>
+            <h2 className="text-xs font-bold">نشان ستاره «برترین امتیاز»</h2>
           </div>
           <p className="text-caption text-slate-500 leading-relaxed">
             مختص معدود هنرمندانی که میانگین بازخورد رضایت مراجعین آن‌ها پس از دریافت خدمت همواره بالاتر از ۴.۹ باقی مانده باشد.
@@ -117,7 +117,7 @@ export default function Leaderboard({ allUsers = [], onSelectArtist, onChangeTab
 
       {/* Leaderboard list */}
       <div className="bg-white border border-slate-100 rounded-2xl p-3 sm:p-4 shadow-sm space-y-3 min-w-0">
-        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider break-words">رتبه‌بندی صدرنشینان این هفته</h3>
+        <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider break-words">رتبه‌بندی صدرنشینان این هفته</h2>
 
         <div className="divide-y divide-slate-100">
           {topArtists.map((artist, idx) => {
@@ -144,12 +144,12 @@ export default function Leaderboard({ allUsers = [], onSelectArtist, onChangeTab
 
                   {/* Text Details */}
                   <div className="min-w-0 flex-1">
-                    <h4 className="text-xs font-bold text-slate-900 flex flex-wrap items-center gap-1.5 break-words">
+                    <h3 className="text-xs font-bold text-slate-900 flex flex-wrap items-center gap-1.5 break-words">
                       <span className="truncate max-w-full">{artist.name}</span>
                       {artist.rating && artist.rating >= 4.9 && (
                         <span className="bg-amber-100 text-amber-800 text-caption font-bold px-1.5 py-0.2 rounded shrink-0">برتر</span>
                       )}
-                    </h4>
+                    </h3>
                     <p className="text-xs text-slate-500 truncate">{artist.title}</p>
                     <p className="text-caption text-slate-400 font-bold mt-0.5 truncate">{artist.city} • {toPersianDigits(artist.yearsOfExperience || 1)} سال سابقه ممیزی</p>
                   </div>
