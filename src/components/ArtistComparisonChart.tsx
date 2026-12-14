@@ -185,7 +185,7 @@ export default function ArtistComparisonChart({
                 <polygon
                   points={gridPoints}
                   fill="none"
-                  stroke="#e2e8f0"
+                  stroke="#e7dfe3"
                   strokeWidth="1"
                   strokeDasharray={levelIdx % 2 === 0 ? "none" : "2,2"}
                 />
@@ -231,9 +231,9 @@ export default function ArtistComparisonChart({
           {/* Radar area Artist B (Midnight / Dark Indigo theme for high contrast comparison) */}
           <polygon
             points={pathB}
-            fill="#0f172a"
+            fill="#1d171c"
             fillOpacity={0.15}
-            stroke="#0f172a"
+            stroke="#1d171c"
             strokeWidth="2.5"
             strokeLinejoin="round"
             className="transition-all duration-200 hover:fill-opacity-30"
@@ -262,7 +262,7 @@ export default function ArtistComparisonChart({
                   cx={nodeB.x}
                   cy={nodeB.y}
                   r="4"
-                  fill="#0f172a"
+                  fill="#1d171c"
                   stroke="#ffffff"
                   strokeWidth="1.5"
                   className="cursor-pointer"
@@ -309,8 +309,8 @@ export default function ArtistComparisonChart({
                   className="text-caption font-bold"
                 >
                   <tspan fill="#be185d">{m.displayValueA}</tspan>
-                  <tspan fill="#64748b" dx="6"> | </tspan>
-                  <tspan fill="#0f172a" dx="6">{m.displayValueB}</tspan>
+                  <tspan fill="#62535b" dx="6"> | </tspan>
+                  <tspan fill="#1d171c" dx="6">{m.displayValueB}</tspan>
                 </text>
               </g>
             );
@@ -325,7 +325,7 @@ export default function ArtistComparisonChart({
           <span className="text-xs font-bold text-slate-800">{artistA.name}</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-3.5 h-3.5 rounded-full bg-[#0f172a] inline-block" />
+          <span className="w-3.5 h-3.5 rounded-full bg-[#1d171c] inline-block" />
           <span className="text-xs font-bold text-slate-800">{artistB.name}</span>
         </div>
       </div>

@@ -108,22 +108,22 @@ export default function ArtistSkillRadar({
           <div className="md:col-span-7 flex justify-center items-center h-64 relative select-none">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="75%" data={chartData}>
-                <PolarGrid stroke="#e2e8f0" />
+                <PolarGrid stroke="#e7dfe3" />
                 <PolarAngleAxis
                   dataKey="subject"
-                  tick={{ fill: "#475569", fontSize: 8.5, fontWeight: 700 }}
+                  tick={{ fill: "#4e4249", fontSize: 12, fontWeight: 700 }}
                 />
                 <PolarRadiusAxis
                   angle={30}
                   domain={[0, 100]}
-                  tick={{ fill: "#94a3b8", fontSize: 7, fontFamily: "monospace" }}
+                  tick={{ fill: "#62535b", fontSize: 12 }}
                 />
                 
                 {/* Platform Target Benchmark */}
                 <Radar
                   name="استاندارد طلایی (۹۵٪)"
                   dataKey="استاندارد طلایی"
-                  stroke="#d97706"
+                  stroke="#b45309"
                   fill="#fef3c7"
                   fillOpacity={0.05}
                   strokeDasharray="3 3"
@@ -133,7 +133,7 @@ export default function ArtistSkillRadar({
                 <Radar
                   name="حداقل انتظار بازار (۷۰٪)"
                   dataKey="حداقل انتظار بازار"
-                  stroke="#f43f5e"
+                  stroke="#be123c"
                   fill="#ffe4e6"
                   fillOpacity={0.02}
                   strokeDasharray="4 4"

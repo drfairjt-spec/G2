@@ -157,7 +157,7 @@ export default function UserProfile({
     <>
     {/* spacer so the last content isn't hidden behind the bar */}
     <div className="lg:hidden h-16" aria-hidden />
-    <div className="lg:hidden fixed inset-x-0 z-30 px-4 pb-2 pt-2 bg-gradient-to-t from-[#F7F5F0] via-[#F7F5F0]/90 to-transparent" style={{ bottom: "calc(4.25rem + env(safe-area-inset-bottom))" }}>
+    <div className="lg:hidden fixed inset-x-0 z-30 px-4 pb-2 pt-2 bg-gradient-to-t from-canvas via-canvas/90 to-transparent" style={{ bottom: "calc(4.25rem + env(safe-area-inset-bottom))" }}>
       {bookButton(profileUser.role === "manager" ? "رزرو نوبت در این سالن" : "رزرو نوبت با این آرتیست")}
     </div>
     </>
@@ -608,7 +608,7 @@ export default function UserProfile({
               </div>
               <div className="space-y-1.5 pb-2">
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-                  <h2 className="text-lg font-bold text-slate-950">{profileUser.name}</h2>
+                  <h1 className="text-lg font-bold text-slate-950">{profileUser.name}</h1>
                   {profileUser.role === "artist" && (
                     <span className="bg-emerald-50 text-emerald-700 border border-emerald-100 text-caption font-bold px-2 py-0.5 rounded-full">
                       هنرمند زیبایی ممیزی شده
@@ -625,12 +625,12 @@ export default function UserProfile({
                     </span>
                   )}
                   {profileUser.isLoyalClient && (
-                    <span className="bg-emerald-500 text-white shadow-xs text-caption font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                    <span className="bg-emerald-700 text-white shadow-xs text-caption font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3 inline" /> مشتری وفادار تاییدشده
                     </span>
                   )}
                   {profileUser.isVip && (
-                    <span className="bg-amber-500 text-white shadow-xs text-caption font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                    <span className="bg-amber-700 text-white shadow-xs text-caption font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
                       <Award className="w-3 h-3 inline" /> اشتراک ویژه VIP
                     </span>
                   )}
@@ -771,7 +771,7 @@ export default function UserProfile({
       <div role="tablist" aria-label="بخش‌های پروفایل" className="flex border border-slate-200 bg-white p-1.5 rounded-2xl gap-1.5 shadow-2xs my-4 overflow-x-auto no-scrollbar">
         <button
           onClick={() => setProfileTab("resume")}
-          className={`flex-1 shrink-0 whitespace-nowrap px-3 text-center py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+          className={`flex-none sm:flex-1 whitespace-nowrap px-3 text-center py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
             profileTab === "resume"
               ? "bg-primary text-white shadow-xs font-bold"
               : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
@@ -782,7 +782,7 @@ export default function UserProfile({
         </button>
         <button
           onClick={() => setProfileTab("posts")}
-          className={`flex-1 shrink-0 whitespace-nowrap px-3 text-center py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+          className={`flex-none sm:flex-1 whitespace-nowrap px-3 text-center py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
             profileTab === "posts"
               ? "bg-primary text-white shadow-xs font-bold"
               : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
@@ -797,7 +797,7 @@ export default function UserProfile({
             <button
               id="desktop-finance-tab-btn"
               onClick={() => setProfileTab("finance")}
-              className={`hidden lg:flex flex-1 shrink-0 whitespace-nowrap px-3 text-center py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer items-center justify-center gap-1.5 ${
+              className={`hidden lg:flex flex-1 whitespace-nowrap px-3 text-center py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer items-center justify-center gap-1.5 ${
                 profileTab === "finance"
                   ? "bg-primary text-white shadow-xs font-bold"
                   : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
@@ -811,7 +811,7 @@ export default function UserProfile({
             <button
               id="mobile-inbox-tab-btn"
               onClick={() => setProfileTab("inbox")}
-              className={`lg:hidden flex flex-1 shrink-0 whitespace-nowrap px-3 text-center py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer items-center justify-center gap-1.5 ${
+              className={`lg:hidden flex flex-none sm:flex-1 whitespace-nowrap px-3 text-center py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer items-center justify-center gap-1.5 ${
                 profileTab === "inbox"
                   ? "bg-primary text-white shadow-xs font-bold"
                   : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
@@ -860,7 +860,7 @@ export default function UserProfile({
               {/* Bio / About */}
               <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">{profileUser.role === "client" ? "درباره من" : "درباره من و اهداف حرفه‌ای"}</h3>
+                  <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider">{profileUser.role === "client" ? "درباره من" : "درباره من و اهداف حرفه‌ای"}</h2>
                   {canEditProfile && (
                     <button
                       onClick={() => setIsEditingBio(!isEditingBio)}
@@ -910,9 +910,9 @@ export default function UserProfile({
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="text-sm font-black text-slate-900">وضعیت اشتراک ویژه (VIP لجندین)</h3>
+                          <h2 className="text-sm font-black text-slate-900">وضعیت اشتراک ویژه (VIP لجندین)</h2>
                           <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
-                            profileUser.isVip ? "bg-amber-500 text-white shadow-2xs" : "bg-slate-200 text-slate-700"
+                            profileUser.isVip ? "bg-amber-700 text-white shadow-2xs" : "bg-slate-200 text-slate-700"
                           }`}>
                             {profileUser.isVip ? "عضو ویژه VIP فعال ✨" : "مشتری عادی (نیازمند ارتقا)"}
                           </span>
@@ -942,7 +942,7 @@ export default function UserProfile({
                             پیام‌رسانی
                           </span>
                           <span className={`text-caption px-2 py-0.5 rounded-md font-bold ${
-                            profileUser.isVip ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600"
+                            profileUser.isVip ? "bg-emerald-700 text-white" : "bg-slate-200 text-slate-600"
                           }`}>
                             {profileUser.isVip ? "آزاد و فعال" : "قفل"}
                           </span>
@@ -959,7 +959,7 @@ export default function UserProfile({
                             فرصت‌های شغلی
                           </span>
                           <span className={`text-caption px-2 py-0.5 rounded-md font-bold ${
-                            profileUser.isVip ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600"
+                            profileUser.isVip ? "bg-emerald-700 text-white" : "bg-slate-200 text-slate-600"
                           }`}>
                             {profileUser.isVip ? "آزاد و فعال" : "قفل"}
                           </span>
@@ -976,7 +976,7 @@ export default function UserProfile({
                             دستیار هوشمند
                           </span>
                           <span className={`text-caption px-2 py-0.5 rounded-md font-bold ${
-                            profileUser.isVip ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600"
+                            profileUser.isVip ? "bg-emerald-700 text-white" : "bg-slate-200 text-slate-600"
                           }`}>
                             {profileUser.isVip ? "آزاد و فعال" : "قفل"}
                           </span>
@@ -993,7 +993,7 @@ export default function UserProfile({
                 <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
                   <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
                     <ShieldCheck className="w-5 h-5 text-primary" />
-                    <h3 className="text-xs font-bold text-slate-800">پنل مدیریت رسمی پرسنلی (ویژه کارفرما)</h3>
+                    <h2 className="text-xs font-bold text-slate-800">پنل مدیریت رسمی پرسنلی (ویژه کارفرما)</h2>
                   </div>
 
                   {profileUser.contract && profileUser.managerId === currentUser.id ? (
@@ -1062,7 +1062,7 @@ export default function UserProfile({
               {/* Specialities / Skills */}
               {profileUser.role !== "client" && (profileUser.role === "artist" || isOwnProfile) && (
                 <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
-                  <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">مهارت‌ها و لاین‌های فوق‌تخصصی</h3>
+                  <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider">مهارت‌ها و لاین‌های فوق‌تخصصی</h2>
                   
                   {/* Skills Chips list */}
                   <div className="flex flex-wrap gap-2">
@@ -1143,7 +1143,7 @@ export default function UserProfile({
               {profileUser.role !== "client" && (profileUser.role === "artist" || isOwnProfile) && (
                 <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">آلبوم تصاویر کارهای عملی و نمونه‌کارها</h3>
+                    <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider">آلبوم تصاویر کارهای عملی و نمونه‌کارها</h2>
                     {canEditProfile && (
                       <button
                         onClick={() => setShowAddPortfolio(!showAddPortfolio)}
@@ -1225,7 +1225,7 @@ export default function UserProfile({
                             className="w-full aspect-square object-cover group-hover:scale-105 transition-all duration-200" 
                           />
                           <div className="absolute inset-x-0 bottom-0 bg-slate-900/80 p-2.5 text-white transform translate-y-2 group-hover/item:translate-y-0 transition-transform">
-                            <h4 className="text-xs font-bold truncate">{item.title}</h4>
+                            <h3 className="text-xs font-bold truncate">{item.title}</h3>
                             <p className="text-caption text-slate-300 truncate mt-0.5">{item.description}</p>
                           </div>
 
@@ -1255,7 +1255,7 @@ export default function UserProfile({
                 <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-5">
                   <div className="flex items-center justify-between border-b border-slate-50 pb-3">
                     <div className="space-y-0.5">
-                      <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">گواهینامه‌ها، مدارک و افتخارات</h3>
+                      <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider">گواهینامه‌ها، مدارک و افتخارات</h2>
                       <p className="text-xs text-slate-400 font-bold">مهارت‌ها، تخصص‌ها و گواهی‌نامه‌های احراز شده شما</p>
                     </div>
                     {canEditProfile && (
@@ -1270,7 +1270,7 @@ export default function UserProfile({
                   
                   {/* Standard Text Certifications */}
                   <div className="space-y-3">
-                    <h4 className="text-xs font-bold text-slate-500">لیست گواهینامه‌ها و سوابق:</h4>
+                    <h3 className="text-xs font-bold text-slate-500">لیست گواهینامه‌ها و سوابق:</h3>
                     <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {profileUser.certifications && profileUser.certifications.length > 0 ? (
                         profileUser.certifications.map((cert, idx) => (
@@ -1321,10 +1321,10 @@ export default function UserProfile({
                   {/* Upload Certificate Document Form */}
                   {canEditProfile && showUploadCertForm && (
                     <form onSubmit={handleAddUploadedCertificate} className="p-4 bg-primary-soft/40 border border-primary-soft rounded-xl space-y-3.5 animate-slide-down">
-                      <h4 className="text-xs font-bold text-primary-hover flex items-center gap-1.5">
+                      <h3 className="text-xs font-bold text-primary-hover flex items-center gap-1.5">
                         <Upload className="w-4 h-4 text-primary" />
                         آپلود فایل تصویری گواهینامه برای تایید پلتفرم
-                      </h4>
+                      </h3>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="space-y-1">
                           <label className="block text-xs text-primary-hover font-bold">عنوان گواهینامه آموزشی:</label>
@@ -1372,7 +1372,7 @@ export default function UserProfile({
 
                   {/* Uploaded Documents Grid with Status Badge */}
                   <div className="space-y-3 pt-3 border-t border-slate-100">
-                    <h4 className="text-xs font-bold text-slate-500">مدارک و گواهینامه‌های تصویری (احراز صلاحیت):</h4>
+                    <h3 className="text-xs font-bold text-slate-500">مدارک و گواهینامه‌های تصویری (احراز صلاحیت):</h3>
                     
                     {profileUser.uploadedCertificates && profileUser.uploadedCertificates.length > 0 ? (
                       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
@@ -1393,9 +1393,9 @@ export default function UserProfile({
                             </div>
 
                             <div className="p-2.5 space-y-2">
-                              <h5 className="text-xs font-bold text-slate-800 line-clamp-1" title={doc.title}>
+                              <h4 className="text-xs font-bold text-slate-800 line-clamp-1" title={doc.title}>
                                 {doc.title}
-                              </h5>
+                              </h4>
                               <div className="flex items-center justify-between gap-1.5 text-caption font-bold">
                                 <span>ثبت: {doc.uploadedAt}</span>
                                 
@@ -1448,7 +1448,7 @@ export default function UserProfile({
               {/* User Reviews */}
               {profileUser.role === "artist" && (
                 <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
-                  <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">بازخورد و نظرات مراجعین ممیزی شده</h3>
+                  <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider">بازخورد و نظرات مراجعین ممیزی شده</h2>
                   
                   <div className="space-y-3.5">
                     {profileUser.reviews && profileUser.reviews.length > 0 ? (
@@ -1458,7 +1458,7 @@ export default function UserProfile({
                             <div className="flex items-center gap-2">
                               <img loading="lazy" decoding="async" src={rev.reviewerAvatar} alt={rev.reviewerName} className="w-8 h-8 rounded-full object-cover border border-slate-200" />
                               <div>
-                                <h4 className="text-xs font-bold text-slate-800">{rev.reviewerName}</h4>
+                                <h3 className="text-xs font-bold text-slate-800">{rev.reviewerName}</h3>
                                 <p className="text-caption text-slate-400 font-bold">{toPersianDigits(rev.date)}</p>
                               </div>
                             </div>
@@ -1606,7 +1606,7 @@ export default function UserProfile({
                             />
                             <div>
                               <div className="flex items-center gap-2">
-                                <h4 className="text-sm font-bold text-slate-900">{post.authorName}</h4>
+                                <h3 className="text-sm font-bold text-slate-900">{post.authorName}</h3>
                                 <span className={`text-caption px-2 py-0.5 rounded-full font-bold border ${badge.color}`}>
                                   {badge.label}
                                 </span>
@@ -1741,7 +1741,7 @@ export default function UserProfile({
                       <MessageSquare className="w-6 h-6" />
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold text-slate-700">هیچ مطلبی منتشر نشده است</h4>
+                      <h3 className="text-xs font-bold text-slate-700">هیچ مطلبی منتشر نشده است</h3>
                       <p className="text-xs text-slate-400 font-bold mt-1.5 max-w-sm mx-auto leading-normal">
                         {isOwnProfile
                           ? "شما هنوز هیچ پست یا نمونه‌کاری را در تالار گفتگو به اشتراک نگذاشته‌اید. اولین مطلب خود را بنویسید!"
@@ -1763,9 +1763,9 @@ export default function UserProfile({
             <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
               <div className="flex items-center gap-1.5">
                 <Sparkles className="w-5 h-5 text-amber-500" />
-                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
                   {isOwnProfile ? "قدرت و اعتبار رزومه شما" : `قدرت و اعتبار رزومه ${profileUser.name}`}
-                </h3>
+                </h2>
               </div>
 
               {/* Progress visual */}
@@ -1818,7 +1818,7 @@ export default function UserProfile({
 
           {/* Contact and credentials info card */}
           <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
-            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">اطلاعات ارتباطی و موقعیت</h3>
+            <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider">اطلاعات ارتباطی و موقعیت</h2>
             
             <div className="space-y-3 text-xs text-slate-700">
               <div className="flex items-center gap-2.5">
@@ -1867,7 +1867,7 @@ export default function UserProfile({
             <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50 rounded-t-3xl shrink-0">
               <div className="flex items-center gap-2">
                 <Settings className="w-5 h-5 text-primary" />
-                <h3 className="text-sm font-black text-slate-800">ویرایش مشخصات و اطلاعات کاربری</h3>
+                <h2 className="text-sm font-black text-slate-800">ویرایش مشخصات و اطلاعات کاربری</h2>
               </div>
               <button
                 type="button"
@@ -1883,7 +1883,7 @@ export default function UserProfile({
               
               {/* Profile Image & Cover Section */}
               <div className="space-y-4">
-                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider pb-1 border-b border-slate-100">تصویر پروفایل و کاور</h4>
+                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider pb-1 border-b border-slate-100">تصویر پروفایل و کاور</h3>
                 
                 {/* Avatar choice */}
                 <div className="space-y-3">
@@ -1996,7 +1996,7 @@ export default function UserProfile({
 
               {/* Personal details */}
               <div className="space-y-4 pt-2">
-                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider pb-1 border-b border-slate-100">مشخصات عمومی و تماس</h4>
+                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider pb-1 border-b border-slate-100">مشخصات عمومی و تماس</h3>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
@@ -2076,7 +2076,7 @@ export default function UserProfile({
               {/* Salon Details for Manager role */}
               {profileUser.role === "manager" && (
                 <div className="space-y-4 pt-2">
-                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider pb-1 border-b border-slate-100">مشخصات سالن زیبایی تحت مدیریت</h4>
+                  <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider pb-1 border-b border-slate-100">مشخصات سالن زیبایی تحت مدیریت</h3>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>

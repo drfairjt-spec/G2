@@ -218,7 +218,11 @@ export default function FinanceDashboard({
 
   return (
     <div className="space-y-6" dir="rtl">
-      
+      <h1 className="flex items-center gap-2 text-xl font-bold text-slate-950">
+        <BarChart2 className="w-6 h-6 text-primary" aria-hidden />
+        مالی سالن
+      </h1>
+
       {/* Upper Panel: Filters & Add Action */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-3xl border border-slate-100 shadow-xs">
         {/* Segmented Period Selection */}
@@ -338,9 +342,9 @@ export default function FinanceDashboard({
         {/* Line Chart: Income vs Cost trend over time */}
         <div className="lg:col-span-8 bg-white border border-slate-100 rounded-3xl p-5 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+            <h2 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
               <Calendar className="w-4 h-4 text-primary" /> روند زمانی درآمد و هزینه‌ها
-            </h4>
+            </h2>
             <span className="text-xs font-bold text-slate-400 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100">
               {trendChartData.length > 0 ? "نمودار زمانی خطی" : "داده کافی جهت نمایش وجود ندارد"}
             </span>
@@ -355,14 +359,14 @@ export default function FinanceDashboard({
                     dataKey="date" 
                     reversed /* RTL: time runs right to left */
                     tickFormatter={(val) => toPersianDigits(val.substring(5))} // Show MM/DD only
-                    tick={{ fontSize: 11, fill: "#64748b" }}
+                    tick={{ fontSize: 12, fill: "#62535b" }}
                     stroke="#cbd5e1"
                   />
                   <YAxis 
                     orientation="right"
                     width={72}
                     tickFormatter={(val) => formatCompact(val)}
-                    tick={{ fontSize: 11, fill: "#64748b" }}
+                    tick={{ fontSize: 12, fill: "#62535b" }}
                     stroke="#cbd5e1"
                   />
                   <Tooltip 
@@ -414,9 +418,9 @@ export default function FinanceDashboard({
         {/* Categorical Breakdown Bar Charts */}
         <div className="lg:col-span-4 bg-white border border-slate-100 rounded-3xl p-5 shadow-xs flex flex-col justify-between space-y-4">
           <div>
-            <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5 mb-1">
+            <h2 className="text-xs font-bold text-slate-800 flex items-center gap-1.5 mb-1">
               <TrendingDown className="w-4 h-4 text-red-500" /> تفکیک هزینه‌ها بر اساس دسته
-            </h4>
+            </h2>
             <p className="text-xs text-slate-400 font-bold">بیشترین سرفصل هزینه‌های سالن</p>
           </div>
 
@@ -433,7 +437,7 @@ export default function FinanceDashboard({
                     type="number" 
                     reversed /* RTL: bars grow from the right */
                     tickFormatter={(val) => formatCompact(val)}
-                    tick={{ fontSize: 11, fill: "#64748b" }}
+                    tick={{ fontSize: 12, fill: "#62535b" }}
                     stroke="#cbd5e1"
                   />
                   <YAxis 
@@ -441,7 +445,7 @@ export default function FinanceDashboard({
                     type="category" 
                     orientation="right"
                     width={96}
-                    tick={{ fontSize: 11, fill: "#475569" }}
+                    tick={{ fontSize: 12, fill: "#4e4249" }}
                     stroke="#cbd5e1"
                   />
                   <Tooltip 
@@ -481,9 +485,9 @@ export default function FinanceDashboard({
         {/* Table Header Controls */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-50 pb-4">
           <div>
-            <h3 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+            <h2 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
               <Users className="w-4 h-4 text-primary" /> تراز معین پرسنل (حسابداری کارمندان)
-            </h3>
+            </h2>
             <p className="text-xs text-slate-400 font-bold mt-1">مدیریت مبالغ تسویه‌نشده، درصدی، اجاره‌ای و حقوق ثابت</p>
           </div>
 
@@ -666,7 +670,7 @@ export default function FinanceDashboard({
                   className="w-10 h-10 rounded-full object-cover border border-slate-100"
                 />
                 <div>
-                  <h3 className="text-xs font-bold text-slate-800">ریز تراکنش‌ها: {detailStaff.name}</h3>
+                  <h2 className="text-xs font-bold text-slate-800">ریز تراکنش‌ها: {detailStaff.name}</h2>
                   <p className="text-xs text-slate-400 font-bold mt-0.5">
                     نوع قرارداد: <span className="text-primary">{detailStaff.contract?.contractType || "نامشخص"}</span> 
                     {detailStaff.contract?.amount && ` | مبلغ مبنا: ${toPersianDigits(detailStaff.contract.amount)}`}

@@ -274,7 +274,7 @@ export default function HiringMarketplace({
                     />
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="text-base sm:text-lg font-black text-slate-900">{salon.salonName || salon.name}</h3>
+                        <h2 className="text-base sm:text-lg font-black text-slate-900">{salon.salonName || salon.name}</h2>
                         <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
                           فعال در جذب نیرو
@@ -293,10 +293,10 @@ export default function HiringMarketplace({
 
                 {/* General Job Description */}
                 <div className="bg-slate-50 border border-slate-200/60 rounded-2xl p-4 sm:p-5 space-y-2">
-                  <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                  <h3 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                     <Briefcase className="w-4 h-4 text-primary" />
                     <span>شرح موقعیت و شرایط همکاری سالن (Job Description):</span>
-                  </h4>
+                  </h3>
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
                     {salon.jobDescription || salon.salonDescription || "این سالن جهت تکمیل کادر تخصصی خود از آرتیست‌های حرفه‌ای و متعهد دعوت به همکاری می‌نماید."}
                   </p>
@@ -305,13 +305,13 @@ export default function HiringMarketplace({
                 {/* Specific Job Openings */}
                 {salon.jobOpenings && salon.jobOpenings.length > 0 ? (
                   <div className="space-y-3 pt-1">
-                    <h5 className="text-xs font-bold text-slate-700">موقعیت‌های شغلی باز (Open Roles):</h5>
+                    <h4 className="text-xs font-bold text-slate-700">موقعیت‌های شغلی باز (Open Roles):</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {salon.jobOpenings.map(job => (
                         <div key={job.id} className="bg-white border border-slate-200 rounded-2xl p-4.5 space-y-3 flex flex-col justify-between hover:border-primary/50 transition-all">
                           <div className="space-y-2">
                             <div className="flex items-center justify-between gap-2">
-                              <h6 className="text-sm font-bold text-slate-900">{job.title}</h6>
+                              <h5 className="text-sm font-bold text-slate-900">{job.title}</h5>
                               <span className="bg-primary/10 text-primary text-xs font-bold px-2 py-1 rounded-lg shrink-0">
                                 {job.contractType}
                               </span>
@@ -379,7 +379,7 @@ export default function HiringMarketplace({
                   className="w-12 h-12 rounded-2xl object-cover border border-slate-200"
                 />
                 <div>
-                  <h3 className="text-sm font-black text-slate-900">ارسال رزومه و درخواست استخدام</h3>
+                  <h2 className="text-sm font-black text-slate-900">ارسال رزومه و درخواست استخدام</h2>
                   <p className="text-xs text-slate-500 mt-0.5">
                     سالن: <strong className="text-primary">{selectedSalonForJobApp.salon.salonName || selectedSalonForJobApp.salon.name}</strong> • موقعیت: {selectedSalonForJobApp.openingTitle}
                   </p>
@@ -603,12 +603,12 @@ export default function HiringMarketplace({
           </div>
 
           {/* Checkbox for Available for Hiring */}
-          <label className="flex items-center gap-2 bg-slate-50 border border-slate-200/80 rounded-lg sm:rounded-xl px-2.5 py-2 cursor-pointer hover:bg-slate-100/50 transition-all">
+          <label className="flex items-center gap-2 min-h-11 bg-slate-50 border border-slate-200/80 rounded-lg sm:rounded-xl px-2.5 py-2 cursor-pointer hover:bg-slate-100/50 transition-all">
             <input
               type="checkbox"
               checked={onlyAvailableForHiring}
               onChange={(e) => setOnlyAvailableForHiring(e.target.checked)}
-              className="w-3.5 h-3.5 rounded accent-primary"
+              className="w-5 h-5 rounded accent-primary touch-compact"
             />
             <span className="text-xs sm:text-xs text-slate-600 font-bold">فقط افراد آماده به کار (Open for Hiring)</span>
           </label>
@@ -617,16 +617,16 @@ export default function HiringMarketplace({
 
       {/* Salons Open for Hiring Quick Banner */}
       {openSalons.length > 0 && (
-        <div className="bg-[#FAF8F4] border border-primary/20 rounded-xl sm:rounded-2xl p-3 sm:p-4.5">
-          <h3 className="text-xs sm:text-xs font-bold text-primary flex items-center gap-1.5 mb-2.5">
+        <div className="bg-canvas border border-primary/20 rounded-xl sm:rounded-2xl p-3 sm:p-4.5">
+          <h2 className="text-xs sm:text-xs font-bold text-primary flex items-center gap-1.5 mb-2.5">
             <Award className="w-3.5 h-3.5" />
             سالن‌های فعال در جذب نیرو (در حال استخدام):
-          </h3>
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
             {openSalons.map((salon) => (
               <div key={salon.id} className="bg-white border border-slate-100 rounded-lg sm:rounded-xl p-2.5 sm:p-3.5 shadow-2xs flex items-center justify-between">
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900">{salon.salonName || salon.name}</h4>
+                  <h3 className="text-xs font-bold text-slate-900">{salon.salonName || salon.name}</h3>
                   <p className="text-caption sm:text-xs text-slate-400 mt-0.5 flex items-center gap-0.5">
                     <MapPin className="w-2.5 h-2.5 shrink-0" /> {salon.city}
                   </p>
@@ -644,12 +644,12 @@ export default function HiringMarketplace({
 
       {/* Directory Title */}
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-bold text-slate-950 flex items-center gap-1.5">
+        <h2 className="text-sm font-bold text-slate-950 flex items-center gap-1.5">
           <span>لیست هنرمندان بر اساس امتیاز و قدرت رزومه</span>
           <span className="bg-primary/10 text-primary text-xs px-2.5 py-0.5 rounded-full font-bold">
             {toPersianDigits(rankedArtists.length)} مورد
           </span>
-        </h3>
+        </h2>
         <p className="text-xs text-slate-400 font-bold">نمایش بر اساس رتبه رقابت استخدام</p>
       </div>
 
@@ -681,7 +681,7 @@ export default function HiringMarketplace({
                     />
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <h4 className="text-sm font-bold text-slate-900 group-hover:text-primary transition-all">{artist.name}</h4>
+                        <h3 className="text-sm font-bold text-slate-900 group-hover:text-primary transition-all">{artist.name}</h3>
                         {artist.openForHiring ? (
                           <span className="bg-emerald-50 text-emerald-700 border border-emerald-100 text-caption font-bold px-2 py-0.5 rounded-full">
                             آماده به کار
@@ -813,7 +813,7 @@ export default function HiringMarketplace({
       {selectedArtistForOffer && (
         <DialogShell onClose={() => setSelectedArtistForOffer(null)} label="ارسال پیشنهاد همکاری" className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 border border-slate-100 shadow-xl text-right">
-            <h3 className="text-sm font-bold text-slate-900">ارسال پیشنهاد استخدام و جذب نیرو</h3>
+            <h2 className="text-sm font-bold text-slate-900">ارسال پیشنهاد استخدام و جذب نیرو</h2>
             <p className="text-xs text-slate-500">
               شما در حال ارسال آگهی اختصاصی همکاری برای <strong>{selectedArtistForOffer.name}</strong> هستید. این پیشنهاد مستقیماً در کارتابل ایشان نمایش داده خواهد شد.
             </p>

@@ -151,10 +151,10 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
         {selectedDay ? (
           <>
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1">
+              <h3 className="text-xs font-bold text-slate-800 flex items-center gap-1">
                 <CalendarDays className="w-3.5 h-3.5 text-primary" />
                 برنامه کاری روز {toPersianDigits(selectedDay)} {PERSIAN_MONTHS[month - 1]} :
-              </h4>
+              </h3>
               <span className="text-xs bg-slate-100 text-slate-600 font-bold px-2 py-0.5 rounded-full">
                 {toPersianDigits(selectedDayRequests.length)} نوبت ثبت شده
               </span>
@@ -166,9 +166,9 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
                   <div key={req.id} className="bg-slate-50 border border-slate-200 p-3 rounded-xl space-y-2">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h5 className="text-xs font-bold text-slate-900">{req.clientName}</h5>
+                        <h4 className="text-xs font-bold text-slate-900">{req.clientName}</h4>
                         <p className="text-caption text-slate-500 font-bold flex items-center gap-1 mt-0.5" dir="ltr">
-                          <span>{req.clientPhone}</span> <Phone className="w-2.5 h-2.5 text-slate-400" />
+                          <bdi dir="ltr">{toPersianDigits(req.clientPhone ?? "")}</bdi> <Phone className="w-2.5 h-2.5 text-slate-400" />
                         </p>
                       </div>
                       {getStatusPill(req.status)}
@@ -216,9 +216,9 @@ function ScheduleCalendarView({ incomingRequests, onUpdateStatus, getStatusPill,
             {currentUser && (
               <div className="bg-violet-50/60 border border-violet-200 rounded-xl p-3 space-y-2 mt-3">
                 <div className="flex items-center justify-between">
-                  <h5 className="text-xs font-bold text-violet-900 flex items-center gap-1.5">
+                  <h4 className="text-xs font-bold text-violet-900 flex items-center gap-1.5">
                     <span>🏖️ وضعیت مرخصی و ساعات عدم حضور شما:</span>
-                  </h5>
+                  </h4>
                   <button
                     type="button"
                     onClick={() => setShowAddLeaveForm(!showAddLeaveForm)}
@@ -661,7 +661,7 @@ export default function RequestsInbox({
                 role="tab"
                 aria-selected={activeManagerTab === t.id}
                 onClick={() => setActiveManagerTab(t.id)}
-                className={`flex-1 shrink-0 whitespace-nowrap text-center h-11 px-3 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+                className={`flex-none sm:flex-1 whitespace-nowrap text-center h-11 px-3 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                   activeManagerTab === t.id
                     ? "bg-primary text-white shadow-xs"
                     : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
@@ -680,10 +680,10 @@ export default function RequestsInbox({
             <div className="max-w-3xl">
               <div className="space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                  <h3 className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <h2 className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                     <ArrowDownLeft className="w-4 h-4 text-emerald-600" />
                     درخواست‌های نوبت ورودی از طرف مشتریان ({toPersianDigits(managerIncomingRequests.length)})
-                  </h3>
+                  </h2>
                   
                   <div className="flex self-start sm:self-auto bg-slate-100 p-0.5 rounded-lg gap-0.5">
                     <button
@@ -724,9 +724,9 @@ export default function RequestsInbox({
                         <div key={req.id} className="bg-white border border-slate-100 rounded-2xl p-4.5 shadow-2xs space-y-3.5">
                           <div className="flex items-center justify-between">
                             <div>
-                              <h4 className="text-xs font-bold text-slate-900">{req.clientName}</h4>
+                              <h3 className="text-xs font-bold text-slate-900">{req.clientName}</h3>
                               <p className="text-caption text-slate-400 font-bold flex items-center gap-1 mt-0.5" dir="ltr">
-                                <span>{req.clientPhone}</span> <Phone className="w-3 h-3 text-slate-400" />
+                                <bdi dir="ltr">{toPersianDigits(req.clientPhone ?? "")}</bdi> <Phone className="w-3 h-3 text-slate-400" />
                               </p>
                             </div>
                             {getStatusPill(req.status)}
@@ -770,17 +770,17 @@ export default function RequestsInbox({
           {/* Tab 2: Hiring Offers Sent */}
           {activeManagerTab === "hiring" && (
             <div className="space-y-4">
-              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+              <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
                 <ArrowUpRight className="w-4 h-4 text-primary" />
                 پیشنهادهای استخدامی ارسالی شما به آرتیست‌ها ({toPersianDigits(managerOutgoingOffers.length)})
-              </h3>
+              </h2>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {managerOutgoingOffers.length > 0 ? (
                   managerOutgoingOffers.map((offer) => (
                     <div key={offer.id} className="bg-white border border-slate-100 rounded-2xl p-4.5 shadow-2xs space-y-3">
                       <div className="flex items-center justify-between">
-                        <h4 className="text-xs font-bold text-slate-900">گیرنده: {offer.artistName}</h4>
+                        <h3 className="text-xs font-bold text-slate-900">گیرنده: {offer.artistName}</h3>
                         {getStatusPill(offer.status)}
                       </div>
                       <p className="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg leading-relaxed">{offer.message}</p>
@@ -800,10 +800,10 @@ export default function RequestsInbox({
           {/* Tab 3: Artist Job Applications (Hiring Artists & Creating Contracts) */}
           {activeManagerTab === "applications" && (
             <div className="space-y-4">
-              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+              <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
                 <UserCheck className="w-4 h-4 text-primary" />
                 درخواست‌های پیوستن همکاران زیبایی به سالن شما ({toPersianDigits(managerJobApplications.length)})
-              </h3>
+              </h2>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {managerJobApplications.length > 0 ? (
@@ -813,7 +813,7 @@ export default function RequestsInbox({
                       <div key={app.id} className="bg-white border border-slate-100 rounded-2xl p-4.5 shadow-2xs space-y-3">
                         <div className="flex items-center justify-between">
                           <div>
-                            <h4 className="text-xs font-bold text-slate-900">{app.applicantName}</h4>
+                            <h3 className="text-xs font-bold text-slate-900">{app.applicantName}</h3>
                             <p className="text-caption text-slate-400 font-bold">{applicantUser?.title || "متخصص زیبایی"}</p>
                           </div>
                           {getStatusPill(app.status)}
@@ -862,9 +862,9 @@ export default function RequestsInbox({
                         {/* Interactive Contract Builder inline modal */}
                         {signingAppId === app.id && (
                           <div className="p-3 border border-primary/20 bg-slate-50/50 rounded-xl space-y-3 mt-3">
-                            <h5 className="text-xs font-bold text-slate-800 flex items-center gap-1 border-b border-slate-200 pb-1.5">
+                            <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1 border-b border-slate-200 pb-1.5">
                               <FileText className="w-3.5 h-3.5 text-primary" /> تنظیم قرارداد رسمی پرسنلی
-                            </h5>
+                            </h4>
 
                             <div>
                               <label className="block text-xs text-slate-400 font-bold mb-1">نوع مدل همکاری پرسنل:</label>
@@ -943,10 +943,10 @@ export default function RequestsInbox({
           {/* Tab 4: Staff Leave Requests */}
           {activeManagerTab === "leaves" && (
             <div className="space-y-4">
-              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+              <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
                 <CalendarRange className="w-4 h-4 text-primary" />
                 درخواست‌های ثبت مرخصی و تعطیلات کادر سالن ({toPersianDigits(leaveRequests.length)})
-              </h3>
+              </h2>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {leaveRequests.length > 0 ? (
@@ -956,7 +956,7 @@ export default function RequestsInbox({
                       <div key={lr.id} className="bg-white border border-slate-100 rounded-2xl p-4.5 shadow-2xs space-y-3">
                         <div className="flex items-center justify-between">
                           <div>
-                            <h4 className="text-xs font-bold text-slate-900">{staff?.name || "پرسنل سالن"}</h4>
+                            <h3 className="text-xs font-bold text-slate-900">{staff?.name || "پرسنل سالن"}</h3>
                             <p className="text-caption text-slate-400 font-bold">{staff?.title || "لاین ناخن"}</p>
                           </div>
                           {getStatusPill(lr.status)}
@@ -1006,10 +1006,10 @@ export default function RequestsInbox({
               <div className="bg-gradient-to-br from-primary/5 via-white to-slate-50 border border-primary/15 rounded-2xl p-5 shadow-xs space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
                   <div className="space-y-1 text-right">
-                    <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
+                    <h2 className="text-sm font-black text-slate-900 flex items-center gap-2">
                       <Mail className="text-primary w-4.5 h-4.5" />
                       {"سامانه مکاتبات امن بین‌سالنی (ایمیل داخلی)"}
-                    </h3>
+                    </h2>
                     <p className="text-xs text-slate-500">
                       {"مجرای تبادل نظر، درخواست پرسنل کمکی، تهاتر ابزار زیبایی و تعاملات همکارانه میان سالن‌های لجندین."}
                     </p>
@@ -1200,10 +1200,10 @@ export default function RequestsInbox({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Incoming: Recruiter Hiring Offers */}
           <div className="space-y-4">
-            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+            <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
               <ArrowDownLeft className="w-4 h-4 text-violet-600" />
               پیشنهادهای همکاری و استخدام مدیران سالن ({toPersianDigits(artistIncomingOffers.length)})
-            </h3>
+            </h2>
 
             <div className="space-y-3">
               {artistIncomingOffers.length > 0 ? (
@@ -1211,7 +1211,7 @@ export default function RequestsInbox({
                   <div key={offer.id} className="bg-white border border-slate-100 rounded-2xl p-4.5 shadow-2xs space-y-3.5">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="text-xs font-bold text-slate-900">{offer.managerName}</h4>
+                        <h3 className="text-xs font-bold text-slate-900">{offer.managerName}</h3>
                         <p className="text-xs text-slate-400 font-bold">{offer.salonName}</p>
                       </div>
                       {getStatusPill(offer.status)}
@@ -1251,10 +1251,10 @@ export default function RequestsInbox({
           {/* Incoming: Client Service Bookings */}
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
-              <h3 className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+              <h2 className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                 <ArrowDownLeft className="w-4 h-4 text-emerald-600" />
                 درخواست‌های نوبت ورودی مشتریان ({toPersianDigits(artistIncomingRequests.length)})
-              </h3>
+              </h2>
 
               <div className="flex self-start sm:self-auto bg-slate-100 p-0.5 rounded-lg gap-0.5">
                 <button
@@ -1295,9 +1295,9 @@ export default function RequestsInbox({
                     <div key={req.id} className="bg-white border border-slate-100 rounded-2xl p-4.5 shadow-2xs space-y-3.5">
                       <div className="flex items-center justify-between">
                         <div>
-                          <h4 className="text-xs font-bold text-slate-900">{req.clientName}</h4>
+                          <h3 className="text-xs font-bold text-slate-900">{req.clientName}</h3>
                           <p className="text-caption text-slate-400 font-bold flex items-center gap-0.5" dir="ltr">
-                            <span>{req.clientPhone}</span> <Phone className="w-3 h-3 text-slate-400" />
+                            <bdi dir="ltr">{toPersianDigits(req.clientPhone ?? "")}</bdi> <Phone className="w-3 h-3 text-slate-400" />
                           </p>
                         </div>
                         {getStatusPill(req.status)}
@@ -1341,10 +1341,10 @@ export default function RequestsInbox({
       {/* VIEW FOR CLIENTS */}
       {currentUser.role === "client" && (
         <div className="space-y-4">
-          <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+          <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
             <ArrowUpRight className="w-4 h-4 text-primary" />
             درخواست‌های نوبت ارسالی شما به متخصصین زیبایی و سالن‌ها ({toPersianDigits(clientOutgoingRequests.length)})
-          </h3>
+          </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {clientOutgoingRequests.length > 0 ? (
@@ -1352,7 +1352,7 @@ export default function RequestsInbox({
                 <div key={req.id} className="bg-white border border-slate-100 rounded-2xl p-4.5 shadow-sm space-y-3.5 flex flex-col justify-between">
                   <div className="space-y-3.5">
                     <div className="flex items-center justify-between gap-2">
-                      <h4 className="text-xs font-bold text-slate-900">گیرنده: {req.targetName}</h4>
+                      <h3 className="text-xs font-bold text-slate-900">گیرنده: {req.targetName}</h3>
                       {getStatusPill(req.status)}
                     </div>
 
