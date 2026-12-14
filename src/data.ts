@@ -1,22 +1,8 @@
 import { User, Post, Skill, Service } from "./types";
+import { CATALOG_SERVICES } from "./serviceCatalog";
 
-export const seedServices: Service[] = [
-  // Top-level lines (parent services)
-  { id: "s_hair_color", name: "لاین رنگ و لایت مو", durationMinutes: 0, price: 0, currency: "تومان" },
-  { id: "s_nails", name: "لاین تخصصی ناخن", durationMinutes: 0, price: 0, currency: "تومان" },
-  { id: "s_makeup", name: "لاین میکاپ و گریم", durationMinutes: 0, price: 0, currency: "تومان" },
-  { id: "s_skincare", name: "لاین پاکسازی و فیشیال پوست", durationMinutes: 0, price: 0, currency: "تومان" },
-
-  // Bookable services under lines
-  { id: "s1", parentServiceId: "s_hair_color", name: "بالیاژ روسی طلایی", durationMinutes: 180, price: 2500000, currency: "تومان" },
-  { id: "s2", parentServiceId: "s_hair_color", name: "کراتین و احیای مو", durationMinutes: 120, price: 1800000, currency: "تومان" },
-  { id: "s3", parentServiceId: "s_nails", name: "کاشت ناخن ژل", durationMinutes: 90, price: 800000, currency: "تومان" },
-  { id: "s4", parentServiceId: "s_nails", name: "ژلیش ناخن طبیعی", durationMinutes: 45, price: 400000, currency: "تومان" },
-  { id: "s5", parentServiceId: "s_nails", name: "لمینت ناخن", durationMinutes: 60, price: 700000, currency: "تومان" },
-  { id: "s6", parentServiceId: "s_makeup", name: "میکاپ تخصصی عروس", durationMinutes: 240, price: 5000000, currency: "تومان" },
-  { id: "s7", parentServiceId: "s_makeup", name: "کانتورینگ و فیس‌لیفت", durationMinutes: 90, price: 1500000, currency: "تومان" },
-  { id: "s8", parentServiceId: "s_skincare", name: "پاکسازی پوست و هیدرودرمی", durationMinutes: 75, price: 1200000, currency: "تومان" }
-];
+// The service catalogue lives in src/serviceCatalog.ts (one source for the whole app).
+export const seedServices: Service[] = CATALOG_SERVICES;
 
 export const SKILLS_LIST: Skill[] = [
   { name: "بالیاژ و رنگ فانتزی", category: "رنگ مو" },

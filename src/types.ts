@@ -71,6 +71,8 @@ export interface Service {
   durationMinutes: number;
   price: number;
   currency: "تومان"; // keep Farsi currency label, matching existing offerAmount strings in data.ts
+  /** Medical/injectable work only a physician may do (labelled «کلینیک و پزشک»). */
+  clinicOnly?: boolean;
 }
 
 export interface StaffContract {

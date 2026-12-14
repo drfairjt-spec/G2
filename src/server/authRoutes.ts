@@ -14,11 +14,13 @@ import {
   setSessionCookie,
 } from './auth';
 import { loadUser, saveUser } from './mappers';
+import { SERVICE_CATALOG } from '../serviceCatalog';
 
 export const authRouter = express.Router();
 
 const CITIES = ['تهران', 'اصفهان', 'شیراز', 'مشهد', 'تبریز', 'کرج', 'رشت', 'اهواز', 'قم', 'کرمان'];
-const ARTIST_CATEGORIES = ['رنگ مو', 'ناخن', 'میکاپ', 'پوست', 'مژه'];
+// Main categories of the service catalogue, plus the older short names still on existing profiles.
+const ARTIST_CATEGORIES = [...SERVICE_CATALOG.map(c => c.label), 'رنگ مو', 'ناخن', 'میکاپ', 'پوست', 'مژه'];
 /** New accounts start with the Legendin logo until the user picks a photo. */
 export const DEFAULT_AVATAR = '/default-avatar.svg';
 
@@ -65,7 +67,7 @@ function buildNewUser(phone: string, input: any) {
     };
   }
   if (role === 'artist') {
-    const category = ARTIST_CATEGORIES.includes(input?.artistCategory) ? input.artistCategory : 'رنگ مو';
+    const category = ARTIST_CATEGORIES.includes(input?.artistCategory) ? input.artistCategory : SERVICE_CATALOG[0].label;
     return {
       ...base,
       title: str(input?.artistTitle, 100) || 'آرتیست تخصصی زیبایی',

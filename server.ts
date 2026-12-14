@@ -7,6 +7,7 @@ import { randomUUID } from 'crypto';
 import fs from 'fs';
 import { db, syncFromPrimary } from './src/server/db';
 import { seedDatabase } from './src/server/seed';
+import { syncServiceCatalog } from './src/server/serviceCatalogSync';
 import { scheduleNightlyBackup } from './src/server/backup';
 import { scheduleReminders } from './src/server/reminders';
 import { loadAllUsers, loadUser, saveUser, safeJson, mapClientRequestRow, mapTransactionRow } from './src/server/mappers';
@@ -858,6 +859,14 @@ async function startServer() {
     } catch (err) {
       console.error("Database seed error on startup:", err);
     }
+  }
+  // The service catalogue is not demo data: every server, production included,
+  // gets the current services and default prices (src/serviceCatalog.ts).
+  try {
+    const { removed } = syncServiceCatalog();
+    if (removed) console.log(`[services] catalogue synced, removed ${removed} unused old row(s)`);
+  } catch (err) {
+    console.error("Service catalogue sync error on startup:", err);
   }
 
   if (onVercel) {

@@ -1,8 +1,8 @@
 import React, { useState, useMemo, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { User } from "../types";
-import { Search, MapPin, Star, ChevronLeft, LayoutGrid, Palette, Scissors, Brush, Hand, Droplets, Eye } from "lucide-react";
-import { seedServices } from "../data";
+import { Search, MapPin, Star, ChevronLeft, LayoutGrid, Scissors, Brush, Hand, Droplets, Eye, PenTool, Zap, User as UserIcon, Footprints } from "lucide-react";
+import { BOOKABLE_SERVICES, SERVICE_CATALOG, artistInCategory, type CatalogCategory } from "../serviceCatalog";
 import { toPersianDigits } from "../utils/shamsi";
 import { EmptyState } from "./ui/primitives";
 import { Hero3D } from "./Hero3D";
@@ -13,15 +13,25 @@ interface SalonDiscoveryViewProps {
   onSelectSalon: (salonManager: User, highlightedArtistId?: string, highlightedServiceCategory?: string) => void;
 }
 
-// v2: each category gets an icon tile (Figma "دسته‌بندی‌ها").
-const CATEGORIES: { label: string; icon: React.ComponentType<{ className?: string }>; tint: string }[] = [
-  { label: "همه خدمات", icon: LayoutGrid, tint: "from-slate-700 to-slate-900" },
-  { label: "رنگ و لایت مو", icon: Palette, tint: "from-pink-400 to-primary" },
-  { label: "استایل و کوتاهی", icon: Scissors, tint: "from-amber-300 to-amber-600" },
-  { label: "میکاپ و گریم", icon: Brush, tint: "from-fuchsia-400 to-purple-700" },
-  { label: "خدمات ناخن", icon: Hand, tint: "from-rose-300 to-rose-600" },
-  { label: "پوست و فیشیال", icon: Droplets, tint: "from-emerald-400 to-emerald-700" },
-  { label: "مژه و ابرو", icon: Eye, tint: "from-sky-400 to-indigo-600" },
+// v3: the categories are the service catalogue's main categories (src/serviceCatalog.ts).
+const ICONS: Record<CatalogCategory["icon"], React.ComponentType<{ className?: string }>> = {
+  Scissors, Droplets, Hand, Eye, Brush, PenTool, Zap, User: UserIcon, Footprints,
+};
+const TINTS: Record<string, string> = {
+  "c-hair": "from-pink-400 to-primary",
+  "c-skin": "from-emerald-400 to-emerald-700",
+  "c-nails": "from-rose-300 to-rose-600",
+  "c-brow-lash": "from-sky-400 to-indigo-600",
+  "c-makeup": "from-fuchsia-400 to-purple-700",
+  "c-pmu": "from-amber-300 to-amber-700",
+  "c-laser": "from-violet-400 to-violet-700",
+  "c-men": "from-slate-500 to-slate-800",
+  "c-care": "from-teal-400 to-teal-700",
+};
+const ALL = "all";
+const CATEGORIES: { id: string; label: string; icon: React.ComponentType<{ className?: string }>; tint: string; category?: CatalogCategory }[] = [
+  { id: ALL, label: "همه خدمات", icon: LayoutGrid, tint: "from-slate-700 to-slate-900" },
+  ...SERVICE_CATALOG.map(c => ({ id: c.id, label: c.label, icon: ICONS[c.icon], tint: TINTS[c.id] || "from-pink-400 to-primary", category: c })),
 ];
 
 export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
@@ -30,7 +40,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
   onSelectSalon
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("همه خدمات");
+  const [selectedCategory, setSelectedCategory] = useState(ALL);
   const [city, setCity] = useState("");
   const [sort, setSort] = useState<"rating" | "team" | "name">("rating");
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -55,11 +65,9 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
       const salonArtists = artists.filter(a => a.managerId === salon.id);
 
       // Check category filter
-      if (selectedCategory !== "همه خدمات") {
-        const matchesCategory = salonArtists.some(artist =>
-          artist.skills?.some(s => s.category.includes(selectedCategory) || s.name.includes(selectedCategory)) ||
-          artist.title?.includes(selectedCategory)
-        );
+      const category = SERVICE_CATALOG.find(c => c.id === selectedCategory);
+      if (category) {
+        const matchesCategory = salonArtists.some(artist => artistInCategory(artist, category));
         if (!matchesCategory) return false;
       }
 
@@ -86,7 +94,7 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
       if (matchingArtist) return true;
 
       // 3. Check services matching this query
-      const matchingService = seedServices.find(s =>
+      const matchingService = BOOKABLE_SERVICES.find(s =>
         s.name.toLowerCase().includes(q)
       );
 
@@ -131,14 +139,14 @@ export const SalonDiscoveryView: React.FC<SalonDiscoveryViewProps> = ({
       <section className="space-y-3" aria-label="فیلترها">
         <h2 className="text-lg font-black text-slate-900 pt-2">دسته‌بندی‌ها</h2>
         <div role="group" aria-label="دسته خدمات" className="flex items-start gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 pb-1 sm:mx-0 sm:px-0">
-          {CATEGORIES.map(({ label, icon: Icon, tint }) => {
-            const active = selectedCategory === label;
+          {CATEGORIES.map(({ id, label, icon: Icon, tint }) => {
+            const active = selectedCategory === id;
             return (
               <motion.button
-                key={label}
+                key={id}
                 type="button"
                 aria-pressed={active}
-                onClick={() => setSelectedCategory(label)}
+                onClick={() => setSelectedCategory(id)}
                 whileTap={reduce ? undefined : { scale: 0.94 }}
                 className="shrink-0 w-20 flex flex-col items-center gap-2 cursor-pointer"
               >
