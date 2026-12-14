@@ -1,3 +1,4 @@
+import { SERVICE_CATALOG } from "../serviceCatalog";
 import React, { useState, useEffect } from "react";
 import { DialogShell } from "./ui/Modal";
 import { User, Skill, PortfolioItem, Review, Post, Comment, UserRole, Transaction, HiringOffer, ClientRequest, LeaveRequest, JobApplication, DiscountedSlot, ColleagueMessage } from "../types";
@@ -224,7 +225,7 @@ export default function UserProfile({
   }, [profileUser.id, isEditingProfile]);
 
   const [newSkillName, setNewSkillName] = useState("");
-  const [newSkillCategory, setNewSkillCategory] = useState("رنگ مو");
+  const [newSkillCategory, setNewSkillCategory] = useState(SERVICE_CATALOG[0].label);
   
   const [newPortfolioTitle, setNewPortfolioTitle] = useState("");
   const [newPortfolioDesc, setNewPortfolioDesc] = useState("");
@@ -1107,11 +1108,7 @@ export default function UserProfile({
                         onChange={(e) => setNewSkillCategory(e.target.value)}
                         className="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs text-slate-700 outline-none cursor-pointer font-bold"
                       >
-                        <option value="رنگ مو">رنگ مو</option>
-                        <option value="ناخن">لاین ناخن</option>
-                        <option value="میکاپ">میکاپ</option>
-                        <option value="پوست">پوست و فیشیال</option>
-                        <option value="مژه">مژه و ابرو</option>
+                        {SERVICE_CATALOG.map(c => <option key={c.id} value={c.label}>{c.name}</option>)}
                       </select>
                       <button
                         type="submit"

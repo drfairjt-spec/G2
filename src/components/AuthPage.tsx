@@ -1,3 +1,4 @@
+import { SERVICE_CATALOG } from "../serviceCatalog";
 import React, { useEffect, useState } from "react";
 import { User, UserRole } from "../types";
 import { apiJson } from "../utils/api";
@@ -41,7 +42,7 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
 
   // Artist-specific registration states
   const [artistTitle, setArtistTitle] = useState("");
-  const [artistCategory, setArtistCategory] = useState("رنگ مو");
+  const [artistCategory, setArtistCategory] = useState(SERVICE_CATALOG[0].label);
   const [artistSkillName, setArtistSkillName] = useState("");
 
   // Demo Accounts for Quick One-Click Login
@@ -486,11 +487,7 @@ export default function AuthPage({ allUsers, onLoginSuccess, onRegisterSuccess }
                           onChange={(e) => setArtistCategory(e.target.value)}
                           className="w-full bg-white border border-slate-200 focus:border-primary outline-none text-xs rounded-lg p-2 text-slate-800 font-bold"
                         >
-                          <option value="رنگ مو">رنگ مو</option>
-                          <option value="ناخن">لاین ناخن</option>
-                          <option value="میکاپ">میکاپ</option>
-                          <option value="پوست">پوست و فیشیال</option>
-                          <option value="مژه">مژه و ابرو</option>
+                          {SERVICE_CATALOG.map(c => <option key={c.id} value={c.label}>{c.name}</option>)}
                         </select>
                       </div>
                     </div>

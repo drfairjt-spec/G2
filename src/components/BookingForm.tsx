@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { User, ClientRequest } from "../types";
 import { Check } from "lucide-react";
 import { toPersianDigits, formatToman, isShamsiWeekend, getCurrentJalaliDateString, toEnglishDigits } from "../utils/shamsi";
-import { seedServices } from "../data";
+import { BOOKABLE_SERVICES, SERVICE_CATALOG, serviceLocation, CLINIC_LABEL } from "../serviceCatalog";
 import { serverAction } from "../utils/api";
 import PersianDatePicker from "./PersianDatePicker";
 import { toast } from "./ui/feedback";
@@ -39,6 +39,8 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
   const today = normalizeShamsi(getCurrentJalaliDateString());
 
   const [serviceId, setServiceId] = useState("");
+  /** Category filter for the long service list ("" = all categories). */
+  const [categoryId, setCategoryId] = useState("");
   const [serviceType, setServiceType] = useState("");
   const [preferredDate, setPreferredDate] = useState(() => getCurrentJalaliDateString());
   const [preferredTime, setPreferredTime] = useState("");
@@ -49,11 +51,27 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
 
   // Bookable services: an artist's assigned services when the salon set any, otherwise all.
   const services = useMemo(() => {
-    const bookable = seedServices.filter(s => s.parentServiceId !== undefined);
+    const bookable = BOOKABLE_SERVICES;
     const assigned = target.assignedServiceIds || [];
     return assigned.length > 0 ? bookable.filter(s => assigned.includes(s.id)) : bookable;
   }, [target.assignedServiceIds]);
   const selectedService = services.find(s => s.id === serviceId);
+
+  // The catalogue has ~150 services: group them by category and sub-group, and
+  // only offer categories this artist/salon actually has services in.
+  const offered = useMemo(() => new Set(services.map(s => s.id)), [services]);
+  const categories = SERVICE_CATALOG.filter(c => c.groups.some(gr => gr.services.some(sv => offered.has(sv.id))));
+  const shownGroups = categories
+    .filter(c => !categoryId || c.id === categoryId)
+    .flatMap(c => c.groups.map(gr => ({
+      label: categoryId ? gr.name : `${c.label} › ${gr.name}`,
+      services: gr.services.filter(sv => offered.has(sv.id)),
+    })))
+    .filter(gr => gr.services.length > 0);
+  const chooseCategory = (id: string) => {
+    setCategoryId(id);
+    if (id && serviceId && serviceLocation(serviceId)?.category.id !== id) setServiceId("");
+  };
 
   const isPastDate = normalizeShamsi(preferredDate) < today;
   const isSlotTaken = (slot: string) =>
@@ -152,18 +170,34 @@ export default function BookingForm({ currentUser, target, clientRequests, booke
         </fieldset>
 
         <div className="space-y-4 min-w-0">
+          {categories.length > 1 && (
+            <Field label="۲. دسته‌بندی خدمت">
+              {props => (
+                <select {...props} value={categoryId} onChange={e => chooseCategory(e.target.value)} className={`${inputClass} cursor-pointer`}>
+                  <option value="">همه دسته‌ها</option>
+                  {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              )}
+            </Field>
+          )}
           <Field
-            label="۲. خدمت"
+            label={categories.length > 1 ? "خدمت" : "۲. خدمت"}
             error={shown("service")}
             hint={selectedService
-              ? `مبلغ: ${formatToman(selectedService.price)} · ${toPersianDigits(selectedService.durationMinutes)} دقیقه`
+              ? `مبلغ پیش‌فرض: ${formatToman(selectedService.price)} · ${toPersianDigits(selectedService.durationMinutes)} دقیقه${selectedService.clinicOnly ? ` · فقط ${CLINIC_LABEL}` : ""}`
               : "برای خدمات خارج از فهرست، مبلغ را آرتیست یا سالن تعیین می‌کند."}
           >
             {props => (
               <select {...props} value={serviceId} onChange={e => setServiceId(e.target.value)} className={`${inputClass} cursor-pointer`}>
                 <option value="">سایر خدمات (نام را بنویسید)</option>
-                {services.map(s => (
-                  <option key={s.id} value={s.id}>{s.name} — {formatToman(s.price)}</option>
+                {shownGroups.map(gr => (
+                  <optgroup key={gr.label} label={gr.label}>
+                    {gr.services.map(sv => (
+                      <option key={sv.id} value={sv.id}>
+                        {sv.name} — {formatToman(sv.price)}{sv.clinicOnly ? ` (${CLINIC_LABEL})` : ""}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             )}

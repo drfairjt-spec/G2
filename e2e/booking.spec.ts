@@ -10,7 +10,8 @@ test('a signed-in client books a time with an artist and sees it as pending', as
   await expect(dialog).toBeVisible();
   await expectNoHorizontalScroll(page);
   const service = 'آزمون مرورگر ' + Date.now();
-  await dialog.getByRole('combobox').selectOption('');
+  // The service list (the form may also show a category filter before it).
+  await dialog.getByRole('combobox').filter({ has: page.locator('option', { hasText: 'سایر خدمات' }) }).selectOption('');
   await dialog.getByLabel('نام خدمت').fill(service);
   const slot = dialog.getByRole('radiogroup', { name: 'ساعت نوبت' }).getByRole('radio').and(page.locator(':enabled')).first();
   await slot.click();

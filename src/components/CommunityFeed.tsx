@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { DialogShell } from "./ui/Modal";
 import { Post, Comment, User, UserRole, ColleagueMessage } from "../types";
-import { MessageSquare, Heart, Send, Tag, Image, Sparkles, AlertCircle, Compass, Scissors, Layers, MapPin, Briefcase, Award, ShieldCheck, Star, Users, Phone, Calendar, ArrowLeft, Mail, Upload } from "lucide-react";
+import { MessageSquare, Heart, Send, Tag, Image, Sparkles, AlertCircle, Compass, Scissors, Layers, MapPin, Briefcase, Award, ShieldCheck, Star, Users, Phone, Calendar, ArrowLeft, Mail, Upload, Droplets, Hand, Eye, Brush, PenTool, Zap, User as UserIcon, Footprints } from "lucide-react";
+import { SERVICE_CATALOG, artistInCategory, type CatalogCategory } from "../serviceCatalog";
 import { toPersianDigits, getCurrentJalaliDateString, formatRelativeTime } from "../utils/shamsi";
 import { serverAction } from "../utils/api";
 import { toast } from "./ui/feedback";
@@ -36,15 +37,18 @@ const TAG_COLORS: Record<string, string> = {
   "آموزش": "bg-violet-50 text-violet-700 border-violet-100"
 };
 
-// Beauty skill categories for the Skills sub-tab
-const BEAUTY_CATEGORIES = [
-  { id: "رنگ مو", title: "لاین رنگ و لایت", icon: Layers, desc: "بالیاژ، آمبره، هیرتاچ و لایت فانتزی" },
-  { id: "سلامت مو", title: "لاین سلامت و کراتین", icon: ShieldCheck, desc: "پلکس‌تراپی، کراتین احیا و هیدراتاسیون" },
-  { id: "ناخن", title: "لاین تخصصی ناخن", icon: Sparkles, desc: "کاشت پودر و ژل، دیزاین مینیاتوری مینی‌مال" },
-  { id: "میکاپ", title: "لاین میکاپ و گریم", icon: Star, desc: "گریم فوق‌تخصصی عروس و کانتورینگ سینمایی" },
-  { id: "پوست", title: "لاین پاکسازی پوست", icon: Compass, desc: "فیشیال تخصصی، هیدرودرمی و اسیدتراپی" },
-  { id: "تاتو و ابرو", title: "میکروبلیدینگ و ابرو", icon: Scissors, desc: "متدهای نچرال نانوبروز، فیبروز و تاتو ایمن" }
-];
+// Skill categories for the Skills sub-tab: the service catalogue's main
+// categories (src/serviceCatalog.ts), each listing its sub-groups.
+const CATEGORY_ICONS: Record<CatalogCategory["icon"], React.ComponentType<{ className?: string }>> = {
+  Scissors, Droplets, Hand, Eye, Brush, PenTool, Zap, User: UserIcon, Footprints,
+};
+const BEAUTY_CATEGORIES = SERVICE_CATALOG.map(c => ({
+  id: c.id,
+  title: c.name,
+  icon: CATEGORY_ICONS[c.icon],
+  desc: c.groups.map(gr => gr.name).join("، "),
+  category: c,
+}));
 
 export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, allUsers = [], onSelectUser, colleagueMessages = [] }: CommunityFeedProps) {
   const handleImageBrowse = (e: React.ChangeEvent<HTMLInputElement>, callback: (base64: string) => void) => {
@@ -70,7 +74,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
       setSubTab("all");
     }
   }, [currentUser?.role]);
-  const [selectedSkillCategory, setSelectedSkillCategory] = useState<string>("رنگ مو");
+  const [selectedSkillCategory, setSelectedSkillCategory] = useState<string>(SERVICE_CATALOG[0].id);
 
   // Message compose modal states
   const [activeMessageRecipient, setActiveMessageRecipient] = useState<User | null>(null);
@@ -289,7 +293,8 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
   const artistsBySkillCategory = React.useMemo(() => {
     return (allUsers || []).filter(u => {
       if (u.role !== "artist") return false;
-      return u.skills?.some(s => s.category === selectedSkillCategory);
+      const category = SERVICE_CATALOG.find(c => c.id === selectedSkillCategory);
+      return category ? artistInCategory(u, category) : false;
     });
   }, [allUsers, selectedSkillCategory]);
 
@@ -864,7 +869,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
               const IconComp = cat.icon;
               const isSelected = selectedSkillCategory === cat.id;
               // Count artists with this category
-              const count = (allUsers || []).filter(u => u.role === "artist" && u.skills?.some(s => s.category === cat.id)).length;
+              const count = (allUsers || []).filter(u => u.role === "artist" && artistInCategory(u, cat.category)).length;
 
               return (
                 <button
@@ -897,7 +902,7 @@ export default function CommunityFeed({ currentUser, posts = [], onUpdatePosts, 
           <div className="pt-2">
             <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-slate-100 pb-2.5 mb-4">
               <span className="text-xs font-bold text-slate-800 break-words">
-                متخصصین لاین "{selectedSkillCategory}" ({toPersianDigits(artistsBySkillCategory.length)} آرتیست فعال)
+                متخصصین «{SERVICE_CATALOG.find(c => c.id === selectedSkillCategory)?.name}» ({toPersianDigits(artistsBySkillCategory.length)} آرتیست فعال)
               </span>
               <span className="text-xs text-primary font-bold shrink-0">تایید شده توسط ائتلاف Legendin</span>
             </div>

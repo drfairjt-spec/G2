@@ -4,7 +4,8 @@ import { DialogShell } from "./ui/Modal";
 import { User, Transaction, LeaveRequest, ClientRequest, Service, StaffContract } from "../types";
 import { toPersianDigits, formatToman, getCurrentJalaliDateString } from "../utils/shamsi";
 import { calculateEmployeeBalance } from "../utils/employeeBalance";
-import { seedServices } from "../data";
+import { BOOKABLE_SERVICES } from "../serviceCatalog";
+import ServicePicker from "./ui/ServicePicker";
 import { apiJson, serverAction } from "../utils/api";
 import { 
   Users, UserPlus, Briefcase, DollarSign, Calendar, ShieldAlert,
@@ -222,7 +223,7 @@ export default function StaffManagement({
 
   // Get only the bookable services (child items) from seedServices
   const bookableServices = useMemo(() => {
-    return seedServices.filter(s => s.parentServiceId !== undefined);
+    return BOOKABLE_SERVICES;
   }, []);
 
   // Staff of this salon: managerId is the one definition (same as the server,
@@ -680,32 +681,7 @@ export default function StaffManagement({
               <Settings className="w-4 h-4 text-slate-400" />
               تخصیص نوبت‌ها و لاین‌های خدماتی فعال پرسنل (لاین‌های زیبایی):
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 p-2 bg-slate-50 rounded-xl border border-slate-100 max-h-44 overflow-y-auto">
-              {bookableServices.map(service => {
-                const isSelected = selectedServices.includes(service.id);
-                return (
-                  <button
-                    key={service.id}
-                    type="button"
-                    onClick={() => {
-                      if (isSelected) {
-                        setSelectedServices(prev => prev.filter(id => id !== service.id));
-                      } else {
-                        setSelectedServices(prev => [...prev, service.id]);
-                      }
-                    }}
-                    className={`p-2.5 rounded-lg text-right border text-xs transition-all flex items-center justify-between gap-1.5 cursor-pointer ${
-                      isSelected
-                        ? "bg-primary/5 border-primary text-primary font-bold"
-                        : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-                    }`}
-                  >
-                    <span className="truncate">{service.name}</span>
-                    {isSelected ? <Check className="w-3.5 h-3.5 shrink-0" /> : <Plus className="w-3.5 h-3.5 text-slate-300 shrink-0" />}
-                  </button>
-                );
-              })}
-            </div>
+            <ServicePicker value={selectedServices} onChange={setSelectedServices} />
           </div>
 
           <button
@@ -1648,30 +1624,7 @@ export default function StaffManagement({
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-700">لاین‌های خدماتی فعال را علامت بزنید:</label>
-                <div className="grid grid-cols-2 gap-2.5 max-h-60 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200">
-                  {bookableServices.map(service => {
-                    const isChecked = serviceChecklist.includes(service.id);
-                    return (
-                      <button
-                        key={service.id}
-                        type="button"
-                        onClick={() => toggleServiceInChecklist(service.id)}
-                        className={`p-3 rounded-lg text-right border text-xs transition-all flex items-center justify-between gap-1.5 cursor-pointer ${
-                          isChecked
-                            ? "bg-primary/5 border-primary text-primary font-bold shadow-3xs"
-                            : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-                        }`}
-                      >
-                        <span className="truncate">{service.name}</span>
-                        {isChecked ? (
-                          <span className="w-4 h-4 rounded-full bg-primary text-white flex items-center justify-center text-caption font-bold">✓</span>
-                        ) : (
-                          <span className="w-4 h-4 rounded-full border border-slate-300 bg-white" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+                <ServicePicker value={serviceChecklist} onChange={setServiceChecklist} />
               </div>
 
               <div className="flex gap-2.5 pt-2">
